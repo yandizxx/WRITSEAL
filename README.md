@@ -1,3 +1,7 @@
+# WRITSEAL 墨契
+
+> Chinese fiction pre-submission self-check + 20 master-writer technique skills (12 public-domain with true-text fingerprints, 8 in-copyright, technique-only). Local-only, zero upload.
+
 # 中文小说投稿前自检 + 作家技法提示词包（v8.2.6）
 
 **定位**：**本地运行的中文小说投稿前自检与作家技法包**——零上传、零外部依赖，以 **20 位经典作家技法提示词包（Skills）+ 中文底层四层总纲** 为核心，附带轻量套话行号定位工具（默认只提醒不拦截；不做 AI 打假裁定，不承诺全域无误报）。
