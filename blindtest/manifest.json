@@ -1,0 +1,493 @@
+{
+  "version": "8.1.0",
+  "discipline": "事实校准说明：flat_sketch_ai 规则曾针对 blindtest/ai 中的 sketch 类样本校准；v8.1.0 保持单特征上限 15.0 不变（确保海明威极简等 95 篇人类守卫 0/95 误报），并在同时命中 2+ 通用结构缺陷（日常报时起手/时长递进/流水账离开收尾/句式重复/句式结构规则）且为均长多子句平铺流时叠加上限至 30.0；独立仓外泛化性仍待更大规模外部样本验证。",
+  "human": [
+    {
+      "file": "blindtest/human/h01_hongloumeng.txt",
+      "source": "曹雪芹《红楼梦》第三回（公版）",
+      "genre": "都市",
+      "url": "https://zh.wikisource.org/",
+      "chars": 209
+    },
+    {
+      "file": "blindtest/human/h02_shuihuzhuan.txt",
+      "source": "施耐庵《水浒传》第十回（公版）",
+      "genre": "悬疑",
+      "url": "https://zh.wikisource.org/",
+      "chars": 200
+    },
+    {
+      "file": "blindtest/human/h03_rulinwaishi.txt",
+      "source": "吴敬梓《儒林外史》第三回（公版）",
+      "genre": "都市",
+      "url": "https://zh.wikisource.org/",
+      "chars": 213
+    },
+    {
+      "file": "blindtest/human/h04_laocanyouji.txt",
+      "source": "刘鹗《老残游记》第二回（公版）",
+      "genre": "乡土",
+      "url": "https://zh.wikisource.org/",
+      "chars": 218
+    },
+    {
+      "file": "blindtest/human/h05_fushengliuji.txt",
+      "source": "沈复《浮生六记》卷一（公版）",
+      "genre": "心理",
+      "url": "https://zh.wikisource.org/",
+      "chars": 185
+    },
+    {
+      "file": "blindtest/human/h06_xiyouji.txt",
+      "source": "吴承恩《西游记》第一回（公版）",
+      "genre": "历史",
+      "url": "https://zh.wikisource.org/",
+      "chars": 194
+    },
+    {
+      "file": "blindtest/human/h07_sanguoyanyi.txt",
+      "source": "罗贯中《三国演义》第二十一回（公版）",
+      "genre": "历史",
+      "url": "https://zh.wikisource.org/",
+      "chars": 186
+    },
+    {
+      "file": "blindtest/human/h08_beiying.txt",
+      "source": "朱自清《背影》（1925，公版）",
+      "genre": "心理",
+      "url": "https://zh.wikisource.org/",
+      "chars": 207
+    },
+    {
+      "file": "blindtest/human/h09_gudu_qiu.txt",
+      "source": "郁达夫《故都的秋》（1934，公版）",
+      "genre": "都市",
+      "url": "https://zh.wikisource.org/",
+      "chars": 194
+    },
+    {
+      "file": "blindtest/human/h10_hetang_yuese.txt",
+      "source": "朱自清《荷塘月色》（1927，公版）",
+      "genre": "乡土",
+      "url": "https://zh.wikisource.org/",
+      "chars": 218
+    },
+    {
+      "file": "blindtest/human/h11_guxiang.txt",
+      "source": "鲁迅《故乡》（1921，公版）",
+      "genre": "乡土",
+      "url": "https://zh.wikisource.org/zh-hans/%E6%95%85%E9%84%89",
+      "chars": 219
+    },
+    {
+      "file": "blindtest/human/h12_shexi.txt",
+      "source": "鲁迅《社戏》（1922，公版）",
+      "genre": "乡土",
+      "url": "https://zh.wikisource.org/zh-hans/%E7%A4%BE%E6%88%B2",
+      "chars": 194
+    },
+    {
+      "file": "blindtest/human/h13_hulanhe.txt",
+      "source": "萧红《呼兰河传》第一章（1940，公版）",
+      "genre": "乡土",
+      "url": "https://zh.wikisource.org/zh-hans/%E5%91%BC%E8%98%AD%E6%B2%B3%E5%82%B3/%E7%AC%AC%E4%B8%80%E7%AB%A0",
+      "chars": 178
+    },
+    {
+      "file": "blindtest/human/h14_guanchang.txt",
+      "source": "李宝嘉《官场现形记》第一回（1903，公版） [官場現形記/01]",
+      "genre": "都市",
+      "url": "https://zh.wikisource.org/zh-hans/%E5%AE%98%E5%A0%B4%E7%8F%BE%E5%BD%A2%E8%A8%98/01",
+      "chars": 229
+    },
+    {
+      "file": "blindtest/human/h15_ershinian.txt",
+      "source": "吴趼人《二十年目睹之怪现状》第二回（1903，公版）",
+      "genre": "都市",
+      "url": "https://zh.wikisource.org/zh-hans/%E4%BA%8C%E5%8D%81%E5%B9%B4%E7%9B%AE%E7%9D%B9%E4%B9%8B%E6%80%AA%E7%8F%BE%E7%8B%80/%E7%AC%AC002%E5%9B%9E",
+      "chars": 198
+    },
+    {
+      "file": "blindtest/human/h16_shangshi.txt",
+      "source": "鲁迅《彷徨·伤逝》（1925，公版）",
+      "genre": "都市",
+      "url": "https://zh.wikisource.org/zh-hans/%E5%82%B7%E9%80%9D_%28%E9%AD%AF%E8%BF%85%29",
+      "chars": 196
+    },
+    {
+      "file": "blindtest/human/h17_dongzhou.txt",
+      "source": "冯梦龙《东周列国志》第一回（明，公版） [東周列國志/第003回]",
+      "genre": "历史",
+      "url": "https://zh.wikisource.org/zh-hans/%E6%9D%B1%E5%91%A8%E5%88%97%E5%9C%8B%E5%BF%97/%E7%AC%AC003%E5%9B%9E",
+      "chars": 179
+    },
+    {
+      "file": "blindtest/human/h18_suiyantang.txt",
+      "source": "褚人获《隋唐演义》第一回（清，公版）",
+      "genre": "历史",
+      "url": "https://zh.wikisource.org/zh-hans/%E9%9A%8B%E5%94%90%E6%BC%94%E7%BE%A9/%E7%AC%AC001%E5%9B%9E",
+      "chars": 217
+    },
+    {
+      "file": "blindtest/human/h19_niehaihua.txt",
+      "source": "曾朴《孽海花》第一回（1905，公版） [孽海花/01]",
+      "genre": "历史",
+      "url": "https://zh.wikisource.org/zh-hans/%E5%AD%BD%E6%B5%B7%E8%8A%B1/01",
+      "chars": 205
+    },
+    {
+      "file": "blindtest/human/h20_kuangren.txt",
+      "source": "鲁迅《狂人日记》（1918，公版）",
+      "genre": "心理",
+      "url": "https://zh.wikisource.org/zh-hans/%E7%8B%82%E4%BA%BA%E6%97%A5%E8%A8%98",
+      "chars": 200
+    },
+    {
+      "file": "blindtest/human/h21_chenlun.txt",
+      "source": "郁达夫《沉沦》（1921，公版）",
+      "genre": "心理",
+      "url": "https://zh.wikisource.org/zh-hans/%E6%B2%89%E6%B7%AA_%28%E9%83%81%E9%81%94%E5%A4%AB%29",
+      "chars": 178
+    },
+    {
+      "file": "blindtest/human/h22_zhufu.txt",
+      "source": "鲁迅《祝福》（1924，公版）",
+      "genre": "心理",
+      "url": "https://zh.wikisource.org/zh-hans/%E7%A5%9D%E7%A6%8F",
+      "chars": 218
+    },
+    {
+      "file": "blindtest/human/h23_sanxiawuyi.txt",
+      "source": "石玉昆《三侠五义》第一回（清，公版）",
+      "genre": "悬疑",
+      "url": "https://zh.wikisource.org/zh-hans/%E4%B8%89%E4%BF%A0%E4%BA%94%E7%BE%A9/%E7%AC%AC001%E5%9B%9E",
+      "chars": 193
+    },
+    {
+      "file": "blindtest/human/h24_shiwuguan.txt",
+      "source": "冯梦龙《醒世恒言·十五贯戏言成巧祸》（明，公版）",
+      "genre": "悬疑",
+      "url": "https://zh.wikisource.org/zh-hans/%E9%86%92%E4%B8%96%E6%81%86%E8%A8%80/%E7%AC%AC33%E5%8D%B7",
+      "chars": 189
+    },
+    {
+      "file": "blindtest/human/h25_liaozhai_huapi.txt",
+      "source": "蒲松龄《聊斋志异·画皮》（清，公版） [聊齋志異/第01卷]",
+      "genre": "悬疑",
+      "url": "https://zh.wikisource.org/zh-hans/%E8%81%8A%E9%BD%8B%E5%BF%97%E7%95%B0/%E7%AC%AC01%E5%8D%B7",
+      "chars": 249
+    }
+  ],
+  "ai": [
+    {
+      "file": "blindtest/ai/a01_urban_romance.txt",
+      "model": "Gemini（未调优零样本基线，都市情感）",
+      "genre": "都市",
+      "style_type": "standard_ai",
+      "chars": 184
+    },
+    {
+      "file": "blindtest/ai/a02_scifi_station.txt",
+      "model": "Gemini（未调优零样本基线，科幻空间站）",
+      "genre": "科幻",
+      "style_type": "standard_ai",
+      "chars": 186
+    },
+    {
+      "file": "blindtest/ai/a03_suspense_rain.txt",
+      "model": "Gemini（未调优零样本基线，悬疑探案）",
+      "genre": "悬疑",
+      "style_type": "standard_ai",
+      "chars": 176
+    },
+    {
+      "file": "blindtest/ai/a04_workplace_late.txt",
+      "model": "Gemini（未调优零样本基线，职场深夜）",
+      "genre": "都市",
+      "style_type": "standard_ai",
+      "chars": 182
+    },
+    {
+      "file": "blindtest/ai/a05_campus_grad.txt",
+      "model": "Gemini（未调优零样本基线，校园毕业）",
+      "genre": "心理",
+      "style_type": "standard_ai",
+      "chars": 169
+    },
+    {
+      "file": "blindtest/ai/a06_cleanish_cafe.txt",
+      "model": "Gemini（未调优零样本基线，克制白描风——检验漏报）",
+      "genre": "都市",
+      "style_type": "restrained_white_sketch",
+      "chars": 174
+    },
+    {
+      "file": "blindtest/ai/a07_cleanish_market.txt",
+      "model": "Gemini（未调优零样本基线，生活流水账——检验漏报）",
+      "genre": "乡土",
+      "style_type": "restrained_white_sketch",
+      "chars": 160
+    },
+    {
+      "file": "blindtest/ai/a08_fantasy_tower.txt",
+      "model": "Gemini（未调优零样本基线，奇幻高塔）",
+      "genre": "历史",
+      "style_type": "standard_ai",
+      "chars": 161
+    },
+    {
+      "file": "blindtest/ai/a09_family_station.txt",
+      "model": "Gemini（未调优零样本基线，亲情送别）",
+      "genre": "心理",
+      "style_type": "standard_ai",
+      "chars": 174
+    },
+    {
+      "file": "blindtest/ai/a10_historical_court.txt",
+      "model": "Gemini（未调优零样本基线，历史权谋）",
+      "genre": "历史",
+      "style_type": "standard_ai",
+      "chars": 168
+    },
+    {
+      "file": "blindtest/ai/a11_sketch_commute.txt",
+      "model": "Gemini（未调优零样本基线，克制白描风——通勤）",
+      "genre": "都市",
+      "style_type": "restrained_white_sketch",
+      "chars": 162
+    },
+    {
+      "file": "blindtest/ai/a12_sketch_laundry.txt",
+      "model": "Gemini（未调优零样本基线，克制白描风——家务）",
+      "genre": "都市",
+      "style_type": "restrained_white_sketch",
+      "chars": 161
+    },
+    {
+      "file": "blindtest/ai/a13_sketch_library.txt",
+      "model": "Gemini（未调优零样本基线，克制白描风——图书馆）",
+      "genre": "心理",
+      "style_type": "restrained_white_sketch",
+      "chars": 163
+    },
+    {
+      "file": "blindtest/ai/a14_sketch_clinic.txt",
+      "model": "Gemini（未调优零样本基线，克制白描风——挂号）",
+      "genre": "心理",
+      "style_type": "restrained_white_sketch",
+      "chars": 164
+    },
+    {
+      "file": "blindtest/ai/a15_sketch_train.txt",
+      "model": "Gemini（未调优零样本基线，克制白描风——返乡列车）",
+      "genre": "乡土",
+      "style_type": "restrained_white_sketch",
+      "chars": 166
+    },
+    {
+      "file": "blindtest/ai/a16_sketch_park.txt",
+      "model": "Gemini（未调优零样本基线，克制白描风——公园散步）",
+      "genre": "乡土",
+      "style_type": "restrained_white_sketch",
+      "chars": 159
+    },
+    {
+      "file": "blindtest/ai/a17_sketch_archive.txt",
+      "model": "Gemini（未调优零样本基线，克制白描风——档案核查）",
+      "genre": "悬疑",
+      "style_type": "restrained_white_sketch",
+      "chars": 157
+    },
+    {
+      "file": "blindtest/ai/a18_sketch_shop.txt",
+      "model": "Gemini（未调优零样本基线，克制白描风——旧书店）",
+      "genre": "历史",
+      "style_type": "restrained_white_sketch",
+      "chars": 158
+    },
+    {
+      "file": "blindtest/ai/a19_std_wuxia.txt",
+      "model": "Gemini（未调优零样本基线，武侠套话）",
+      "genre": "武侠",
+      "style_type": "standard_ai",
+      "chars": 152
+    },
+    {
+      "file": "blindtest/ai/a20_std_rural.txt",
+      "model": "Gemini（未调优零样本基线，乡土抒情）",
+      "genre": "乡土",
+      "style_type": "standard_ai",
+      "chars": 153
+    },
+    {
+      "file": "blindtest/ai/a21_std_psychology.txt",
+      "model": "Gemini（未调优零样本基线，心理独白）",
+      "genre": "心理",
+      "style_type": "standard_ai",
+      "chars": 151
+    },
+    {
+      "file": "blindtest/ai/a22_std_suspense.txt",
+      "model": "Gemini（未调优零样本基线，悬疑套话）",
+      "genre": "悬疑",
+      "style_type": "standard_ai",
+      "chars": 154
+    },
+    {
+      "file": "blindtest/ai/a23_std_urban.txt",
+      "model": "Gemini（未调优零样本基线，都市情感）",
+      "genre": "都市",
+      "style_type": "standard_ai",
+      "chars": 155
+    },
+    {
+      "file": "blindtest/ai/a24_std_scifi.txt",
+      "model": "Gemini（未调优零样本基线，科幻升华）",
+      "genre": "科幻",
+      "style_type": "standard_ai",
+      "chars": 152
+    },
+    {
+      "file": "blindtest/ai/a25_std_historical.txt",
+      "model": "Gemini（未调优零样本基线，历史权谋）",
+      "genre": "历史",
+      "style_type": "standard_ai",
+      "chars": 153
+    }
+  ],
+  "guard_webnovel": [
+    {
+      "file": "blindtest/guard_webnovel/w01_xianxia_furnace.txt",
+      "source": "现代网文·修仙炼丹（原创人类风格守卫）",
+      "genre": "修仙",
+      "chars": 127
+    },
+    {
+      "file": "blindtest/guard_webnovel/w02_urban_trade.txt",
+      "source": "现代网文·都市商战（原创人类风格守卫）",
+      "genre": "都市",
+      "chars": 126
+    },
+    {
+      "file": "blindtest/guard_webnovel/w03_infinite_train.txt",
+      "source": "现代网文·无限流副本（原创人类风格守卫）",
+      "genre": "悬疑",
+      "chars": 106
+    },
+    {
+      "file": "blindtest/guard_webnovel/w04_detective_alley.txt",
+      "source": "现代网文·刑侦悬疑（原创人类风格守卫）",
+      "genre": "悬疑",
+      "chars": 119
+    },
+    {
+      "file": "blindtest/guard_webnovel/w05_mecha_hangar.txt",
+      "source": "现代网文·科幻机甲（原创人类风格守卫）",
+      "genre": "科幻",
+      "chars": 141
+    },
+    {
+      "file": "blindtest/guard_webnovel/w06_era_factory.txt",
+      "source": "现代网文·年代创业（原创人类风格守卫）",
+      "genre": "年代",
+      "chars": 138
+    },
+    {
+      "file": "blindtest/guard_webnovel/w07_esports_bp.txt",
+      "source": "现代网文·电竞比赛（原创人类风格守卫）",
+      "genre": "游戏",
+      "chars": 131
+    },
+    {
+      "file": "blindtest/guard_webnovel/w08_ancient_court.txt",
+      "source": "现代网文·古言权谋（原创人类风格守卫）",
+      "genre": "历史",
+      "chars": 124
+    },
+    {
+      "file": "blindtest/guard_webnovel/w09_hospital_er.txt",
+      "source": "现代网文·职场医疗（原创人类风格守卫）",
+      "genre": "职场",
+      "chars": 133
+    },
+    {
+      "file": "blindtest/guard_webnovel/w10_campus_dorm.txt",
+      "source": "现代网文·校园日常（原创人类风格守卫）",
+      "genre": "校园",
+      "chars": 131
+    }
+  ],
+  "guard_business": [
+    {
+      "file": "blindtest/guard_business/b01_product_retro.txt",
+      "source": "商业写作·产品上线复盘（原创人类风格守卫）",
+      "genre": "产品",
+      "chars": 127
+    },
+    {
+      "file": "blindtest/guard_business/b02_b2b_proposal.txt",
+      "source": "商业写作·B2B客户方案（原创人类风格守卫）",
+      "genre": "商业",
+      "chars": 118
+    },
+    {
+      "file": "blindtest/guard_business/b03_q3_earnings.txt",
+      "source": "商业写作·季度经营简报（原创人类风格守卫）",
+      "genre": "财务",
+      "chars": 124
+    },
+    {
+      "file": "blindtest/guard_business/b04_supply_alert.txt",
+      "source": "商业写作·供应链应急通报（原创人类风格守卫）",
+      "genre": "运营",
+      "chars": 112
+    },
+    {
+      "file": "blindtest/guard_business/b05_user_research.txt",
+      "source": "商业写作·用户访谈纪要（原创人类风格守卫）",
+      "genre": "用研",
+      "chars": 123
+    },
+    {
+      "file": "blindtest/guard_business/b06_hiring_jd.txt",
+      "source": "商业写作·岗位招募说明（原创人类风格守卫）",
+      "genre": "招聘",
+      "chars": 127
+    },
+    {
+      "file": "blindtest/guard_business/b07_industry_brief.txt",
+      "source": "商业写作·行业周报摘要（原创人类风格守卫）",
+      "genre": "行研",
+      "chars": 116
+    },
+    {
+      "file": "blindtest/guard_business/b08_event_recap.txt",
+      "source": "商业写作·线下沙龙复盘（原创人类风格守卫）",
+      "genre": "市场",
+      "chars": 122
+    },
+    {
+      "file": "blindtest/guard_business/b09_saas_case.txt",
+      "source": "商业写作·客户落地案例（原创人类风格守卫）",
+      "genre": "商业",
+      "chars": 119
+    },
+    {
+      "file": "blindtest/guard_business/b10_weekly_update.txt",
+      "source": "商业写作·创业团队周报（原创人类风格守卫）",
+      "genre": "管理",
+      "chars": 121
+    }
+  ],
+  "guard_v800": {
+    "count": 50,
+    "genres": [
+      "hemingway_minimalist",
+      "news_report",
+      "objective_scene",
+      "manual_bio",
+      "wuxia"
+    ],
+    "note": "v8.0.0 新增 50 篇高风险人类好文守卫（每篇 >= 150 字、>= 4 句，全部实测进入 flat_sketch_ai 检测窗口），用于检验误报边界。"
+  }
+}

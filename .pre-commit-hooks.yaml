@@ -1,0 +1,6 @@
+- id: sepia-lint
+  name: sepia-lint (中文小说套话定位器)
+  description: 对提交的中文小说稿件执行 --strict 套话阈值检查（AI套话超阈值返回1，干净文本返回0）
+  entry: sepia-lint score --strict --file
+  language: python
+  files: \.(md|txt)$

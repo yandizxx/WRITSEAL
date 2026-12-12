@@ -1,0 +1,25 @@
+# AI-fixed Release & UX Invariant Baseline
+version: 8.2.6
+date: 2026-12-10
+schema_version: 2.0
+
+# Locked Decision Parameters (config/lint_config.json)
+rules_count: 20
+min_score_chars: 200
+short_min_hits: 2  # Applies to BOTH <200-char short samples AND >=200-char density review trigger
+attention_density_per_1k: 1.5
+rework_density_per_1k: 3.0
+rework_threshold: 30.0
+
+# Locked Empirical Baselines (0 new rules, 0 sample-specific overrides)
+blindtest_ai_25: 15/25 (60.0% recall, 40.0% honest FNR)
+human_guards_95: 0/95 FP
+human_chapters_20: 0/20 FP (max=1.35/1k, p99=1.35/1k)
+
+# Locked First-Screen UX & Schema Invariants (enforced by test_15_ux_first_screen_invariants)
+F1: Samples with total_chars < min_score_chars (including 0-char empty files) MUST NEVER print /100 scores.
+N1: When raw_density >= rework_density_per_1k but hit_count < short_min_hits, reason MUST state hit count is below short_min_hits (NEVER "未超返工线").
+F2: Score line MUST state opposite directions explicitly: "AI味参考(越低越自然)" vs "四维工艺分(越高越完整)".
+L2: score --json and scan --json ALWAYS emit a pure unified envelope (schema_version, file_count, ..., files) with 0 duplicate top-level keys.
+GHOST_ALARM_GUARD: reference_score is auxiliary-only; 0-hit files NEVER trigger review_recommended.
+SCOPE: Built-in lexicon & sensory tables cover Simplified Chinese (zh-Hans) only.

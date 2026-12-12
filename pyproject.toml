@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-fixed"
+dynamic = ["version"]
+description = "中文小说套话定位器 + 作家技法提示词包（零外部依赖，默认只提醒不拦截）"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+sepia-lint = "ai_fixed.sepia_lint:main"
+ai-fixed = "ai_fixed.sepia_lint:main"
+novel-memory = "ai_fixed.novel_memory:main"
+
+[tool.setuptools]
+packages = ["ai_fixed"]
+include-package-data = true
+
+[tool.setuptools.dynamic]
+version = { attr = "ai_fixed.__version__" }
+
+[tool.setuptools.package-data]
+ai_fixed = ["data/*.json"]

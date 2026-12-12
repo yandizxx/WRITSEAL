@@ -1,0 +1,277 @@
+{
+  "scope_note": "20 段 ~3,000 字公版中文长篇连续节选（古典白话 10 + 晚清白话 5 + 民国现代白话 5，共约 59,300 字）；现代网文长篇尚未纳入，不代表现代网文全域误报上界。",
+  "calibrated_thresholds": {
+    "min_score_chars": 200,
+    "attention_density_per_1k": 1.5,
+    "rework_density_per_1k": 3.0
+  },
+  "total_chars": 59291,
+  "total_hits": 17,
+  "strata_percentiles": {
+    "all_20": {
+      "count": 20,
+      "mean": 0.29,
+      "p50": 0.0,
+      "p90": 1.04,
+      "p95": 1.34,
+      "p99": 1.35,
+      "max": 1.35,
+      "review_flagged": 0
+    },
+    "古典白话": {
+      "count": 10,
+      "mean": 0.2,
+      "p50": 0.0,
+      "p90": 0.75,
+      "p95": 1.05,
+      "p99": 1.29,
+      "max": 1.35,
+      "review_flagged": 0
+    },
+    "晚清白话": {
+      "count": 5,
+      "mean": 0.27,
+      "p50": 0.0,
+      "p90": 0.8,
+      "p95": 1.07,
+      "p99": 1.29,
+      "max": 1.34,
+      "review_flagged": 0
+    },
+    "民国现代白话": {
+      "count": 5,
+      "mean": 0.47,
+      "p50": 0.34,
+      "p90": 0.87,
+      "p95": 0.94,
+      "p99": 1.0,
+      "max": 1.01,
+      "review_flagged": 0
+    }
+  },
+  "triggered_rules": {
+    "emotion_label:抽象情绪标签": 17
+  },
+  "chapters": [
+    {
+      "id": "c01_hongloumeng",
+      "title": "红楼梦（曹雪芹）",
+      "stratum": "古典白话",
+      "chars": 2951,
+      "hits": 0,
+      "density_per_1k": 0.0,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 0.0
+    },
+    {
+      "id": "c02_shuihuzhuan",
+      "title": "水浒传（施耐庵）",
+      "stratum": "古典白话",
+      "chars": 2957,
+      "hits": 0,
+      "density_per_1k": 0.0,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 8.0
+    },
+    {
+      "id": "c03_xiyouji",
+      "title": "西游记（吴承恩）",
+      "stratum": "古典白话",
+      "chars": 2952,
+      "hits": 2,
+      "density_per_1k": 0.68,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 0.9
+    },
+    {
+      "id": "c04_sanguoyanyi",
+      "title": "三国演义（罗贯中）",
+      "stratum": "古典白话",
+      "chars": 2961,
+      "hits": 0,
+      "density_per_1k": 0.0,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 0.0
+    },
+    {
+      "id": "c05_rulinwaishi",
+      "title": "儒林外史（吴敬梓）",
+      "stratum": "古典白话",
+      "chars": 2966,
+      "hits": 0,
+      "density_per_1k": 0.0,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 8.0
+    },
+    {
+      "id": "c06_fengshen",
+      "title": "封神演义（许仲琳）",
+      "stratum": "古典白话",
+      "chars": 2980,
+      "hits": 0,
+      "density_per_1k": 0.0,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 0.0
+    },
+    {
+      "id": "c07_sanxiawuyi",
+      "title": "三侠五义（石玉昆）",
+      "stratum": "古典白话",
+      "chars": 2964,
+      "hits": 0,
+      "density_per_1k": 0.0,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 0.0
+    },
+    {
+      "id": "c08_xingshihengyan",
+      "title": "醒世恒言（冯梦龙）",
+      "stratum": "古典白话",
+      "chars": 2956,
+      "hits": 0,
+      "density_per_1k": 0.0,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 0.0
+    },
+    {
+      "id": "c09_jingshitongyan",
+      "title": "警世通言（冯梦龙）",
+      "stratum": "古典白话",
+      "chars": 2975,
+      "hits": 0,
+      "density_per_1k": 0.0,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 0.0
+    },
+    {
+      "id": "c10_jinghuayuan",
+      "title": "镜花缘（李汝珍）",
+      "stratum": "古典白话",
+      "chars": 2954,
+      "hits": 4,
+      "density_per_1k": 1.35,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 1.9
+    },
+    {
+      "id": "c11_laocanyouji",
+      "title": "老残游记（刘鹗）",
+      "stratum": "晚清白话",
+      "chars": 2960,
+      "hits": 0,
+      "density_per_1k": 0.0,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 0.0
+    },
+    {
+      "id": "c12_guanchang",
+      "title": "官场现形记（李伯元）",
+      "stratum": "晚清白话",
+      "chars": 2981,
+      "hits": 4,
+      "density_per_1k": 1.34,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 1.9
+    },
+    {
+      "id": "c13_ershinian",
+      "title": "二十年目睹之怪现状（吴趼人）",
+      "stratum": "晚清白话",
+      "chars": 2959,
+      "hits": 0,
+      "density_per_1k": 0.0,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 0.0
+    },
+    {
+      "id": "c14_niehaihua",
+      "title": "孽海花（曾朴）",
+      "stratum": "晚清白话",
+      "chars": 3007,
+      "hits": 0,
+      "density_per_1k": 0.0,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 8.0
+    },
+    {
+      "id": "c15_ernvyingxiong",
+      "title": "儿女英雄传（文康）",
+      "stratum": "晚清白话",
+      "chars": 2972,
+      "hits": 0,
+      "density_per_1k": 0.0,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 0.0
+    },
+    {
+      "id": "c16_nahan_luxun",
+      "title": "呐喊（鲁迅）",
+      "stratum": "民国现代白话",
+      "chars": 2953,
+      "hits": 1,
+      "density_per_1k": 0.34,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 0.5
+    },
+    {
+      "id": "c17_panghuang_luxun",
+      "title": "彷徨（鲁迅）",
+      "stratum": "民国现代白话",
+      "chars": 2965,
+      "hits": 2,
+      "density_per_1k": 0.67,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 0.9
+    },
+    {
+      "id": "c18_zhaohuaxishi_luxun",
+      "title": "朝花夕拾（鲁迅）",
+      "stratum": "民国现代白话",
+      "chars": 2951,
+      "hits": 0,
+      "density_per_1k": 0.0,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 0.0
+    },
+    {
+      "id": "c19_yecao_luxun",
+      "title": "野草（鲁迅）",
+      "stratum": "民国现代白话",
+      "chars": 2970,
+      "hits": 3,
+      "density_per_1k": 1.01,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 1.4
+    },
+    {
+      "id": "c20_chenlun_yudafu",
+      "title": "沉沦（郁达夫）",
+      "stratum": "民国现代白话",
+      "chars": 2957,
+      "hits": 1,
+      "density_per_1k": 0.34,
+      "state": "clean",
+      "state_label": "未见明显套话",
+      "reference_score": 0.5
+    }
+  ]
+}

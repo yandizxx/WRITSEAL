@@ -1,0 +1,477 @@
+{
+  "version": "v5.1.0",
+  "authors": [
+    {
+      "slug": "01_camus",
+      "skill": "sepia-camus",
+      "author": "加缪",
+      "work": "《局外人》",
+      "status": "unimplemented_non_pd",
+      "language": null,
+      "translator": null,
+      "reason": "未实现：1942年出版、作者逝于1960年，美国/法国仍在版权保护期内，Gutenberg/Wikisource 无合法公版全文。",
+      "excerpts": []
+    },
+    {
+      "slug": "02_marquez",
+      "skill": "sepia-marquez",
+      "author": "马尔克斯",
+      "work": "《霍乱时期的爱情》",
+      "status": "unimplemented_non_pd",
+      "language": null,
+      "translator": null,
+      "reason": "未实现：1985年出版、作者逝于2014年，全球仍在版权保护期内，拒绝抓取盗版站。",
+      "excerpts": []
+    },
+    {
+      "slug": "03_austen",
+      "skill": "sepia-austen",
+      "author": "简·奥斯汀",
+      "work": "《傲慢与偏见》(Pride and Prejudice)",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "原著英文（Jane Austen, 1813）",
+      "excerpts": [
+        {
+          "file": "corpus/03_austen/ex01.txt",
+          "chapter": "前期章节（约12%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
+          "chars": 453,
+          "words": 79
+        },
+        {
+          "file": "corpus/03_austen/ex02.txt",
+          "chapter": "中段章节（约48%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
+          "chars": 758,
+          "words": 138
+        },
+        {
+          "file": "corpus/03_austen/ex03.txt",
+          "chapter": "后期章节（约82%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
+          "chars": 475,
+          "words": 95
+        }
+      ]
+    },
+    {
+      "slug": "04_emily_bronte",
+      "skill": "sepia-emily-bronte",
+      "author": "艾米莉·勃朗特",
+      "work": "《呼啸山庄》(Wuthering Heights)",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "原著英文（Emily Brontë, 1847）",
+      "excerpts": [
+        {
+          "file": "corpus/04_emily_bronte/ex01.txt",
+          "chapter": "前期章节（约12%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/768/pg768.txt",
+          "chars": 627,
+          "words": 112
+        },
+        {
+          "file": "corpus/04_emily_bronte/ex02.txt",
+          "chapter": "中段章节（约48%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/768/pg768.txt",
+          "chars": 554,
+          "words": 105
+        },
+        {
+          "file": "corpus/04_emily_bronte/ex03.txt",
+          "chapter": "后期章节（约82%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/768/pg768.txt",
+          "chars": 1252,
+          "words": 230
+        }
+      ]
+    },
+    {
+      "slug": "05_charlotte_bronte",
+      "skill": "sepia-charlotte-bronte",
+      "author": "夏洛蒂·勃朗特",
+      "work": "《简·爱》(Jane Eyre)",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "原著英文（Charlotte Brontë, 1847）",
+      "excerpts": [
+        {
+          "file": "corpus/05_charlotte_bronte/ex01.txt",
+          "chapter": "前期章节（约12%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/1260/pg1260.txt",
+          "chars": 586,
+          "words": 100
+        },
+        {
+          "file": "corpus/05_charlotte_bronte/ex02.txt",
+          "chapter": "中段章节（约48%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/1260/pg1260.txt",
+          "chars": 535,
+          "words": 101
+        },
+        {
+          "file": "corpus/05_charlotte_bronte/ex03.txt",
+          "chapter": "后期章节（约82%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/1260/pg1260.txt",
+          "chars": 456,
+          "words": 76
+        }
+      ]
+    },
+    {
+      "slug": "06_hemingway",
+      "skill": "sepia-hemingway",
+      "author": "海明威",
+      "work": "《老人与海》",
+      "status": "unimplemented_non_pd",
+      "language": null,
+      "translator": null,
+      "reason": "未实现：1952年出版、作者逝于1961年，美国版权保护至2048年，Gutenberg 无合法公版全文。",
+      "excerpts": []
+    },
+    {
+      "slug": "07_tolstoy",
+      "skill": "sepia-tolstoy",
+      "author": "托尔斯泰",
+      "work": "《战争与和平》(War and Peace)",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "英译本：Louise & Aylmer Maude",
+      "excerpts": [
+        {
+          "file": "corpus/07_tolstoy/ex01.txt",
+          "chapter": "前期卷章（约12%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/2600/pg2600.txt",
+          "chars": 439,
+          "words": 79
+        },
+        {
+          "file": "corpus/07_tolstoy/ex02.txt",
+          "chapter": "中段卷章（约48%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/2600/pg2600.txt",
+          "chars": 542,
+          "words": 97
+        },
+        {
+          "file": "corpus/07_tolstoy/ex03.txt",
+          "chapter": "后期卷章（约82%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/2600/pg2600.txt",
+          "chars": 1918,
+          "words": 339
+        }
+      ]
+    },
+    {
+      "slug": "08_kafka",
+      "skill": "sepia-kafka",
+      "author": "卡夫卡",
+      "work": "《变形记》(Metamorphosis)",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "英译本：David Wyllie",
+      "excerpts": [
+        {
+          "file": "corpus/08_kafka/ex01.txt",
+          "chapter": "第一部分（约12%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/5200/pg5200.txt",
+          "chars": 780,
+          "words": 154
+        },
+        {
+          "file": "corpus/08_kafka/ex02.txt",
+          "chapter": "第二部分（约48%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/5200/pg5200.txt",
+          "chars": 1129,
+          "words": 217
+        },
+        {
+          "file": "corpus/08_kafka/ex03.txt",
+          "chapter": "第三部分（约82%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/5200/pg5200.txt",
+          "chars": 789,
+          "words": 150
+        }
+      ]
+    },
+    {
+      "slug": "09_wang_zengqi",
+      "skill": "sepia-wang-zengqi",
+      "author": "汪曾祺",
+      "work": "《受戒》",
+      "status": "unimplemented_non_pd",
+      "language": null,
+      "translator": null,
+      "reason": "未实现：1980年出版、作者逝于1997年，中国版权保护至2047年，无合法公版全文。",
+      "excerpts": []
+    },
+    {
+      "slug": "10_lu_xun",
+      "skill": "sepia-lu-xun",
+      "author": "鲁迅",
+      "work": "《呐喊》《彷徨》",
+      "status": "verified_pd",
+      "language": "zh",
+      "translator": "原著中文（鲁迅，1918–1924）",
+      "excerpts": [
+        {
+          "file": "corpus/10_lu_xun/ex01.txt",
+          "chapter": "《呐喊·孔乙己》",
+          "source_url": "https://zh.wikisource.org/wiki/%E5%AD%94%E4%B9%99%E5%B7%B1",
+          "chars": 398,
+          "words": 398
+        },
+        {
+          "file": "corpus/10_lu_xun/ex02.txt",
+          "chapter": "《呐喊·狂人日记》",
+          "source_url": "https://zh.wikisource.org/wiki/%E7%8B%82%E4%BA%BA%E6%97%A5%E8%A8%98",
+          "chars": 351,
+          "words": 351
+        },
+        {
+          "file": "corpus/10_lu_xun/ex03.txt",
+          "chapter": "《彷徨·祝福》",
+          "source_url": "https://zh.wikisource.org/wiki/%E7%A5%9D%E7%A6%8F",
+          "chars": 300,
+          "words": 300
+        }
+      ]
+    },
+    {
+      "slug": "11_shen_congwen",
+      "skill": "sepia-shen-congwen",
+      "author": "沈从文",
+      "work": "《边城》",
+      "status": "unimplemented_non_pd",
+      "language": null,
+      "translator": null,
+      "reason": "未实现：1934年出版、作者逝于1988年，中国版权保护至2038年，维基文库无合法公版全文。",
+      "excerpts": []
+    },
+    {
+      "slug": "12_jin_yong",
+      "skill": "sepia-jin-yong",
+      "author": "金庸",
+      "work": "《笑傲江湖》",
+      "status": "unimplemented_non_pd",
+      "language": null,
+      "translator": null,
+      "reason": "未实现：作者逝于2018年，版权保护至2068年，无合法公版全文。",
+      "excerpts": []
+    },
+    {
+      "slug": "13_asimov",
+      "skill": "sepia-asimov",
+      "author": "阿西莫夫",
+      "work": "《基地》",
+      "status": "unimplemented_non_pd",
+      "language": null,
+      "translator": null,
+      "reason": "未实现：1951年出版、作者逝于1992年，版权续展有效，Gutenberg 无合法公版全文。",
+      "excerpts": []
+    },
+    {
+      "slug": "14_o_henry",
+      "skill": "sepia-o-henry",
+      "author": "欧·亨利",
+      "work": "《麦琪的礼物》所属《四百万》(The Four Million)",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "原著英文（O. Henry, 1906）",
+      "excerpts": [
+        {
+          "file": "corpus/14_o_henry/ex01.txt",
+          "chapter": "前期篇目（约12%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/2776/pg2776.txt",
+          "chars": 1417,
+          "words": 251
+        },
+        {
+          "file": "corpus/14_o_henry/ex02.txt",
+          "chapter": "中段篇目（约48%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/2776/pg2776.txt",
+          "chars": 551,
+          "words": 106
+        },
+        {
+          "file": "corpus/14_o_henry/ex03.txt",
+          "chapter": "后期篇目（约82%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/2776/pg2776.txt",
+          "chars": 733,
+          "words": 141
+        }
+      ]
+    },
+    {
+      "slug": "15_oscar_wilde",
+      "skill": "sepia-oscar-wilde",
+      "author": "王尔德",
+      "work": "《道林·格雷的画像》(The Picture of Dorian Gray)",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "原著英文（Oscar Wilde, 1890）",
+      "excerpts": [
+        {
+          "file": "corpus/15_oscar_wilde/ex01.txt",
+          "chapter": "前期章节（约12%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/174/pg174.txt",
+          "chars": 543,
+          "words": 107
+        },
+        {
+          "file": "corpus/15_oscar_wilde/ex02.txt",
+          "chapter": "中段章节（约48%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/174/pg174.txt",
+          "chars": 970,
+          "words": 196
+        },
+        {
+          "file": "corpus/15_oscar_wilde/ex03.txt",
+          "chapter": "后期章节（约82%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/174/pg174.txt",
+          "chars": 482,
+          "words": 88
+        }
+      ]
+    },
+    {
+      "slug": "16_dickens",
+      "skill": "sepia-dickens",
+      "author": "狄更斯",
+      "work": "《双城记》(A Tale of Two Cities)",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "原著英文（Charles Dickens, 1859）",
+      "excerpts": [
+        {
+          "file": "corpus/16_dickens/ex01.txt",
+          "chapter": "第一部（约12%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/98/pg98.txt",
+          "chars": 1221,
+          "words": 222
+        },
+        {
+          "file": "corpus/16_dickens/ex02.txt",
+          "chapter": "第二部（约48%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/98/pg98.txt",
+          "chars": 593,
+          "words": 115
+        },
+        {
+          "file": "corpus/16_dickens/ex03.txt",
+          "chapter": "第三部（约82%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/98/pg98.txt",
+          "chars": 1112,
+          "words": 196
+        }
+      ]
+    },
+    {
+      "slug": "17_borges",
+      "skill": "sepia-borges",
+      "author": "博尔赫斯",
+      "work": "《虚构集》",
+      "status": "unimplemented_non_pd",
+      "language": null,
+      "translator": null,
+      "reason": "未实现：1944年出版、作者逝于1986年，仍在版权保护期内，无合法公版全文。",
+      "excerpts": []
+    },
+    {
+      "slug": "18_dostoevsky",
+      "skill": "sepia-dostoevsky",
+      "author": "陀思妥耶夫斯基",
+      "work": "《罪与罚》(Crime and Punishment)",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "英译本：Constance Garnett",
+      "excerpts": [
+        {
+          "file": "corpus/18_dostoevsky/ex01.txt",
+          "chapter": "前期部章（约12%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/2554/pg2554.txt",
+          "chars": 634,
+          "words": 126
+        },
+        {
+          "file": "corpus/18_dostoevsky/ex02.txt",
+          "chapter": "中段部章（约48%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/2554/pg2554.txt",
+          "chars": 573,
+          "words": 102
+        },
+        {
+          "file": "corpus/18_dostoevsky/ex03.txt",
+          "chapter": "后期部章（约82%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/2554/pg2554.txt",
+          "chars": 621,
+          "words": 113
+        }
+      ]
+    },
+    {
+      "slug": "19_mark_twain",
+      "skill": "sepia-mark-twain",
+      "author": "马克·吐温",
+      "work": "《哈克贝利·费恩历险记》(Adventures of Huckleberry Finn)",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "原著英文（Mark Twain, 1884）",
+      "excerpts": [
+        {
+          "file": "corpus/19_mark_twain/ex01.txt",
+          "chapter": "前期章节（约12%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/76/pg76.txt",
+          "chars": 522,
+          "words": 107
+        },
+        {
+          "file": "corpus/19_mark_twain/ex02.txt",
+          "chapter": "中段章节（约48%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/76/pg76.txt",
+          "chars": 875,
+          "words": 155
+        },
+        {
+          "file": "corpus/19_mark_twain/ex03.txt",
+          "chapter": "后期章节（约82%处）",
+          "source_url": "https://www.gutenberg.org/cache/epub/76/pg76.txt",
+          "chars": 363,
+          "words": 64
+        }
+      ]
+    },
+    {
+      "slug": "20_chekhov",
+      "skill": "sepia-chekhov",
+      "author": "契诃夫",
+      "work": "《变色龙》(A Chameleon)",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "英译本：Constance Garnett (1922)",
+      "excerpts": [
+        {
+          "file": "corpus/20_chekhov/ex01.txt",
+          "chapter": "《变色龙》开篇（市场广场）",
+          "source_url": "https://en.wikisource.org/wiki/The_Tales_of_Chekhov/Volume_12/A_Chameleon",
+          "chars": 491,
+          "words": 6
+        },
+        {
+          "file": "corpus/20_chekhov/ex02.txt",
+          "chapter": "《变色龙》中段（询问狗主人）",
+          "source_url": "https://en.wikisource.org/wiki/The_Tales_of_Chekhov/Volume_12/A_Chameleon",
+          "chars": 599,
+          "words": 107
+        },
+        {
+          "file": "corpus/20_chekhov/ex03.txt",
+          "chapter": "《变色龙》后段（风向再转）",
+          "source_url": "https://en.wikisource.org/wiki/The_Tales_of_Chekhov/Volume_12/A_Chameleon",
+          "chars": 545,
+          "words": 107
+        }
+      ]
+    }
+  ]
+}

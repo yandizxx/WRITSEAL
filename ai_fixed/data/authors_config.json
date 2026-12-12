@@ -1,0 +1,560 @@
+{
+  "_schema_version": "8.2.6",
+  "_comment": "20 位大师作家提示词重量分级、风格路由画像与 8 套黄金混合配方配置。",
+  "author_prompt_tier": {
+    "海明威": {
+      "tier": "减法型",
+      "prompt_weight": "可轻量（删词+短句白描即可）",
+      "skill_path": "03-进阶Skills完整版/sepia-hemingway/SKILL.md"
+    },
+    "加缪": {
+      "tier": "减法型",
+      "prompt_weight": "可轻量（冷观+零修辞即可）",
+      "skill_path": "03-进阶Skills完整版/sepia-camus/SKILL.md"
+    },
+    "夏洛蒂·勃朗特": {
+      "tier": "结构型",
+      "prompt_weight": "必带完整指纹（禁止只写作家名）",
+      "skill_path": "03-进阶Skills完整版/sepia-charlotte-bronte/SKILL.md"
+    },
+    "托尔斯泰": {
+      "tier": "结构型",
+      "prompt_weight": "必带完整指纹（禁止只写作家名）",
+      "skill_path": "03-进阶Skills完整版/sepia-tolstoy/SKILL.md"
+    },
+    "简·奥斯汀": {
+      "tier": "结构型",
+      "prompt_weight": "必带完整指纹（禁止只写作家名）",
+      "skill_path": "03-进阶Skills完整版/sepia-austen/SKILL.md"
+    },
+    "马尔克斯": {
+      "tier": "结构型",
+      "prompt_weight": "必带完整指纹（禁止只写作家名）",
+      "skill_path": "03-进阶Skills完整版/sepia-marquez/SKILL.md"
+    },
+    "狄更斯": {
+      "tier": "结构型",
+      "prompt_weight": "必带完整指纹（禁止只写作家名）",
+      "skill_path": "03-进阶Skills完整版/sepia-dickens/SKILL.md"
+    },
+    "陀思妥耶夫斯基": {
+      "tier": "结构型",
+      "prompt_weight": "必带完整指纹（禁止只写作家名）",
+      "skill_path": "03-进阶Skills完整版/sepia-dostoevsky/SKILL.md"
+    },
+    "卡夫卡": {
+      "tier": "结构型",
+      "prompt_weight": "必带完整指纹（禁止只写作家名）",
+      "skill_path": "03-进阶Skills完整版/sepia-kafka/SKILL.md"
+    },
+    "博尔赫斯": {
+      "tier": "结构型",
+      "prompt_weight": "必带完整指纹（禁止只写作家名）",
+      "skill_path": "03-进阶Skills完整版/sepia-borges/SKILL.md"
+    },
+    "金庸": {
+      "tier": "结构型",
+      "prompt_weight": "必带完整指纹（禁止只写作家名）",
+      "skill_path": "03-进阶Skills完整版/sepia-jinyong/SKILL.md"
+    },
+    "阿西莫夫": {
+      "tier": "结构型",
+      "prompt_weight": "必带完整指纹（禁止只写作家名）",
+      "skill_path": "03-进阶Skills完整版/sepia-asimov/SKILL.md"
+    },
+    "鲁迅": {
+      "tier": "语感意象型",
+      "prompt_weight": "中度（附节奏+杂文冷峭禁区）",
+      "skill_path": "03-进阶Skills完整版/sepia-luxun/SKILL.md"
+    },
+    "沈从文": {
+      "tier": "语感意象型",
+      "prompt_weight": "中度（附防串味表与山水远景）",
+      "skill_path": "03-进阶Skills完整版/sepia-shen-congwen/SKILL.md"
+    },
+    "汪曾祺": {
+      "tier": "语感意象型",
+      "prompt_weight": "中度（附防串味表与短句平视）",
+      "skill_path": "03-进阶Skills完整版/sepia-wang-zengqi/SKILL.md"
+    },
+    "契诃夫": {
+      "tier": "语感意象型",
+      "prompt_weight": "中度（附防串味表与温和怜悯）",
+      "skill_path": "03-进阶Skills完整版/sepia-chekhov/SKILL.md"
+    },
+    "王尔德": {
+      "tier": "语感意象型",
+      "prompt_weight": "中度（附警句密度上限 <=10/千字）",
+      "skill_path": "03-进阶Skills完整版/sepia-wilde/SKILL.md"
+    },
+    "欧·亨利": {
+      "tier": "语感意象型",
+      "prompt_weight": "中度（附小物埋线与反转结构）",
+      "skill_path": "03-进阶Skills完整版/sepia-o-henry/SKILL.md"
+    },
+    "马克·吐温": {
+      "tier": "语感意象型",
+      "prompt_weight": "中度（附口语视角反讽）",
+      "skill_path": "03-进阶Skills完整版/sepia-mark-twain/SKILL.md"
+    },
+    "艾米莉·勃朗特": {
+      "tier": "语感意象型",
+      "prompt_weight": "中度（附双层叙事框防狗血）",
+      "skill_path": "03-进阶Skills完整版/sepia-emily-bronte/SKILL.md"
+    }
+  },
+  "genre_lexicons": {
+    "suspense": [
+      "法医",
+      "卷宗",
+      "凶手",
+      "警戒线",
+      "血",
+      "失踪",
+      "监控",
+      "物证",
+      "袖扣",
+      "仓库",
+      "暗巷",
+      "尸",
+      "命案",
+      "铁门",
+      "锁链"
+    ],
+    "rural": [
+      "渡口",
+      "湘西",
+      "木船",
+      "青石码头",
+      "吊脚楼",
+      "炊烟",
+      "篁竹",
+      "船夫",
+      "插秧",
+      "蚕豆",
+      "山坡",
+      "溪水",
+      "村"
+    ],
+    "psychological": [
+      "阁楼",
+      "油灯",
+      "愧疚",
+      "羞耻",
+      "体面",
+      "自首",
+      "焦虑",
+      "逼问",
+      "喉咙",
+      "墙纸",
+      "匿名信",
+      "发抖",
+      "自尊"
+    ],
+    "urban_workplace": [
+      "会议室",
+      "HR",
+      "裁员",
+      "协议",
+      "补偿金",
+      "离职",
+      "工位",
+      "写字楼",
+      "格子间",
+      "财务",
+      "战略",
+      "电梯",
+      "职场"
+    ],
+    "historical": [
+      "康熙",
+      "嘉靖",
+      "朝廷",
+      "衙门",
+      "漕运",
+      "家谱",
+      "先祖",
+      "邸报",
+      "兵荒马乱",
+      "粮价",
+      "盐商",
+      "边镇",
+      "总督"
+    ],
+    "scifi": [
+      "空间站",
+      "引力波",
+      "量子",
+      "飞船",
+      "跃迁",
+      "人工智能",
+      "传感器",
+      "算法",
+      "星图",
+      "参数",
+      "象限",
+      "轨道",
+      "数据"
+    ],
+    "wuxia": [
+      "江湖",
+      "掌门",
+      "魔教",
+      "长剑",
+      "刀柄",
+      "剑鞘",
+      "师门",
+      "师兄",
+      "师姐",
+      "官道",
+      "烧刀子",
+      "断刀",
+      "武林",
+      "总舵"
+    ],
+    "short_twist": [
+      "当铺",
+      "当票",
+      "发薪",
+      "惊喜",
+      "纪念日",
+      "赎回",
+      "巧了",
+      "裁缝铺",
+      "项链",
+      "机械表",
+      "意外",
+      "谎称"
+    ],
+    "cold_bleak": [
+      "灰雾",
+      "晚点",
+      "垃圾桶",
+      "卷帘门",
+      "出租屋",
+      "空荡荡",
+      "打火机",
+      "冷掉",
+      "鞋底",
+      "雨水",
+      "站台",
+      "独自"
+    ],
+    "warm_slice": [
+      "卤味",
+      "猪头肉",
+      "青蒜",
+      "甜酒酿",
+      "腊肉",
+      "热汤面",
+      "烟火气",
+      "街坊",
+      "灶膛",
+      "松枝",
+      "八角",
+      "桂皮",
+      "白汽"
+    ]
+  },
+  "genre_labels": {
+    "suspense": "悬疑/刑侦",
+    "rural": "乡土/山水",
+    "psychological": "心理/拷问",
+    "urban_workplace": "都市/职场",
+    "historical": "历史/家族",
+    "scifi": "科幻/推演",
+    "wuxia": "武侠/江湖",
+    "short_twist": "短篇反转",
+    "cold_bleak": "冷峻/疏离",
+    "warm_slice": "温润/烟火"
+  },
+  "author_profiles": {
+    "加缪": {
+      "genres": [
+        "cold_bleak",
+        "urban_workplace"
+      ],
+      "pref_emo": "low",
+      "pref_dlg": "low",
+      "pref_len": "short",
+      "tag": "零度白描断层"
+    },
+    "马尔克斯": {
+      "genres": [
+        "historical",
+        "rural"
+      ],
+      "pref_emo": "mid",
+      "pref_dlg": "low",
+      "pref_len": "long",
+      "tag": "时间循环与家族宿命"
+    },
+    "简·奥斯汀": {
+      "genres": [
+        "urban_workplace",
+        "short_twist"
+      ],
+      "pref_emo": "low",
+      "pref_dlg": "high",
+      "pref_len": "mid",
+      "tag": "客厅反讽棋局"
+    },
+    "艾米莉·勃朗特": {
+      "genres": [
+        "psychological",
+        "rural"
+      ],
+      "pref_emo": "high",
+      "pref_dlg": "mid",
+      "pref_len": "mid",
+      "tag": "套嵌荒原执念"
+    },
+    "夏洛蒂·勃朗特": {
+      "genres": [
+        "psychological",
+        "urban_workplace"
+      ],
+      "pref_emo": "high",
+      "pref_dlg": "mid",
+      "pref_len": "mid",
+      "tag": "第一人称尊严宣言"
+    },
+    "海明威": {
+      "genres": [
+        "cold_bleak",
+        "wuxia",
+        "suspense"
+      ],
+      "pref_emo": "low",
+      "pref_dlg": "high",
+      "pref_len": "short",
+      "tag": "冰山省略短句"
+    },
+    "托尔斯泰": {
+      "genres": [
+        "historical",
+        "psychological"
+      ],
+      "pref_emo": "mid",
+      "pref_dlg": "mid",
+      "pref_len": "long",
+      "tag": "宏微双焦剖析"
+    },
+    "卡夫卡": {
+      "genres": [
+        "urban_workplace",
+        "psychological",
+        "suspense"
+      ],
+      "pref_emo": "low",
+      "pref_dlg": "low",
+      "pref_len": "mid",
+      "tag": "日常荒诞与程序绞杀"
+    },
+    "汪曾祺": {
+      "genres": [
+        "warm_slice",
+        "rural"
+      ],
+      "pref_emo": "low",
+      "pref_dlg": "mid",
+      "pref_len": "mid",
+      "tag": "闲笔岔路与吃食风物"
+    },
+    "鲁迅": {
+      "genres": [
+        "cold_bleak",
+        "urban_workplace",
+        "historical"
+      ],
+      "pref_emo": "low",
+      "pref_dlg": "mid",
+      "pref_len": "short",
+      "tag": "冷峻白描与看客围观"
+    },
+    "沈从文": {
+      "genres": [
+        "rural",
+        "warm_slice"
+      ],
+      "pref_emo": "low",
+      "pref_dlg": "low",
+      "pref_len": "mid",
+      "tag": "湘西山水映照"
+    },
+    "金庸": {
+      "genres": [
+        "wuxia",
+        "historical"
+      ],
+      "pref_emo": "mid",
+      "pref_dlg": "high",
+      "pref_len": "long",
+      "tag": "历史嵌套与江湖情义"
+    },
+    "阿西莫夫": {
+      "genres": [
+        "scifi",
+        "suspense"
+      ],
+      "pref_emo": "low",
+      "pref_dlg": "high",
+      "pref_len": "mid",
+      "tag": "零修辞逻辑推演局"
+    },
+    "欧·亨利": {
+      "genres": [
+        "short_twist",
+        "warm_slice"
+      ],
+      "pref_emo": "low",
+      "pref_dlg": "high",
+      "pref_len": "short",
+      "tag": "前文伏笔与末尾反转"
+    },
+    "王尔德": {
+      "genres": [
+        "urban_workplace",
+        "short_twist"
+      ],
+      "pref_emo": "low",
+      "pref_dlg": "high",
+      "pref_len": "short",
+      "tag": "沙龙悖论警句"
+    },
+    "狄更斯": {
+      "genres": [
+        "warm_slice",
+        "historical",
+        "short_twist"
+      ],
+      "pref_emo": "mid",
+      "pref_dlg": "mid",
+      "pref_len": "long",
+      "tag": "雾都底层群像剧场"
+    },
+    "博尔赫斯": {
+      "genres": [
+        "suspense",
+        "scifi",
+        "historical"
+      ],
+      "pref_emo": "low",
+      "pref_dlg": "low",
+      "pref_len": "short",
+      "tag": "伪考证与镜像迷宫"
+    },
+    "陀思妥耶夫斯基": {
+      "genres": [
+        "psychological",
+        "suspense"
+      ],
+      "pref_emo": "high",
+      "pref_dlg": "high",
+      "pref_len": "mid",
+      "tag": "逼仄空间双人心理绞杀"
+    },
+    "马克·吐温": {
+      "genres": [
+        "short_twist",
+        "urban_workplace"
+      ],
+      "pref_emo": "low",
+      "pref_dlg": "mid",
+      "pref_len": "short",
+      "tag": "草根反讽口述"
+    },
+    "契诃夫": {
+      "genres": [
+        "cold_bleak",
+        "suspense",
+        "urban_workplace"
+      ],
+      "pref_emo": "low",
+      "pref_dlg": "mid",
+      "pref_len": "short",
+      "tag": "临床冷凉与留白收束"
+    }
+  },
+  "recipe_profiles": [
+    {
+      "slug": "01_lu_xun_x_wang_zengqi",
+      "name": "冷烟火（鲁迅的骨 + 汪曾祺的肉 + 契诃夫的味）",
+      "genres": [
+        "warm_slice",
+        "cold_bleak",
+        "urban_workplace"
+      ],
+      "card_path": "01-小白复制即用指令卡/8大黄金混合配方卡/01_lu_xun_x_wang_zengqi.md",
+      "fit": "用滚烫市井吃食包裹冷峻人情底色，结尾留白不煽情"
+    },
+    {
+      "slug": "02_jin_yong_x_hemingway",
+      "name": "硬派江湖（金庸的场景 + 海明威的句子 + 鲁迅的味）",
+      "genres": [
+        "wuxia",
+        "historical"
+      ],
+      "card_path": "01-小白复制即用指令卡/8大黄金混合配方卡/02_jin_yong_x_hemingway.md",
+      "fit": "历史江湖死局配零形容词短句与冰山对话，去武侠皮肤腔"
+    },
+    {
+      "slug": "03_borges_x_chekhov",
+      "name": "冷雾考据（博尔赫斯的框架 + 契诃夫的收束 + 加缪的味）",
+      "genres": [
+        "suspense",
+        "cold_bleak"
+      ],
+      "card_path": "01-小白复制即用指令卡/8大黄金混合配方卡/03_borges_x_chekhov.md",
+      "fit": "档案异文悬疑框架配结尾日常小物留白，专治悬疑过度解释"
+    },
+    {
+      "slug": "04_dostoevsky_x_camus",
+      "name": "静默绞杀（陀氏的对话 + 加缪的克制 + 卡夫卡的味）",
+      "genres": [
+        "psychological"
+      ],
+      "card_path": "01-小白复制即用指令卡/8大黄金混合配方卡/04_dostoevsky_x_camus.md",
+      "fit": "双人心理拆台但压低标点情绪，彻底避免咆哮体失控"
+    },
+    {
+      "slug": "05_marquez_x_shen_congwen",
+      "name": "山水宿命（马尔克斯的时间 + 沈从文的肉 + 汪曾祺的味）",
+      "genres": [
+        "rural",
+        "historical"
+      ],
+      "card_path": "01-小白复制即用指令卡/8大黄金混合配方卡/05_marquez_x_shen_congwen.md",
+      "fit": "以多年后回望与代际循环托起乡土山水，兼得时间纵深与水汽细节"
+    },
+    {
+      "slug": "06_austen_x_oscar_wilde",
+      "name": "毒舌客厅（奥斯汀的骨 + 王尔德的肉 + 欧·亨利的味）",
+      "genres": [
+        "urban_workplace"
+      ],
+      "card_path": "01-小白复制即用指令卡/8大黄金混合配方卡/06_austen_x_oscar_wilde.md",
+      "fit": "把职场/社交客套拆成礼貌反讽与优雅悖论，轻巧反杀不苦情"
+    },
+    {
+      "slug": "07_kafka_x_asimov",
+      "name": "程序迷宫（卡夫卡的骨 + 阿西莫夫的肉 + 博尔赫斯的味）",
+      "genres": [
+        "scifi",
+        "urban_workplace"
+      ],
+      "card_path": "01-小白复制即用指令卡/8大黄金混合配方卡/07_kafka_x_asimov.md",
+      "fit": "用零修辞数据推演和严密条款把荒诞制度或硬科幻异常拉满压迫感"
+    },
+    {
+      "slug": "08_o_henry_x_dickens",
+      "name": "雾都翻盘（欧·亨利的骨 + 狄更斯的肉 + 马克·吐温的味）",
+      "genres": [
+        "short_twist",
+        "warm_slice"
+      ],
+      "card_path": "01-小白复制即用指令卡/8大黄金混合配方卡/08_o_henry_x_dickens.md",
+      "fit": "小人物鲜活群像加草根幽默铺垫，尾句一记温情反转翻盘"
+    }
+  ]
+}

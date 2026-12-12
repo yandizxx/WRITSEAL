@@ -1,0 +1,166 @@
+{
+  "version": "v8.2.6",
+  "count": 20,
+  "tasks": [
+    {
+      "id": "Q01",
+      "source_file": "blindtest/ai/a01_urban_romance.txt",
+      "target_skill": "sepia-austen",
+      "match_rationale": "都市情感 -> 情感克制/社交反讽",
+      "skill_path": "03-进阶Skills完整版/sepia-austen/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q02",
+      "source_file": "blindtest/ai/a02_scifi_station.txt",
+      "target_skill": "sepia-asimov",
+      "match_rationale": "科幻空间站 -> 硬核科幻推演",
+      "skill_path": "03-进阶Skills完整版/sepia-asimov/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q03",
+      "source_file": "blindtest/ai/a03_suspense_rain.txt",
+      "target_skill": "sepia-camus",
+      "match_rationale": "雨夜悬疑 -> 冷峻疏离白描",
+      "skill_path": "03-进阶Skills完整版/sepia-camus/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q04",
+      "source_file": "blindtest/ai/a04_workplace_late.txt",
+      "target_skill": "sepia-kafka",
+      "match_rationale": "职场加班异化 -> 荒诞官僚异化",
+      "skill_path": "03-进阶Skills完整版/sepia-kafka/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q05",
+      "source_file": "blindtest/ai/a05_campus_grad.txt",
+      "target_skill": "sepia-chekhov",
+      "match_rationale": "校园离别 -> 日常微苦留白",
+      "skill_path": "03-进阶Skills完整版/sepia-chekhov/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q06",
+      "source_file": "blindtest/ai/a06_cleanish_cafe.txt",
+      "target_skill": "sepia-hemingway",
+      "match_rationale": "咖啡馆白描 -> 冰山极简对话",
+      "skill_path": "03-进阶Skills完整版/sepia-hemingway/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q07",
+      "source_file": "blindtest/ai/a07_cleanish_market.txt",
+      "target_skill": "sepia-wang-zengqi",
+      "match_rationale": "菜市场烟火 -> 市井食色散文化",
+      "skill_path": "03-进阶Skills完整版/sepia-wang-zengqi/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q08",
+      "source_file": "blindtest/ai/a08_fantasy_tower.txt",
+      "target_skill": "sepia-borges",
+      "match_rationale": "奇幻高塔迷宫 -> 迷宫博学寓言",
+      "skill_path": "03-进阶Skills完整版/sepia-borges/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q09",
+      "source_file": "blindtest/ai/a09_family_station.txt",
+      "target_skill": "sepia-marquez",
+      "match_rationale": "家族车站重逢 -> 宿命家族长句",
+      "skill_path": "03-进阶Skills完整版/sepia-marquez/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q10",
+      "source_file": "blindtest/ai/a10_historical_court.txt",
+      "target_skill": "sepia-tolstoy",
+      "match_rationale": "历史朝堂风云 -> 宏大历史多视角",
+      "skill_path": "03-进阶Skills完整版/sepia-tolstoy/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q11",
+      "source_file": "blindtest/ai/a11_sketch_commute.txt",
+      "target_skill": "sepia-dickens",
+      "match_rationale": "通勤日常众生 -> 都市群像白描",
+      "skill_path": "03-进阶Skills完整版/sepia-dickens/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q12",
+      "source_file": "blindtest/ai/a12_sketch_laundry.txt",
+      "target_skill": "sepia-o-henry",
+      "match_rationale": "洗衣房小人物 -> 温情反转结构",
+      "skill_path": "03-进阶Skills完整版/sepia-o-henry/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q13",
+      "source_file": "blindtest/ai/a14_sketch_clinic.txt",
+      "target_skill": "sepia-lu-xun",
+      "match_rationale": "诊所切片 -> 冷峻杂文讽刺",
+      "skill_path": "03-进阶Skills完整版/sepia-lu-xun/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q14",
+      "source_file": "blindtest/ai/a15_sketch_train.txt",
+      "target_skill": "sepia-mark-twain",
+      "match_rationale": "火车旅途见闻 -> 幽默口语讽刺",
+      "skill_path": "03-进阶Skills完整版/sepia-mark-twain/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q15",
+      "source_file": "blindtest/ai/a16_sketch_park.txt",
+      "target_skill": "sepia-oscar-wilde",
+      "match_rationale": "公园对话机锋 -> 毒舌警句机锋",
+      "skill_path": "03-进阶Skills完整版/sepia-oscar-wilde/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q16",
+      "source_file": "blindtest/ai/a19_std_wuxia.txt",
+      "target_skill": "sepia-jin-yong",
+      "match_rationale": "江湖武侠 -> 侠义江湖节奏",
+      "skill_path": "03-进阶Skills完整版/sepia-jin-yong/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q17",
+      "source_file": "blindtest/ai/a20_std_rural.txt",
+      "target_skill": "sepia-shen-congwen",
+      "match_rationale": "乡土边城 -> 湘西山水诗意",
+      "skill_path": "03-进阶Skills完整版/sepia-shen-congwen/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q18",
+      "source_file": "blindtest/ai/a21_std_psychology.txt",
+      "target_skill": "sepia-dostoevsky",
+      "match_rationale": "心理拷问独白 -> 高压心理复调",
+      "skill_path": "03-进阶Skills完整版/sepia-dostoevsky/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q19",
+      "source_file": "blindtest/ai/a22_std_suspense.txt",
+      "target_skill": "sepia-emily-bronte",
+      "match_rationale": "荒原悬疑暗流 -> 荒原凛冽张力",
+      "skill_path": "03-进阶Skills完整版/sepia-emily-bronte/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    },
+    {
+      "id": "Q20",
+      "source_file": "blindtest/ai/a23_std_urban.txt",
+      "target_skill": "sepia-charlotte-bronte",
+      "match_rationale": "都市自省叙事 -> 第一人称自尊克制",
+      "skill_path": "03-进阶Skills完整版/sepia-charlotte-bronte/SKILL.md",
+      "base_logic_path": "03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md"
+    }
+  ]
+}

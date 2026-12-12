@@ -1,0 +1,142 @@
+[
+  {
+    "id": "c01_hongloumeng",
+    "gutenberg_id": 24264,
+    "title": "红楼梦（曹雪芹）",
+    "stratum": "古典白话",
+    "chars": 2951
+  },
+  {
+    "id": "c02_shuihuzhuan",
+    "gutenberg_id": 23863,
+    "title": "水浒传（施耐庵）",
+    "stratum": "古典白话",
+    "chars": 2957
+  },
+  {
+    "id": "c03_xiyouji",
+    "gutenberg_id": 23962,
+    "title": "西游记（吴承恩）",
+    "stratum": "古典白话",
+    "chars": 2952
+  },
+  {
+    "id": "c04_sanguoyanyi",
+    "gutenberg_id": 23950,
+    "title": "三国演义（罗贯中）",
+    "stratum": "古典白话",
+    "chars": 2961
+  },
+  {
+    "id": "c05_rulinwaishi",
+    "gutenberg_id": 24032,
+    "title": "儒林外史（吴敬梓）",
+    "stratum": "古典白话",
+    "chars": 2966
+  },
+  {
+    "id": "c06_fengshen",
+    "gutenberg_id": 23910,
+    "title": "封神演义（许仲琳）",
+    "stratum": "古典白话",
+    "chars": 2980
+  },
+  {
+    "id": "c07_sanxiawuyi",
+    "gutenberg_id": 25376,
+    "title": "三侠五义（石玉昆）",
+    "stratum": "古典白话",
+    "chars": 2964
+  },
+  {
+    "id": "c08_xingshihengyan",
+    "gutenberg_id": 24239,
+    "title": "醒世恒言（冯梦龙）",
+    "stratum": "古典白话",
+    "chars": 2956
+  },
+  {
+    "id": "c09_jingshitongyan",
+    "gutenberg_id": 24141,
+    "title": "警世通言（冯梦龙）",
+    "stratum": "古典白话",
+    "chars": 2975
+  },
+  {
+    "id": "c10_jinghuayuan",
+    "gutenberg_id": 23818,
+    "title": "镜花缘（李汝珍）",
+    "stratum": "古典白话",
+    "chars": 2954
+  },
+  {
+    "id": "c11_laocanyouji",
+    "gutenberg_id": 25124,
+    "title": "老残游记（刘鹗）",
+    "stratum": "晚清白话",
+    "chars": 2960
+  },
+  {
+    "id": "c12_guanchang",
+    "gutenberg_id": 24138,
+    "title": "官场现形记（李伯元）",
+    "stratum": "晚清白话",
+    "chars": 2981
+  },
+  {
+    "id": "c13_ershinian",
+    "gutenberg_id": 24099,
+    "title": "二十年目睹之怪现状（吴趼人）",
+    "stratum": "晚清白话",
+    "chars": 2959
+  },
+  {
+    "id": "c14_niehaihua",
+    "gutenberg_id": 25128,
+    "title": "孽海花（曾朴）",
+    "stratum": "晚清白话",
+    "chars": 3007
+  },
+  {
+    "id": "c15_ernvyingxiong",
+    "gutenberg_id": 25327,
+    "title": "儿女英雄传（文康）",
+    "stratum": "晚清白话",
+    "chars": 2972
+  },
+  {
+    "id": "c16_nahan_luxun",
+    "gutenberg_id": 27166,
+    "title": "呐喊（鲁迅）",
+    "stratum": "民国现代白话",
+    "chars": 2953
+  },
+  {
+    "id": "c17_panghuang_luxun",
+    "gutenberg_id": 24042,
+    "title": "彷徨（鲁迅）",
+    "stratum": "民国现代白话",
+    "chars": 2965
+  },
+  {
+    "id": "c18_zhaohuaxishi_luxun",
+    "gutenberg_id": 25271,
+    "title": "朝花夕拾（鲁迅）",
+    "stratum": "民国现代白话",
+    "chars": 2951
+  },
+  {
+    "id": "c19_yecao_luxun",
+    "gutenberg_id": 25242,
+    "title": "野草（鲁迅）",
+    "stratum": "民国现代白话",
+    "chars": 2970
+  },
+  {
+    "id": "c20_chenlun_yudafu",
+    "gutenberg_id": 27636,
+    "title": "沉沦（郁达夫）",
+    "stratum": "民国现代白话",
+    "chars": 2957
+  }
+]
