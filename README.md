@@ -1,189 +1,91 @@
-# WRITSEAL 墨契
+# WRITSEAL (`v8.9.0`) — Model-Agnostic Fiction Quality Assurance Engine
 
-> Chinese fiction pre-submission self-check + 20 master-writer technique skills (12 public-domain with true-text fingerprints, 8 in-copyright, technique-only). Local-only, zero upload.
+> *Every unverified LLM draft is Schrödinger's cat. Only a deterministic operator collapses it.*
+>
+> **Zero external dependencies · Local-first · Remind-only by default · MIT License**
 
-# 中文小说投稿前自检 + 作家技法提示词包（v8.2.6）
+**中文定位**：**WRITSEAL（墨契）**是一套模型无关的中文小说质量保障引擎与作家技法实战包——纯 Python `>= 3.10` 标准库零依赖运行、零上传、默认只提醒不拦截（退出码 `0`），由 **三层确定性/无上下文质检流水线** 与 **29 套 `SKILL.md` 作家技法包 + 28 张即用指令卡** 组成。
 
-**定位**：**本地运行的中文小说投稿前自检与作家技法包**——零上传、零外部依赖，以 **20 位经典作家技法提示词包（Skills）+ 中文底层四层总纲** 为核心，附带轻量套话行号定位工具（默认只提醒不拦截；不做 AI 打假裁定，不承诺全域无误报）。
+## 一、三层质量保障架构
 
-- **主角是技法包（Skills）**：帮你用经典作家的句法节奏、感官锚点与叙事结构把 AI 初稿改得像人写的，而不是靠堆词表去刷分。
-- **定位器退居辅助位**：本地毫秒级标出明显 AI 套话、情绪宣判与 6 类句式结构套路的行号，方便作者自己判断删改；**默认只提醒不拦截（返回退出码 `0`）**，仅在显式传 `--strict` 时阻断。
-- **诚实能力边界（先说清楚）**：
-  - **分数 `< 30` 只说明没踩词表，不代表读起来不像 AI**，最终必须由真人通读一遍；不建议追 `< 10` 刷词表分（Goodhart 风险）。
-  - 静态词表/结构规则**抓不住「零套话、无结构套路、仅语义平淡流水账」的白描 AI**（仓内 `blindtest/ai` 实测漏报 **`40.0%`，`10/25`**）。
-  - 仓内 95 篇人类守卫实测 **`0/95` 误报**（海明威极简 10 篇全部 `flat_sketch_ai = 0.0`），但属于**仓内防回归守卫**，不代表全域无误报，建议用你自己的真实手稿小规模盲测。
+1. **Layer 1 · 核心确定性门禁（`sepia-lint` / `writseal check`）**
+   - 22 条核心外部化规则 + 1 条 advisory 提醒规则（唯一真源 `ai_fixed/data/lint_config.json`，单向同步至 `config/lint_config.json`），毫秒级标出明显 AI 套话、情绪宣判与 6 类句式结构套路行号。
+   - **三态密度门禁**：`< 200` 字绝不输出 `/100`（命中 `>= 2` 条提示`建议人工复核`，`0–1` 条输出`暂不判分`）；`>= 200` 字仅在同时满足 `hit_count >= 2` 且 `raw_density_per_1k >= 3.0` 时触发`建议人工复核`，`reference_score` 仅作辅助参考。
+   - 默认只提醒不拦截（退出码 `0`）；CI/预提交可显式开启 `--strict`（按密度门禁阻断）或 `--strict-zero-hits`（零容忍阻断）。
+2. **Layer 2 · 长篇连贯性账本（`novel-memory` / `writseal check`）**
+   - 自动抽取跨章节时间线、年龄/生日常识、人物称谓、道具与资产状态、估值量级与阶段倒计时，捕获跨章吃书与数值回归；服装/机位切换仅作 `warning` 提醒，不误杀正常写作。
+3. **Layer 3 · 可选无上下文结构审校（`sepia-lint evaluate`）**
+   - 支持 100% 离线 `--dry-run` 导出零上下文审校包，或通过共享零依赖客户端 `ai_fixed/llm_client.py` 接入 OpenAI / Anthropic / Gemini / 本地 Ollama。
+   - 内置原句逐字回查（自动剔除编造引文）、`EVAL_INCONCLUSIVE` 防静默放行门禁，以及 SSRF 私网/环回/重定向/代理/模型名安全防护（默认禁用系统代理，需代理时显式传 `--allow-proxy`）。
 
-## 一、核心资产：作家技法提示词包（Skills）
+## 二、诚实能力边界
 
-### 1. 20 位已故作家技法包（零在世，明标语料边界）
+- **分数 `< 30` 只说明没踩词表，不代表读起来不像 AI**，最终必须由真人通读；不建议追 `< 10` 刷分（Goodhart 风险）。
+- 静态词表与结构规则**抓不住「零套话、无结构套路、仅语义平淡流水账」的白描 AI**（仓内 `blindtest/ai` 实测召回 **`60.0%`，`15/25`，95% Wilson CI `40.7%–76.6%`**；漏报 **`40.0%`，`10/25`，95% CI `23.4%–59.3%`**）。
+- 仓内 95 篇真人守卫实测 **`0/95` 误报**（95% Wilson CI `0.0%–3.9%`；海明威极简 10 篇全部 `flat_sketch_ai = 0.0`），但属于**仓内防回归守卫**，不承诺全域无误报，建议用你自己的真实手稿做小规模盲测。
 
-目录：[`03-进阶Skills完整版/`](03-进阶Skills完整版/)（每套均含 `SKILL.md` + `references/*-voice.md` 深度技法参考）
+- **语言与字形边界**：内置词表与感官库目前仅覆盖**简体中文（`zh-Hans`）**，繁体中文（`zh-Hant`）与英文文本不保证规则覆盖率（0 命中不会触发误报）。
 
-- **12 位公版作家（`corpus/` 离线语料，由 `corpus_audit.py` 统计句长/对话占比，含 11 位英文/英译本 + 1 位中文鲁迅；运行时 `ai_fixed/sepia_lint.py` 与 `style-check` 不读取 `corpus/`，仅使用 `config/` 启发式规则）**：鲁迅、简·奥斯汀、艾米莉·勃朗特、夏洛蒂·勃朗特、欧·亨利、王尔德、狄更斯、卡夫卡、托尔斯泰、陀思妥耶夫斯基、马克·吐温、契诃夫。
-- **8 位版权期作家（仅保留公开叙事技法描述，严禁抓取原文）**：加缪、马尔克斯、海明威、汪曾祺、沈从文、金庸、阿西莫夫、博尔赫斯（版权依据见 [`corpus/COPYRIGHT_AUDIT.md`](corpus/COPYRIGHT_AUDIT.md)）。
-- **提示词重量提醒**（基于 DeepSeek 20 位主观单模型实测，**非客观基准**，详见 [`docs/polish-workflow.md`](docs/polish-workflow.md)）：减法型（海明威、加缪等）可轻量使用；结构型（夏洛蒂、托尔斯泰、奥斯汀等）务必挂载完整技法指纹与总纲。
+## 三、核心创作资产（与磁盘 1:1 实时对齐）
 
-### 2. 8 套故事与语言底层工具（全部厚化 `>= 80` 行）
+- **29 套 `SKILL.md` 进阶技法包**（[`03-进阶Skills完整版/`](03-进阶Skills完整版/)）：
+  - **20 位已故经典作家技法包（零在世，明标语料边界）**：12 位公版作家（鲁迅、简·奥斯汀、艾米莉·勃朗特、夏洛蒂·勃朗特、欧·亨利、王尔德、狄更斯、卡夫卡、托尔斯泰、陀思妥耶夫斯基、马克·吐温、契诃夫）+ 8 位版权期作家（仅保留公开叙事技法描述，严禁抓取原文：加缪、马尔克斯、海明威、汪曾祺、沈从文、金庸、阿西莫夫、博尔赫斯；依据见 [`corpus/COPYRIGHT_AUDIT.md`](corpus/COPYRIGHT_AUDIT.md)）。
+  - **9 套故事与语言底层工具**：总纲内功 [`story-chinese-ai-logic`](03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md) + 8 套专项工具（`story-blueprint`、`story-continuity`、`story-dialogue-voice`、`story-fresh-editor`、`story-opening-hook`、`story-review`、`story-scene-polish`、`story-short-write`）。
+- **28 张小白复制即用指令卡**（[`01-小白复制即用指令卡/`](01-小白复制即用指令卡/)）：
+  - **9 张通用与审校卡**（`01`–`09`，含 [`09-独立无上下文审校卡.md`](01-小白复制即用指令卡/09-独立无上下文审校卡.md)）
+  - **8 张黄金混合配方卡**（[`8大黄金混合配方卡/`](01-小白复制即用指令卡/8大黄金混合配方卡/)）
+  - **11 张经典作家单人指令卡**（[`新增11位大师单人指令卡/`](01-小白复制即用指令卡/新增11位大师单人指令卡/)）
+- **快速导览**：30 秒上手 [`00-必看使用说明（新手30秒上手）.md`](00-必看使用说明（新手30秒上手）.md) ｜ 选型速查 [`SELECTION.md`](SELECTION.md) ｜ 润色闭环 [`docs/polish-workflow.md`](docs/polish-workflow.md) ｜ 兼容性说明 [`COMPATIBILITY.md`](COMPATIBILITY.md)。
 
-- **总纲内功**：[`story-chinese-ai-logic`](03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md)（中文句法/语体/词汇/叙事四层底层逻辑 + `REFERENCES.md` + 一页速查 `CHEATSHEET.md`）
-- **7 套专项故事工具**：`story-blueprint`、`story-continuity`、`story-dialogue-voice`、`story-opening-hook`、`story-review`、`story-scene-polish`、`story-short-write`。
+## 四、安装与快速上手
 
-### 3. 小白复制即用指令卡（免配置直接贴进对话）
-
-- [`01-小白复制即用指令卡/`](01-小白复制即用指令卡/)：含 8 套黄金混合配方卡 + 11 张单人作家指令卡。
-- 选型速查：[`SELECTION.md`](SELECTION.md) ｜ 30 秒上手：[`00-必看使用说明（新手30秒上手）.md`](00-必看使用说明（新手30秒上手）.md) ｜ 润色闭环：[`docs/polish-workflow.md`](docs/polish-workflow.md)。
-
-## 二、Skills vs 无 Skills：A/B 验证框架
-
-不靠口头宣称「有提升」——仓库内置零依赖 [`ab_eval.py`](ab_eval.py) 与流程文档 [`docs/ab-evaluation.md`](docs/ab-evaluation.md)，支持用**同一篇原稿**对照「无 Skills 裸改」vs「挂载 Skills 改写」：
+分发包名已统一为 **`writseal`**，同时完整保留 `ai_fixed` Python 导入包名与全部 4 个 CLI 入口（`writseal`、`sepia-lint`、`ai-fixed`、`novel-memory`）：
 
 ```bash
-python3 -B ab_eval.py \
-  --raw examples/ab_eval/00_raw_ai.txt \
-  --no-skills examples/ab_eval/01_no_skills_rewrite.txt \
-  --with-skills examples/ab_eval/02_with_skills_camus.txt
+pip install -e .
 
-# 批量实跑 20 题在线 A/B（兼容 DeepSeek / OpenAI / Anthropic / Ollama，生成随机打乱盲评问卷）
-python3 -B ab_eval.py --dry-run --provider deepseek --limit 20
-python3 -B ab_eval.py --live --provider deepseek --model deepseek-chat --limit 20 --out-dir ./ab_out
-python3 -B ab_eval.py --score-blind --quiz ./ab_out/blind_review_quiz.md --key ./ab_out/blind_review_key.json
+# 1. 统一三层质检流水线（Core + Ledger Memory + 可选 --evaluate-dry-run）
+writseal check --dir ./chapters --json
+writseal check --dir ./chapters --strict
+
+# 2. 单文件扫描 / 评分 / 改前后对比 / 润色工单 / 无上下文审校
+sepia-lint scan --file draft.txt
+sepia-lint score --file draft.txt --json
+sepia-lint compare --before raw.txt --after revised.txt
+sepia-lint polish --file draft.txt --style 鲁迅
+sepia-lint evaluate --file draft.txt --dry-run --json
+
+# 3. 跨章连贯性账本与可选语义记忆底座（Map-Reduce + SHA-256 增量缓存 + Top-K 实体检索）
+novel-memory extract --dir ./chapters --out memory.json
+novel-memory check --memory memory.json --strict
+python3 -B -m ai_fixed.semantic_memory --dir ./chapters --cache .writseal_cache.json --top-k 8
 ```
 
-以下为仓内静态样稿实跑对照（**在线跨模型多篇 A/B 需外部 API Key 与真人盲评，离线环境诚实标 `未验证`**）：
+### Pre-commit 集成（`.pre-commit-config.yaml`）
 
-| 组别 | 样本文件 | 字数 | 套话/结构命中 | 情绪词(/千字) | 句长变异 CV | 词表参考分 | 6 维风格倾向 |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| 原稿（AI 初稿） | `00_raw_ai.txt` | 107 | 8 (5套/0构) | 18.69 | 0.335 | 100.0 | 契诃夫 |
-| 对照组（无 Skills 裸改） | `01_no_skills_rewrite.txt` | 122 | 3 (0套/0构) | 24.59 | 0.278 | 28.8 | 契诃夫 |
-| 实验组（装 Skills 改写） | `02_with_skills_camus.txt` | 249 | 0 (0套/0构) | 0.00 | 0.357 | 2.1 | 加缪 |
+```yaml
+repos:
+  - repo: https://github.com/yandizxx/WRITSEAL
+    rev: v8.9.0
+    hooks:
+      - id: sepia-lint
+```
 
-> 注意对照组：无 Skills 裸改虽然把词表参考分压到了 `28.8`（`<= 30`），但情绪标签词密度反而升至 `24.59/千字`、句长更均质（CV `0.278`）；这正是「分数 `< 30` 不等于像人写」的直接例子。
+## 五、Skills vs 无 Skills：A/B 验证框架
 
-## 三、附录：轻量套话定位器 CLI（默认只提醒不拦截）
-
-只需 Python 3（零 `pip install` 依赖）。支持 `pip install .` 安装为全局命令 `sepia-lint` / `novel-memory`（也支持源码直跑或 `python3 -m ai_fixed.sepia_lint`），`scan` 与 `score` **默认返回 `0`（只提醒不拦截）**；如需 CI / pre-commit 硬阻断再显式加 `--strict`（返回 `1`）；参数/文件/配置错误返回 `2`。
+仓库内置零依赖 [`ab_eval.py`](ab_eval.py)（详见 [`docs/ab-evaluation.md`](docs/ab-evaluation.md)），支持离线对照与本地/远端 API 盲评（共享 `ai_fixed/llm_client.py` 安全传输层）：
 
 ```bash
-# 1. 首选入口：定位套话与句式套路行号（默认只提醒不拦截，加 --strict 有命中返回 1）
-python3 -B ai_fixed/sepia_lint.py scan --text "她眼底闪过一丝悲伤，空气仿佛凝固了，终于明白这就是人生。"
-python3 -B ai_fixed/sepia_lint.py scan --file examples/00_orig_107.txt [--strict] [--config custom.json]
+python3 -B ab_eval.py   --raw examples/ab_eval/00_raw_ai.txt   --no-skills examples/ab_eval/01_no_skills_rewrite.txt   --with-skills examples/ab_eval/02_with_skills_camus.txt
+```
 
-# 2. 辅助参考分与改前/改后对比（分数 <=30 只说明未踩词表，不代表文学质量）
-python3 -B ai_fixed/sepia_lint.py score --file examples/00_orig_107.txt [--strict] [--json]
-python3 -B ai_fixed/sepia_lint.py compare --before examples/00_orig_107.txt --after examples/01_camus.txt
+## 六、测试与自检
 
-# 3. 题材路由、大纲配对、一条龙改写指令与 6 维近亲防串味检查
-python3 -B ai_fixed/sepia_lint.py polish --file examples/00_orig_107.txt
-python3 -B ai_fixed/sepia_lint.py route --text "把你的故事梗概贴在这里"
-python3 -B ai_fixed/sepia_lint.py outline --text "把你的小说大纲贴在这里"
-python3 -B ai_fixed/sepia_lint.py style-check --file examples/01_camus.txt --pair camus_vs_chekhov
-
-# 4. 独立可选工具：长篇跨章查吃书（时间线倒退 / 设定冲突 / 人名变体，零外部依赖）
-python3 -B ai_fixed/novel_memory.py extract --dir ./chapters --out memory.json
-python3 -B ai_fixed/novel_memory.py check --memory memory.json
-
-# 5. 全量零警告单测（含真实 venv 安装与多文件回归）与盲测边界复现
+```bash
 python3 -B -W error -m unittest discover -v -s ai_fixed -p "test_*.py"
-python3 -B benchmark_blind.py
+python3 -B benchmark_longform.py --check-gate
 ```
 
-### pre-commit 接入示例（`.pre-commit-config.yaml`）
-
-支持两种接入方式（钩子仅扫描 `.md` 与 `.txt` 文件，支持一次提交多个文件）：
-
-**方式 A：本地已 `pip install .` 后即刻可用（无需远程仓库地址）**
-
-```yaml
-repos:
-  - repo: local
-    hooks:
-      - id: sepia-lint
-        name: sepia-lint (中文小说套话定位器)
-        entry: sepia-lint score --strict --file
-        language: system
-        files: \.(md|txt)$
-```
-
-**方式 B：发布到公开 Git 仓库后的标准远程引用模板**（推送后将 `<owner>/<repo>` 替换为你的仓库路径并打 `v8.2.6` tag）
-
-```yaml
-repos:
-  - repo: https://github.com/<owner>/<repo>
-    rev: v8.2.6
-    hooks:
-      - id: sepia-lint
-```
-
-### 仓内回归守卫与诚实漏报边界（不追盲测数字，零样本特判）
-
-- **95 篇仓内人类回归守卫（`0/95` 误报）**：25 公版名著 + 10 现代网文 + 10 商业写作 + 50 篇高危守卫（海明威极简 / 新闻纪实 / 客观场景 / 说明书小传 / 武侠各 10 篇，其中海明威 10 篇全部 `flat_sketch_ai = 0.0`）。仅作仓内防回归守卫，不代表全域无误报。
-- **`flat_sketch_ai` 双层上限（零样本特判）**：单结构缺陷严格上限 `15.0`（不可单独越过 `30.0`）；仅同时命中 `2+` 真正通用结构缺陷（句式重复 / 6 类句式结构规则 / 缺具象名词）才叠加至最高 `30.0`。
-- **如实公开 `40.0%`（`10/25`）漏报**：`blindtest/ai` 中 10 篇零套话、无结构套路的平淡流水账 AI 超出静态词表定位能力边界，不通过特判硬凑数字。
-
-<!-- BLIND:START -->
-### 独立盲测基准（限定样本范围，不代表全域）：公版名著 (25) + 现代网文 (10) + 商业写作 (10) vs 未调优 AI (25)
-
-- **统计口径说明**：以下结果仅针对当前仓内公开盲测样本集（公版名著节选 / 现代网文风格守卫 / 商业写作风格守卫 / 未调优 AI 基线），**不代表全域中文文本或任意未知模型**；判定阈值 `语言 AI 味 > 30`。
-- **公版名著误报率 (FPR)**：**0.0%**（0/25）；**现代网文守卫误报**：**0/10**；**商业写作守卫误报**：**0/10**
-- **未调优 AI 基线漏报率 (FNR)**：**40.0%**（10/25）
-
-| 组别（限定样本集） | 平均字数 | 语言 AI 味 均值 (范围) | 人物 均值 (范围) | 情节 均值 (范围) | 叙事 均值 (范围) | 四维工艺 均值 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 人类公版名著 (n=25) | 202.6 | 1.2 (0.0–6.4) | 82.5 (65.8–100.0) | 63.3 (41.3–97.5) | 95.2 (76.0–100.0) | 86.9 |
-| 现代网文守卫 (n=10) | 127.6 | 3.7 (1.0–7.3) | 80.5 (74.0–89.0) | 74.0 (48.9–88.9) | 100.0 (100.0–100.0) | 88.7 |
-| 商业写作守卫 (n=10) | 120.9 | 5.5 (0.8–9.1) | 82.6 (74.0–89.0) | 55.7 (36.7–72.9) | 99.2 (92.4–100.0) | 84.7 |
-| 未调优 AI 基线 (n=25) | 163.8 | 45.3 (2.9–100.0) | 72.0 (39.0–89.0) | 62.6 (41.5–90.5) | 87.8 (75.0–100.0) | 67.2 |
-
-#### 中文四层底层指标实测分布（盲测短样本 + 长篇样本，诚实分层）
-
-| 组别 | 平均字数 | 句法·连词密度(/千字) | 语体·正式抽象词(/千字) | 词汇·2500常用字占比(%) | 词汇·3500平均笔画 | 叙事·主题解释句(/千字) | 叙事·时间线性度(%) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 人类公版·短 (n=25) | 202.6 | 3.3 *(参考)* | 0.0 | 96.0% *(参考)* | 7.02 | 0.0 | 100.0% *(参考)* |
-| 现代网文·短 (n=10) | 127.6 | 0.0 *(参考)* | 0.0 | 96.7% *(参考)* | 7.34 | 0.0 | 95.0% *(参考)* |
-| 商业写作·短 (n=10) | 120.9 | 0.8 *(参考)* | 0.8 | 99.7% *(参考)* | 7.13 | 0.0 | 100.0% *(参考)* |
-| AI 盲测·短 (n=25) | 163.8 | 0.5 *(参考)* | 0.5 | 97.5% *(参考)* | 7.36 | 2.5 | 97.0% *(参考)* |
-| 长篇大师章节 (n=5, ≥800字) | 2003.8 | 0.2 | 0.2 | 95.8% *(参考)* | 7.58 | 0.0 | 40.0% |
-
-> **区分度诚实降级声明**：① **有效硬指标**：`正式抽象词`、`主题解释句`、`3500 平均笔画`及 `≥800` 字长篇的 `时间线性度`；② **降级为参考项（不作硬判分）**：`<800` 字短样本的 `连词密度` 与 `时间线性度`（均提示「样本太短(<800字)，仅作参考不判分」），以及 `2500 常用字占比`（仅用于极端生僻词/伪古风堆砌预警）。
-<!-- BLIND:END -->
-
-### 章节级密度标定与三态判定（20 章 ~3000 字公版人类长篇实测）
-
-为解决长篇稀释与短文本小分母失真，`score` 将**每千字命中密度**提为一等指标，0–100 分降为辅助参考，并采用三态输出（JSON 顶层含 `"schema_version": "2.0"`，默认打印前 10 条命中行号与改法，可用 `--max-hits N` 调整）：
-
-- **`暂不判分`**：`< 200` 字样本不做 0–100 判分或千字密度计算；命中 `0–1` 处保持 `暂不判分`，仅当绝对命中 `>= 2` 处时触发 `建议人工复核`（避免 1 处情绪词被小分母放大）。
-- **`未见明显套话`**：`>= 200` 字且密度 `< 3.0 处/千字`（达到关注线 `1.5 处/千字` 时提示抽查命中行）。
-- **`建议人工复核`**：`>= 200` 字且密度 `>= 3.0 处/千字` 且绝对命中 `>= 2` 处，或 `< 200` 字且绝对命中 `>= 2` 处；`0–100` 参考分仅作辅助展示，不单独触发复核或 `--strict` 退出码（消除 0 命中幽灵告警）。
-- **语言适用范围**：当前内置 22 条套话与模板规则及感官词库仅覆盖**简体中文**；繁体中文稿件请先转为简体再检测，避免感官词未命中导致辅助分偏高。
-
-标定依据（可运行 `python3 -B chapter_calibration.py` 复现，覆盖 20 部公版中文长篇共 59,291 字，全部 17 处命中均为 `抽象情绪标签`，套话/比喻/升华/排比/句式 0 命中）：
-
-| 分层（每章 ~3,000 字） | 篇数 | 均值 | p50 | p90 | p95 | p99 | max | 返工线(3.0)误报 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 古典白话 | 10 | 0.20 | 0.00 | 0.75 | 1.05 | 1.29 | 1.35 | 0/10 |
-| 晚清白话 | 5 | 0.27 | 0.00 | 0.80 | 1.07 | 1.29 | 1.34 | 0/5 |
-| 民国现代白话 | 5 | 0.47 | 0.34 | 0.87 | 0.94 | 1.00 | 1.01 | 0/5 |
-| **全部公版长篇合计** | **20** | **0.29** | **0.00** | **1.04** | **1.34** | **1.35** | **1.35** | **0/20** |
-
-> **诚实口径边界**：以上 20 章仅代表公版文学长篇基线，**现代网文长篇与非自证的外部模型自然章节均尚未纳入（标 `未验证`）**；可通过 `--config` 覆盖 `thresholds.attention_density_per_1k` 与 `thresholds.rework_density_per_1k`。
-
-### 仓外独立真人盲测记录（两批公开样本，仅录统计不收原文）
-
-在既有核心规则与阈值零改动的前提下，使用 `v8.2.6` 对两批独立仓外真人公开文本（均未入库，避免版权与过拟合）进行冷测：
-
-| 批次 | 样本构成与篇幅 | 样本数 / 总字数 | 复核线（3.0/千字）误报 | 最高密度（/千字） | 边界说明 |
-| --- | --- | --- | ---: | ---: | --- |
-| 仓外短节选（20 篇）·文学组 | 鲁迅/朱自清/徐志摩/老舍/巴金（745–1,098 字） | 15 篇 / ~14,155 字 | **0/15（0.0%）** | 1.34 | 含 10 篇繁体经典与 5 篇简体经典，全部 `clean` |
-| 仓外短节选（20 篇）·新闻组 | 公开新闻纪实/民生稿（861–1,078 字） | 5 篇 / ~4,643 字 | 1/5（20.0%） | 3.48 | 唯一越线为 861 字政务民生通稿（3 处「幸福」），属非小说跨文体边界 |
-| 仓外长文本（5 组 4 万字） | 鲁迅/老舍/郁达夫（公版替代）/朱自清/新闻合集（7,773–8,444 字） | 5 组 / 40,128 字 | **0/5（0.0%）** | 0.89（郁达夫） | 长篇真实篇幅下最高密度距 3.0 线保留 >3.3 倍安全裕度 |
-
-> **文体适用边界**：上述仓外实测表明，本工具面向**中文小说叙事**；地方政务宣传/公文民生通稿在短篇幅下易因高频抽象政绩词（如「幸福感/幸福美好」）触线，不作为小说规则放宽依据。**现代网文长篇与仓外真实连载手稿仍标 `待补充`**。
-
-### 招募真人盲测与未验证项
-
-- **真人盲猜题库（题/答分离）**：[`examples/blind_guess_quiz.md`](examples/blind_guess_quiz.md)（无剧透题库）与 [`examples/blind_guess_answer_key.md`](examples/blind_guess_answer_key.md)（独立答案键），当前缺外部真人统计，标 **`待外部盲测`**。
-- **诚实未验证项**：Claude / GPT 跨模型实测、多篇在线大模型 A/B 对比、仓外未知样本泛化率均标 **`未验证`**。
-
-## Credits
-
-本工具包基于 **Sepia** 开源方法论自研扩展，版本变更见 [`CHANGELOG.md`](CHANGELOG.md)，贡献规范见 [`CONTRIBUTING.md`](CONTRIBUTING.md)，多模型适配见 [`COMPATIBILITY.md`](COMPATIBILITY.md)，协议见 [`LICENSE`](LICENSE)（MIT License）。
+- 涵盖 95/95 仓内真人零误报守卫、三态密度门禁、深度不可变 `LintConfig` 隔离、SSRF/重定向/代理/模型名安全防护、跨章连贯性账本、真实虚拟环境 `pip install` 验收及文档资产防漂移守卫。
+- 长篇跨章回归基准（`dev_set` 开发集 vs `holdout_set` 封存集，8 组案例 / 24 章纯原创合成语料）见 [`benchmark_longform.py`](benchmark_longform.py) 与 [`benchmarks/longform/README.md`](benchmarks/longform/README.md)。
+- 版本基线与变更日志见 [`BASELINE.txt`](BASELINE.txt) 与 [`CHANGELOG.md`](CHANGELOG.md)。

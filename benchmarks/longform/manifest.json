@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "discipline": "dev_set 用于开发期回归调试；holdout_set 为封存泛化基准集，严禁针对 holdout_set 样本调参或硬编码规则。",
+  "cases": [
+    {
+      "id": "dev_01_clean_control",
+      "split": "dev_set",
+      "dir": "dev_set/dev_01_clean_control",
+      "expected_strict_fail": false,
+      "expected_core_review_min": 0,
+      "expected_core_review_max": 0,
+      "expected_memory_error_min": 0,
+      "expected_memory_error_max": 0,
+      "description": "干净三章修车厂叙事对照组（零核心复核、零连贯性错误）",
+      "expected_issue_types": []
+    },
+    {
+      "id": "dev_02_timeline_commonsense",
+      "split": "dev_set",
+      "dir": "dev_set/dev_02_timeline_commonsense",
+      "expected_strict_fail": true,
+      "expected_core_review_min": 0,
+      "expected_core_review_max": 0,
+      "expected_memory_error_min": 1,
+      "expected_memory_error_max": 10,
+      "description": "跨章时间倒流 + 未满18岁独自驾车常识冲突",
+      "expected_issue_types": [
+        "timeline_conflict"
+      ]
+    },
+    {
+      "id": "dev_03_ledger_scale_and_store",
+      "split": "dev_set",
+      "dir": "dev_set/dev_03_ledger_scale_and_store",
+      "expected_strict_fail": true,
+      "expected_core_review_min": 0,
+      "expected_core_review_max": 0,
+      "expected_memory_error_min": 1,
+      "expected_memory_error_max": 10,
+      "description": "估值 >=5x 量级跳变 + 筹备店计入在营 + 门店基数无故回退",
+      "expected_issue_types": [
+        "store_ledger_regression",
+        "store_status_conflict"
+      ]
+    },
+    {
+      "id": "dev_04_density_gate_and_strict",
+      "split": "dev_set",
+      "dir": "dev_set/dev_04_density_gate_and_strict",
+      "expected_strict_fail": true,
+      "expected_core_review_min": 1,
+      "expected_core_review_max": 1,
+      "expected_memory_error_min": 0,
+      "expected_memory_error_max": 0,
+      "description": "三态密度门禁：第2章超200字单命中放行，第3章密集套话触发人工复核",
+      "expected_issue_types": []
+    },
+    {
+      "id": "hold_01_clean_control",
+      "split": "holdout_set",
+      "dir": "holdout_set/hold_01_clean_control",
+      "expected_strict_fail": false,
+      "expected_core_review_min": 0,
+      "expected_core_review_max": 0,
+      "expected_memory_error_min": 0,
+      "expected_memory_error_max": 0,
+      "description": "封存集：干净三章渔港叙事对照组（零误报）",
+      "expected_issue_types": []
+    },
+    {
+      "id": "hold_02_timeline_and_prop",
+      "split": "holdout_set",
+      "dir": "holdout_set/hold_02_timeline_and_prop",
+      "expected_strict_fail": true,
+      "expected_core_review_min": 0,
+      "expected_core_review_max": 0,
+      "expected_memory_error_min": 1,
+      "expected_memory_error_max": 10,
+      "description": "封存集：跨章时间倒流 + 未成年独驾常识冲突",
+      "expected_issue_types": [
+        "timeline_conflict"
+      ]
+    },
+    {
+      "id": "hold_03_ledger_regression",
+      "split": "holdout_set",
+      "dir": "holdout_set/hold_03_ledger_regression",
+      "expected_strict_fail": true,
+      "expected_core_review_min": 0,
+      "expected_core_review_max": 0,
+      "expected_memory_error_min": 1,
+      "expected_memory_error_max": 10,
+      "description": "封存集：估值跳变 + 门店基数回退冲突",
+      "expected_issue_types": [
+        "store_ledger_regression"
+      ]
+    },
+    {
+      "id": "hold_04_density_gate_boundary",
+      "split": "holdout_set",
+      "dir": "holdout_set/hold_04_density_gate_boundary",
+      "expected_strict_fail": true,
+      "expected_core_review_min": 1,
+      "expected_core_review_max": 1,
+      "expected_memory_error_min": 0,
+      "expected_memory_error_max": 0,
+      "description": "封存集：三态密度门禁边界对照（单命中放行 vs 密集套话阻断）",
+      "expected_issue_types": []
+    }
+  ]
+}

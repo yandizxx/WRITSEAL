@@ -137,7 +137,7 @@ description: 大师 Skills 总纲（内功心法）：中文 AI 写作四层底�
 3. **重写范例**：
    - 改前（AI 套话 + 句式结构缺陷）：`不仅如此，首先他不是不爱她，而是深刻地意识到，这个故事告诉我们：生活总是充满无奈。`
    - 改后（去套话 + 落动作物感）：`他把钥匙放回玄关瓷盘，杯沿留着半圈冷茶渍，转身拉上了门。`
-4. **验证标准**：复测 `python3 ai_fixed/sepia_lint.py score <rewritten.txt>` 须满足 `AI味分数 <= 10.0` 且 `sentence_structure == 0`，底线层 0 命中。
+4. **验证标准**：复测 `python3 -B ai_fixed/sepia_lint.py scan --file <rewritten.txt>` 须满足套话与 `sentence_structure` 0 命中（参考分仅作辅助，不追低分），且经人工通读确认无翻译腔与强行升华。
 
 ## 附带参考文件
 

@@ -22,13 +22,16 @@ import os
 import math
 import re
 import sys
+from collections.abc import Mapping
 from typing import Dict, List, Optional, Tuple
 if __package__:
     from .zh_char_tables import COMMON_2500_CHARS, STROKE_MAP
-    from .config_loader import ConfigValidationError, get_package_version, load_authors_config, load_lint_config
+    from .chapter_discovery import discover_chapters, natural_path_key
+    from .config_loader import ConfigValidationError, LintConfig, _deep_thaw, build_lint_config, get_package_version
 else:
     from zh_char_tables import COMMON_2500_CHARS, STROKE_MAP
-    from config_loader import ConfigValidationError, get_package_version, load_authors_config, load_lint_config
+    from chapter_discovery import discover_chapters, natural_path_key
+    from config_loader import ConfigValidationError, LintConfig, _deep_thaw, build_lint_config, get_package_version
 
 
 HEURISTIC_NOTE = "默认仅提醒不拦截（加 --strict 超阈值返回退出码 1）；分数 <=30 只说明未踩词表，不代表读起来不像 AI，最终须人工通读。"
@@ -56,43 +59,65 @@ GENRE_LEXICONS: Dict[str, List[str]] = {}
 GENRE_LABELS: Dict[str, str] = {}
 AUTHOR_PROFILES: Dict[str, Dict[str, object]] = {}
 RECIPE_PROFILES: List[Dict[str, object]] = []
+ADVISORY_RULES: Dict[str, object] = {}
+STYLE_TRACKS: Dict[str, Dict[str, object]] = {}
 
 
-def apply_config(override_path: Optional[str] = None) -> None:
-    """Load config/lint_config.json & config/authors_config.json (with optional --config override)."""
+_ACTIVE_CONFIG: Optional[LintConfig] = None
+
+
+def load_runtime_config(override_path: Optional[str] = None) -> LintConfig:
+    """Build an immutable LintConfig snapshot without mutating module globals."""
+    if override_path is None and _ACTIVE_CONFIG is not None:
+        return _ACTIVE_CONFIG
+    return build_lint_config(override_path)
+
+
+def get_active_config(config: Optional[LintConfig] = None) -> LintConfig:
+    """Return explicit config if passed, otherwise the active default LintConfig."""
+    if config is not None:
+        return config
+    if _ACTIVE_CONFIG is None:
+        apply_config(None)
+    assert _ACTIVE_CONFIG is not None
+    return _ACTIVE_CONFIG
+
+
+def apply_config(override_path: Optional[str] = None) -> LintConfig:
+    """Backward-compatible helper syncing default LintConfig & module constants."""
+    global _ACTIVE_CONFIG
     global SCORE_WEIGHTS, FOUR_DIM_WEIGHTS, CATEGORY_LABELS, RULE_PATTERNS, EMOTION_WORD_RE
     global DEFAULT_REWORK_THRESHOLD, MIN_SCORE_CHARS, SHORT_MIN_HITS, ATTENTION_DENSITY_PER_1K, REWORK_DENSITY_PER_1K
     global APHORISM_CAP_PER_1K, SHORT_SLOP_MAX_CHARS
     global SHORT_SLOP_MIN_DENSITY, FOUR_LAYER_MIN_LONG_CHARS, FLAT_SKETCH_MAX_SCORE, FLAT_SKETCH_STACKED_MAX_SCORE
-    global AUTHOR_PROMPT_TIER, GENRE_LEXICONS, GENRE_LABELS, AUTHOR_PROFILES, RECIPE_PROFILES
+    global AUTHOR_PROMPT_TIER, GENRE_LEXICONS, GENRE_LABELS, AUTHOR_PROFILES, RECIPE_PROFILES, ADVISORY_RULES, STYLE_TRACKS
 
-    lint_cfg = load_lint_config(override_path)
-    authors_cfg = load_authors_config(lint_cfg.get("author_prompt_tier_override"))
-
-    SCORE_WEIGHTS = dict(lint_cfg["score_weights"])
-    FOUR_DIM_WEIGHTS = dict(lint_cfg["four_dim_weights"])
-    CATEGORY_LABELS = dict(lint_cfg["category_labels"])
-    RULE_PATTERNS = list(lint_cfg["rule_patterns"])
-    EMOTION_WORD_RE = next(pat for cat, _, pat, _ in RULE_PATTERNS if cat == "emotion_label")
-
-    th = lint_cfg["thresholds"]
-    DEFAULT_REWORK_THRESHOLD = float(th["rework_threshold"])
-    MIN_SCORE_CHARS = int(th.get("min_score_chars", 200))
-    SHORT_MIN_HITS = int(th.get("short_min_hits", 2))
-    ATTENTION_DENSITY_PER_1K = float(th.get("attention_density_per_1k", 1.5))
-    REWORK_DENSITY_PER_1K = float(th.get("rework_density_per_1k", 3.0))
-    APHORISM_CAP_PER_1K = float(th["aphorism_cap_per_1k"])
-    SHORT_SLOP_MAX_CHARS = int(th["short_slop_max_chars"])
-    SHORT_SLOP_MIN_DENSITY = float(th["short_slop_min_density"])
-    FOUR_LAYER_MIN_LONG_CHARS = int(th["four_layer_min_long_chars"])
-    FLAT_SKETCH_MAX_SCORE = float(th["flat_sketch_max_score"])
-    FLAT_SKETCH_STACKED_MAX_SCORE = float(th.get("flat_sketch_stacked_max_score", 30.0))
-
-    AUTHOR_PROMPT_TIER = dict(authors_cfg["author_prompt_tier"])
-    GENRE_LEXICONS = dict(authors_cfg["genre_lexicons"])
-    GENRE_LABELS = dict(authors_cfg["genre_labels"])
-    AUTHOR_PROFILES = dict(authors_cfg["author_profiles"])
-    RECIPE_PROFILES = list(authors_cfg["recipe_profiles"])
+    cfg = build_lint_config(override_path)
+    _ACTIVE_CONFIG = cfg
+    SCORE_WEIGHTS = dict(cfg.score_weights)
+    FOUR_DIM_WEIGHTS = dict(cfg.four_dim_weights)
+    CATEGORY_LABELS = dict(cfg.category_labels)
+    RULE_PATTERNS = list(cfg.rule_patterns)
+    EMOTION_WORD_RE = cfg.emotion_word_re
+    DEFAULT_REWORK_THRESHOLD = cfg.rework_threshold
+    MIN_SCORE_CHARS = cfg.min_score_chars
+    SHORT_MIN_HITS = cfg.short_min_hits
+    ATTENTION_DENSITY_PER_1K = cfg.attention_density_per_1k
+    REWORK_DENSITY_PER_1K = cfg.rework_density_per_1k
+    APHORISM_CAP_PER_1K = cfg.aphorism_cap_per_1k
+    SHORT_SLOP_MAX_CHARS = cfg.short_slop_max_chars
+    SHORT_SLOP_MIN_DENSITY = cfg.short_slop_min_density
+    FOUR_LAYER_MIN_LONG_CHARS = cfg.four_layer_min_long_chars
+    FLAT_SKETCH_MAX_SCORE = cfg.flat_sketch_max_score
+    FLAT_SKETCH_STACKED_MAX_SCORE = cfg.flat_sketch_stacked_max_score
+    AUTHOR_PROMPT_TIER = _deep_thaw(cfg.author_prompt_tier)
+    GENRE_LEXICONS = _deep_thaw(cfg.genre_lexicons)
+    GENRE_LABELS = _deep_thaw(cfg.genre_labels)
+    AUTHOR_PROFILES = _deep_thaw(cfg.author_profiles)
+    RECIPE_PROFILES = _deep_thaw(cfg.recipe_profiles)
+    ADVISORY_RULES = _deep_thaw(cfg.advisory_rules)
+    STYLE_TRACKS = _deep_thaw(cfg.style_tracks)
+    return cfg
 
 
 _INIT_CONFIG_ERROR: Optional[ConfigValidationError] = None
@@ -105,8 +130,9 @@ except ConfigValidationError as _init_exc:
 # Additional patterns for Character / Plot / Narrative dimensions
 MONOLOGUE_TAG_RE = re.compile(r"心里想|暗自思忖|暗想|心道|不由得想|不禁心想|心想|默念道")
 CHARACTER_REF_RE = re.compile(
-    r"(?:老[陈王李张赵刘周]|小[王李张陈林周]|[林陈周王李张赵刘孙吴郑][一-龥]{1,2}|"
-    r"耐莉|母亲|父亲|小姐|老板|老爷子|老太太|法医|人事|儿子|丈夫|妻子)"
+    r"(?:老[陈王李张赵刘周林孙吴郑徐马朱胡郭何高罗]|小[王李张陈林周赵刘孙吴郑徐马朱胡郭何高罗]|"
+    r"[陈王李张赵刘周林孙吴郑徐马朱胡郭何高罗](?:总|哥|姐|叔|姨|爷|奶|伯|师|队|导|老板|先生|女士|小姐|经理|主任|教授|医生|老师|师傅)|"
+    r"母亲|父亲|老板|医生|老师|掌柜|师傅|队长|先生|女士|小姐|老爷子|老太太|儿子|丈夫|妻子)"
 )
 EVENT_VERB_RE = re.compile(
     r"推开|转身|站起|坐下|拿起|放下|递过|接过|敲|推|拉|关上|打开|锁上|"
@@ -115,7 +141,7 @@ EVENT_VERB_RE = re.compile(
 TRANSITION_ABUSE_RE = re.compile(r"然而|但是|于是|因此|所以|突然|忽然|不过|可是|竟然")
 SUSPENSE_HOOK_RE = re.compile(r"[？?]|为什么|怎么会|不知为何|难道|究竟|却没有|不见了|少了一|失约|沾血")
 TENSE_CLUTTER_RE = re.compile(r"正在[^，。！？\n]{1,10}了|曾经[^，。！？\n]{1,10}着|已经[^，。！？\n]{1,8}正在")
-FLASHBACK_MARKER_RE = re.compile(r"回想起|想起了|回忆起|多年前|几年前|二十七年前|十二年前|九年前|二十年前|往事|从前")
+FLASHBACK_MARKER_RE = re.compile(r"回想起|想起了|回忆起|多年前|几年前|[一二三四五六七八九十百两\d]+年前|往事|从前")
 FILLER_MODIFIER_RE = re.compile(r"非常|十分|极其|格外|显得|仿佛|似乎|一种|一丝|一阵|莫名|微微|轻轻|静静|缓缓")
 
 DIALOGUE_SPAN_RE = re.compile(r"「[^」]*」|『[^』]*』|“[^”]*”|\"[^\"\n]*\"")
@@ -129,8 +155,15 @@ STRIP_QUOTES_RE = re.compile(r"^[「」『』“”\"'\s]+|[「」『』“”\"
 _WS_RE = re.compile(r"\s+")
 _ZH_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
 _FIRST_P_RE = re.compile(r"我")
+_FIRST_P_COMPOUND_RE = re.compile(
+    r"自我|你我|忘我|无我|敌我|唯我|舍我|物我|本我|超我|小我|大我|你争我夺|我行我素|你推我搡|你一言我一语|尔虞我诈|你追我赶|我方|我国|我军|我司|我院|我校|我省|我市"
+)
 _FIRST_P_EXT_RE = re.compile(r"我|咱|俺")
 _THIRD_P_RE = re.compile(r"他|她")
+_THIRD_P_COMPOUND_RE = re.compile(r"其他|吉他|他人|他乡|他日|他处|他国|他杀|利他|排他|无他")
+_THIRD_P_HEADHOP_RE = re.compile(
+    r"(?:他|她)[^。！？\n]{0,10}?(?:心里想|心想|暗自思忖|暗想|心道|不由得想|不禁心想|默念道|心中(?:涌起|一紧|一沉|暗道)|暗自觉得)"
+)
 _SENT_SPLIT_RE = re.compile(r"[。！？!?]+")
 _CLAUSE_SPLIT_RE = re.compile(r"[，。！？；\n]+")
 
@@ -143,24 +176,14 @@ def read_text(path: str) -> str:
         return raw.decode("gb18030")
 
 
-def _natural_path_key(path_str: str) -> List[object]:
-    return [int(tok) if tok.isdigit() else tok.lower() for tok in re.split(r"(\d+)", os.path.basename(path_str))]
-
-
 def _expand_file_args(raw_files: List[str]) -> List[str]:
     expanded: List[str] = []
     seen = set()
     for item in raw_files:
         if os.path.isdir(item):
-            cands = sorted(
-                (p for p in glob.glob(os.path.join(item, "*.txt")) + glob.glob(os.path.join(item, "*.md")) if os.path.isfile(p)),
-                key=_natural_path_key,
-            )
-            if not cands:
-                raise FileNotFoundError(f"目录内未找到 .txt / .md 文件: {item}")
-            targets = cands
+            targets = discover_chapters(item, require_non_empty=True)
         elif any(ch in item for ch in "*?[") and not os.path.exists(item):
-            matches = sorted((p for p in glob.glob(item) if os.path.isfile(p)), key=_natural_path_key)
+            matches = sorted((p for p in glob.glob(item) if os.path.isfile(p)), key=lambda p: (natural_path_key(p), p))
             if not matches:
                 raise FileNotFoundError(f"通配符未匹配到任何文件: {item}")
             targets = matches
@@ -195,15 +218,16 @@ def _resolve_input_text(args: argparse.Namespace) -> Tuple[str, str]:
     return str(args.text), "<inline-text>"
 
 
-def scan_text(text: str) -> List[Dict[str, object]]:
+def scan_text(text: str, config: Optional[LintConfig] = None) -> List[Dict[str, object]]:
+    cfg = get_active_config(config)
     # Precompute newline & sentence boundary offsets once (O(n)) instead of O(hits * n)
     nl_offsets = [i for i, ch in enumerate(text) if ch == "\n"]
     sent_ends = [m.end() for m in SENTENCE_BOUNDARY_RE.finditer(text)]
     text_len = len(text)
 
     hits: List[Dict[str, object]] = []
-    for category, label, regex, suggestion in RULE_PATTERNS:
-        cat_cn = CATEGORY_LABELS[category]
+    for category, label, regex, suggestion in cfg.rule_patterns:
+        cat_cn = cfg.category_labels[category]
         for m in regex.finditer(text):
             start, end = m.start(), m.end()
             line_idx = bisect.bisect_left(nl_offsets, start)
@@ -232,7 +256,8 @@ def scan_text(text: str) -> List[Dict[str, object]]:
     return hits
 
 
-def compute_stats(text: str) -> Dict[str, object]:
+def compute_stats(text: str, config: Optional[LintConfig] = None) -> Dict[str, object]:
+    cfg = get_active_config(config)
     non_ws = _WS_RE.sub("", text)
     total_chars = len(non_ws)
     if total_chars == 0:
@@ -272,7 +297,7 @@ def compute_stats(text: str) -> Dict[str, object]:
     )
     dialogue_ratio = min(100.0, (dialogue_chars / total_chars) * 100.0)
 
-    emotion_words = [m.group(0) for m in EMOTION_WORD_RE.finditer(text)]
+    emotion_words = [m.group(0) for m in cfg.emotion_word_re.finditer(text)]
     emotion_count = len(emotion_words)
     emotion_density_per_1k = (emotion_count / total_chars) * 1000.0
 
@@ -399,9 +424,15 @@ def _score_dim_plot(text: str, st: Dict[str, object], total_chars: int) -> Dict[
 
 def _score_dim_narrative(text: str, total_chars: int) -> Dict[str, object]:
     narration_only = DIALOGUE_SPAN_RE.sub("", text)
-    first_p = len(_FIRST_P_RE.findall(narration_only))
-    third_p = len(_THIRD_P_RE.findall(narration_only))
-    pov_mix = min(first_p, third_p) if (first_p >= 2 and third_p >= 2) else 0
+    first_p = len(_FIRST_P_RE.findall(_FIRST_P_COMPOUND_RE.sub("", narration_only)))
+    third_p = len(_THIRD_P_RE.findall(_THIRD_P_COMPOUND_RE.sub("", narration_only)))
+    is_first_person = first_p >= 2 and first_p >= third_p * 0.2
+    if is_first_person:
+        pov_mix = len(_THIRD_P_HEADHOP_RE.findall(narration_only))
+    elif third_p >= 3 and first_p > 0:
+        pov_mix = first_p
+    else:
+        pov_mix = 0
     tense_hits = len(TENSE_CLUTTER_RE.findall(text))
     flashback_hits = len(FLASHBACK_MARKER_RE.findall(text))
     filler_hits = len(FILLER_MODIFIER_RE.findall(text))
@@ -415,7 +446,10 @@ def _score_dim_narrative(text: str, total_chars: int) -> Dict[str, object]:
     narr_score = round(max(0.0, min(100.0, 100.0 - pov_pen - tense_pen - fb_pen - filler_pen)), 1)
     narr_sug = []
     if pov_mix > 0:
-        narr_sug.append(f"叙述层同时高频出现第一/第三人称（我:{first_p} / 他她:{third_p}），核对是否存在视角漂移")
+        if is_first_person:
+            narr_sug.append(f"第一人称叙述中出现 {pov_mix} 处第三人称内心透视（视角越界）")
+        else:
+            narr_sug.append(f"第三人称叙述层混入 {pov_mix} 处第一人称「我」（他她:{third_p}），核对是否存在视角漂移")
     if tense_hits > 0:
         narr_sug.append(f"检出 {tense_hits} 处时态体标记冲突（如正在…了）")
     if filler_per_1k > 15.0:
@@ -428,6 +462,7 @@ def _score_dim_narrative(text: str, total_chars: int) -> Dict[str, object]:
         "metrics": {
             "pov_first_count": first_p,
             "pov_third_count": third_p,
+            "pov_mix_hits": pov_mix,
             "tense_clutter_hits": tense_hits,
             "flashback_marker_hits": flashback_hits,
             "info_density": info_density,
@@ -548,6 +583,7 @@ def _compute_flat_sketch_ai(
     dynamics: Optional[Dict[str, float]] = None,
     struct_hits: int = 0,
     rep_info: Optional[Dict[str, object]] = None,
+    config: Optional[LintConfig] = None,
 ) -> float:
     """Detect restrained/flat AI prose strictly via generalized structural defects (v8.1.0, zero sample overfitting):
     - Requires flat baseline (zh>=100, sents>=4, no first-person, no dialogue/voice punctuation, no emotion labels, cv<=0.30).
@@ -575,12 +611,13 @@ def _compute_flat_sketch_ai(
     if struct_defect_count == 0:
         return 0.0
 
+    cfg = get_active_config(config)
     if struct_defect_count >= 2:
-        cap = FLAT_SKETCH_STACKED_MAX_SCORE
+        cap = cfg.flat_sketch_stacked_max_score
         base = 22.0 + min(6.0, (struct_defect_count - 2) * 3.0)
         return round(min(cap, base + max(0.0, (0.30 - cv) * 15.0)), 1)
 
-    cap = FLAT_SKETCH_MAX_SCORE
+    cap = cfg.flat_sketch_max_score
     base = 10.0 + (3.0 if rep.get("flagged") else 0.0) + (2.0 if lacks_concrete else 0.0)
     return round(min(cap, base + max(0.0, (0.30 - cv) * 10.0)), 1)
 
@@ -646,10 +683,13 @@ HOOK_END_RE = re.compile(
 )
 
 
-def compute_relaxation_metrics(text: str, st: Optional[Dict[str, object]] = None) -> Dict[str, object]:
+def compute_relaxation_metrics(
+    text: str, st: Optional[Dict[str, object]] = None, config: Optional[LintConfig] = None
+) -> Dict[str, object]:
     """Measure prose relaxedness: aphorism density, signature-token frequency, and idle-detail breathing room."""
+    cfg = get_active_config(config)
     if st is None:
-        st = compute_stats(text)
+        st = compute_stats(text, config=cfg)
     total_chars = max(1, int(st["total_chars"]))
     sents = [s for s in _SENT_SPLIT_RE.split(text) if s.strip()]
     sent_count = max(1, len(sents))
@@ -663,7 +703,7 @@ def compute_relaxation_metrics(text: str, st: Optional[Dict[str, object]] = None
     idle_sents = sum(1 for s in sents if IDLE_DETAIL_RE.search(s))
     idle_ratio = round(idle_sents / sent_count, 3)
 
-    aphorism_cap = APHORISM_CAP_PER_1K
+    aphorism_cap = cfg.aphorism_cap_per_1k
     aphorism_cap_exceeded = total_chars >= 80 and aphorism_hits >= 3 and aphorism_per_1k > aphorism_cap
 
     overtrying = 0.0
@@ -691,9 +731,10 @@ def compute_relaxation_metrics(text: str, st: Optional[Dict[str, object]] = None
     }
 
 
-def compute_longform_metrics(text: str) -> Dict[str, object]:
+def compute_longform_metrics(text: str, config: Optional[LintConfig] = None) -> Dict[str, object]:
     """Evaluate chapter-level longform pacing: scene shift density, dialogue/narration wave, and ending hook."""
-    st = compute_stats(text)
+    cfg = get_active_config(config)
+    st = compute_stats(text, config=cfg)
     total_chars = max(1, int(st["total_chars"]))
     paras = [p.strip() for p in text.splitlines() if p.strip()]
     para_count = max(1, len(paras))
@@ -707,7 +748,7 @@ def compute_longform_metrics(text: str) -> Dict[str, object]:
     q_ratios = []
     for i in range(4):
         chunk = text[i * q_size : (i + 1) * q_size if i < 3 else len(text)]
-        q_ratios.append(float(compute_stats(chunk)["dialogue_ratio"]))
+        q_ratios.append(float(compute_stats(chunk, config=cfg)["dialogue_ratio"]))
     q_mean = sum(q_ratios) / 4.0
     q_std = round(math.sqrt(sum((r - q_mean) ** 2 for r in q_ratios) / 4.0), 2)
 
@@ -749,50 +790,33 @@ THEME_EXPLAIN_RE = re.compile(
     r"(?:终于明白|或许这就是|这让他意识到|这让她意识到|这意味着|人生就是|世事无常|其实每个人|归根结底|本质上|说到底|生活就是|时间会证明|这就是命运|让人不禁感叹|令人深思)"
 )
 NONLINEAR_TIME_RE = re.compile(
-    r"(?:三年前|五年前|十年前|多年前|几年前|那年|当年|从前|彼时|回想起|往事|记忆里|倒退|半年前|两年前|去年|前年|小时候|那时候|昔日)"
+    r"(?:[一二三四五六七八九十百两\d]+年前|多年前|几年前|那年|当年|从前|彼时|回想起|往事|记忆里|倒退|半年前|去年|前年|小时候|那时候|昔日)"
 )
 # v8.1.0: Uses embedded zero-dependency 2,500 common chars & 3,500 stroke counts (ai_fixed/zh_char_tables.py)
 
 
 def compute_chinese_four_layers(
-    text: str, st: Optional[Dict[str, object]] = None
+    text: str, st: Optional[Dict[str, object]] = None, config: Optional[LintConfig] = None
 ) -> Dict[str, object]:
     """Compute v8.1.0 Chinese 4-layer foundational writing diagnostics (zero external deps)."""
+    cfg = get_active_config(config)
     if st is None:
-        st = compute_stats(text)
+        st = compute_stats(text, config=cfg)
     total_chars = int(st.get("total_chars", 0))
     han_chars = [ch for ch in text if "\u4e00" <= ch <= "\u9fff"]
     han_count = len(han_chars)
-    is_short = total_chars < FOUR_LAYER_MIN_LONG_CHARS
-    short_note = f"样本太短(<{FOUR_LAYER_MIN_LONG_CHARS}字)，仅作参考不判分" if is_short else "篇幅达标(>=800字)，启用判分"
+    min_long = cfg.four_layer_min_long_chars
+    is_short = total_chars < min_long
+    short_note = f"样本太短(<{min_long}字)，仅作参考不判分" if is_short else f"篇幅达标(>={min_long}字)，启用判分"
 
     if total_chars == 0 or han_count == 0:
+        empty_note = f"样本太短(<{min_long}字)，仅作参考不判分"
         return {
-            "syntax": {
-                "connective_density_per_1k": 0.0,
-                "subject_repeat_ratio": 0.0,
-                "sample_too_short": True,
-                "note": f"样本太短(<{FOUR_LAYER_MIN_LONG_CHARS}字)，仅作参考不判分",
-            },
+            "syntax": {"connective_density_per_1k": 0.0, "subject_repeat_ratio": 0.0, "sample_too_short": True, "note": empty_note},
             "prosody_register": {"register_mix_density_per_1k": 0.0, "register_mix_flag": False},
-            "lexical_stats": {
-                "common_char_ratio": 0.0,
-                "avg_strokes": 0.0,
-                "stroke_coverage_ratio": 0.0,
-            },
-            "narrative_structure": {
-                "theme_explain_density_per_1k": 0.0,
-                "temporal_linearity": 1.0,
-                "sample_too_short": True,
-                "note": f"样本太短(<{FOUR_LAYER_MIN_LONG_CHARS}字)，仅作参考不判分",
-            },
-            "flags": {
-                "syntax_over_hypotaxis": False,
-                "register_mix": False,
-                "low_common_char": False,
-                "high_stroke_density": False,
-                "theme_over_explain": False,
-            },
+            "lexical_stats": {"common_char_ratio": 0.0, "avg_strokes": 0.0, "stroke_coverage_ratio": 0.0},
+            "narrative_structure": {"theme_explain_density_per_1k": 0.0, "temporal_linearity": 1.0, "sample_too_short": True, "note": empty_note},
+            "flags": {"syntax_over_hypotaxis": False, "register_mix": False, "low_common_char": False, "high_stroke_density": False, "theme_over_explain": False},
         }
 
     # Layer 1: Syntax (parataxis vs hypotaxis; >=800 chars required for hard flag)
@@ -862,122 +886,88 @@ def compute_chinese_four_layers(
     }
 
 
-def compute_score(text: str) -> Dict[str, object]:
+def compute_score(text: str, config: Optional[LintConfig] = None) -> Dict[str, object]:
     """Compute language AI-slop score (0-100, lower is cleaner) plus 4-dimension heuristic scores."""
-    hits = scan_text(text)
-    st = compute_stats(text)
+    cfg = get_active_config(config)
+    hits = scan_text(text, config=cfg)
+    st = compute_stats(text, config=cfg)
     total_chars = int(st["total_chars"])
-
-    counts = {k: 0 for k in CATEGORY_LABELS}
+    sw, fw = cfg.score_weights, cfg.four_dim_weights
+    counts = {k: 0 for k in cfg.category_labels}
     for h in hits:
         counts[str(h["category"])] += 1
 
     if total_chars == 0 or len(_ZH_CHAR_RE.findall(text)) == 0:
-        dims = _compute_four_dimensions(text, st, 0.0, {k: 0.0 for k in SCORE_WEIGHTS}, counts)
+        dims = _compute_four_dimensions(text, st, 0.0, {k: 0.0 for k in sw}, counts)
         return {
-            "total": 0.0,
-            "overall_craft": 0.0,
-            "verdict": "无有效中文文本",
-            "total_chars": total_chars,
-            "total_hits": 0,
-            "category_counts": counts,
-            "components": {**{k: 0.0 for k in SCORE_WEIGHTS}, "sentence_structure": 0.0, "flat_sketch_ai": 0.0, "style_caricature": 0.0, "overtrying_penalty": 0.0, "short_slop_density": 0.0},
-            "weights": dict(SCORE_WEIGHTS),
-            "four_dim_weights": dict(FOUR_DIM_WEIGHTS),
-            "dimensions": dims,
-            "cv": 0.0,
-            "stats": st,
+            "total": 0.0, "overall_craft": 0.0, "verdict": "无有效中文文本",
+            "total_chars": total_chars, "total_hits": 0, "category_counts": counts,
+            "components": {**{k: 0.0 for k in sw}, "sentence_structure": 0.0, "flat_sketch_ai": 0.0, "style_caricature": 0.0, "overtrying_penalty": 0.0, "short_slop_density": 0.0},
+            "weights": dict(sw), "four_dim_weights": dict(fw), "dimensions": dims, "cv": 0.0, "stats": st,
             "narrative_dynamics": {"narrative_tension": 0.0, "perspective_progression": 0.0, "causal_chain": 0.0},
-            "chinese_four_layers": compute_chinese_four_layers("", st),
+            "chinese_four_layers": compute_chinese_four_layers("", st, config=cfg),
             "schema_version": _score_meter().SCHEMA_VERSION,
-            "meter": _score_meter().evaluate_meter(0, [], 0.0, min_score_chars=MIN_SCORE_CHARS, short_min_hits=SHORT_MIN_HITS, attention_density_per_1k=ATTENTION_DENSITY_PER_1K, rework_density_per_1k=REWORK_DENSITY_PER_1K, rework_score_threshold=DEFAULT_REWORK_THRESHOLD),
-            "hits": [],
-            "heuristic_note": HEURISTIC_NOTE,
+            "meter": _score_meter().evaluate_meter(0, [], 0.0, min_score_chars=cfg.min_score_chars, short_min_hits=cfg.short_min_hits, attention_density_per_1k=cfg.attention_density_per_1k, rework_density_per_1k=cfg.rework_density_per_1k, rework_score_threshold=cfg.rework_threshold),
+            "hits": [], "heuristic_note": HEURISTIC_NOTE,
         }
 
     per_1k = {k: (counts[k] / total_chars) * 1000.0 for k in counts}
-    cliche_score = min(SCORE_WEIGHTS["cliche"], per_1k["cliche"] * 2.5)
-    emotion_score = min(SCORE_WEIGHTS["emotion_label"], per_1k["emotion_label"] * 1.4)
-    metaphor_score = min(SCORE_WEIGHTS["metaphor_abuse"], per_1k["metaphor_abuse"] * 2.0)
-    sublimation_score = min(SCORE_WEIGHTS["ending_sublimation"], per_1k["ending_sublimation"] * 2.5)
-    parallel_score = min(SCORE_WEIGHTS["parallelism_pileup"], per_1k["parallelism_pileup"] * 2.5)
+    cliche_score = min(sw["cliche"], per_1k["cliche"] * 2.5)
+    emotion_score = min(sw["emotion_label"], per_1k["emotion_label"] * 1.4)
+    metaphor_score = min(sw["metaphor_abuse"], per_1k["metaphor_abuse"] * 2.0)
+    sublimation_score = min(sw["ending_sublimation"], per_1k["ending_sublimation"] * 2.5)
+    parallel_score = min(sw["parallelism_pileup"], per_1k["parallelism_pileup"] * 2.5)
 
-    mean_len = float(st["mean_len"])
-    variance = float(st["variance"])
-    sentence_count = int(st["sentence_count"])
+    mean_len, variance, sentence_count = float(st["mean_len"]), float(st["variance"]), int(st["sentence_count"])
     cv = (math.sqrt(variance) / mean_len) if (sentence_count >= 3 and mean_len > 0) else 0.45
-    rhythm_score = (
-        ((0.45 - cv) / 0.45) * SCORE_WEIGHTS["rhythm_uniformity"]
-        if (sentence_count >= 3 and cv < 0.45)
-        else 0.0
-    )
+    rhythm_score = ((0.45 - cv) / 0.45) * sw["rhythm_uniformity"] if (sentence_count >= 3 and cv < 0.45) else 0.0
 
     narrative_dynamics = compute_narrative_dynamics(text, st)
     rep_info = detect_sentence_repetition(text)
     struct_hits = counts.get("sentence_structure", 0)
     struct_per_1k = (struct_hits / total_chars) * 1000.0
-    rep_pts = 8.0 if rep_info["flagged"] else 0.0
-    sentence_structure_score = round(min(25.0, struct_per_1k * 2.8 + rep_pts), 1)
+    sentence_structure_score = round(min(25.0, struct_per_1k * 2.8 + (8.0 if rep_info["flagged"] else 0.0)), 1)
     flat_sketch_score = _compute_flat_sketch_ai(
-        text, st, cv, counts["emotion_label"], narrative_dynamics, struct_hits=struct_hits, rep_info=rep_info
+        text, st, cv, counts["emotion_label"], narrative_dynamics, struct_hits=struct_hits, rep_info=rep_info, config=cfg
     )
     caricature_score = _compute_style_caricature(text, st)
-    relax = compute_relaxation_metrics(text, st)
+    relax = compute_relaxation_metrics(text, st, config=cfg)
     overtrying_score = float(relax["overtrying_penalty"])
     hard_slop_hits = counts["cliche"] + counts["metaphor_abuse"] + counts["ending_sublimation"]
     hard_slop_per_1k = (hard_slop_hits / total_chars) * 1000.0 if total_chars > 0 else 0.0
     short_slop_boost = (
         round(min(35.0, (hard_slop_per_1k - 6.0) * 1.8), 1)
-        if (total_chars <= SHORT_SLOP_MAX_CHARS and hard_slop_hits >= 1 and hard_slop_per_1k >= SHORT_SLOP_MIN_DENSITY)
+        if (total_chars <= cfg.short_slop_max_chars and hard_slop_hits >= 1 and hard_slop_per_1k >= cfg.short_slop_min_density)
         else 0.0
     )
     components = {
-        "cliche": round(cliche_score, 1),
-        "emotion_label": round(emotion_score, 1),
-        "metaphor_abuse": round(metaphor_score, 1),
-        "ending_sublimation": round(sublimation_score, 1),
-        "parallelism_pileup": round(parallel_score, 1),
-        "rhythm_uniformity": round(rhythm_score, 1),
-        "sentence_structure": sentence_structure_score,
-        "flat_sketch_ai": flat_sketch_score,
-        "style_caricature": caricature_score,
-        "overtrying_penalty": overtrying_score,
+        "cliche": round(cliche_score, 1), "emotion_label": round(emotion_score, 1),
+        "metaphor_abuse": round(metaphor_score, 1), "ending_sublimation": round(sublimation_score, 1),
+        "parallelism_pileup": round(parallel_score, 1), "rhythm_uniformity": round(rhythm_score, 1),
+        "sentence_structure": sentence_structure_score, "flat_sketch_ai": flat_sketch_score,
+        "style_caricature": caricature_score, "overtrying_penalty": overtrying_score,
         "short_slop_density": short_slop_boost,
     }
     total = round(min(100.0, cliche_score + emotion_score + metaphor_score + sublimation_score + parallel_score + rhythm_score + sentence_structure_score + flat_sketch_score + caricature_score + overtrying_score + short_slop_boost), 1)
-    meter = _score_meter().evaluate_meter(total_chars, hits, total, min_score_chars=MIN_SCORE_CHARS, short_min_hits=SHORT_MIN_HITS, attention_density_per_1k=ATTENTION_DENSITY_PER_1K, rework_density_per_1k=REWORK_DENSITY_PER_1K, rework_score_threshold=DEFAULT_REWORK_THRESHOLD)
+    meter = _score_meter().evaluate_meter(total_chars, hits, total, min_score_chars=cfg.min_score_chars, short_min_hits=cfg.short_min_hits, attention_density_per_1k=cfg.attention_density_per_1k, rework_density_per_1k=cfg.rework_density_per_1k, rework_score_threshold=cfg.rework_threshold)
     verdict = str(meter["state_label"])
-
     dims = _compute_four_dimensions(text, st, total, components, counts)
     overall_craft = round(
         (
-            FOUR_DIM_WEIGHTS["language_clean"] * (100.0 - total)
-            + FOUR_DIM_WEIGHTS["character"] * float(dims["character"]["score"])
-            + FOUR_DIM_WEIGHTS["plot"] * float(dims["plot"]["score"])
-            + FOUR_DIM_WEIGHTS["narrative"] * float(dims["narrative"]["score"])
-        )
-        / 100.0,
+            fw["language_clean"] * (100.0 - total)
+            + fw["character"] * float(dims["character"]["score"])
+            + fw["plot"] * float(dims["plot"]["score"])
+            + fw["narrative"] * float(dims["narrative"]["score"])
+        ) / 100.0,
         1,
     )
-
     return {
-        "schema_version": _score_meter().SCHEMA_VERSION,
-        "total": total,
-        "overall_craft": overall_craft,
-        "verdict": verdict,
-        "meter": meter,
-        "hits": hits,
-        "total_chars": total_chars,
-        "total_hits": len(hits),
-        "category_counts": counts,
-        "components": components,
-        "weights": dict(SCORE_WEIGHTS),
-        "four_dim_weights": dict(FOUR_DIM_WEIGHTS),
-        "dimensions": dims,
-        "cv": round(cv, 3),
-        "stats": st,
-        "narrative_dynamics": narrative_dynamics,
-        "chinese_four_layers": compute_chinese_four_layers(text, st),
+        "schema_version": _score_meter().SCHEMA_VERSION, "total": total, "overall_craft": overall_craft,
+        "verdict": verdict, "meter": meter, "hits": hits, "total_chars": total_chars,
+        "total_hits": len(hits), "category_counts": counts, "components": components,
+        "weights": dict(sw), "four_dim_weights": dict(fw), "dimensions": dims, "cv": round(cv, 3),
+        "stats": st, "narrative_dynamics": narrative_dynamics,
+        "chinese_four_layers": compute_chinese_four_layers(text, st, config=cfg),
         "heuristic_note": HEURISTIC_NOTE,
     }
 
@@ -987,44 +977,138 @@ def _emit_json(payload: Dict[str, object]) -> int:
     return 0
 
 
+def resolve_style_guidance(style_arg: Optional[str], config: Optional[LintConfig] = None) -> Optional[Dict[str, object]]:
+    """Resolve optional --style (<author|subtraction|structural>) into track guidance."""
+    if not style_arg:
+        return None
+    cfg = get_active_config(config)
+    key = style_arg.strip()
+    if key in cfg.style_tracks:
+        track = key
+        source = key
+    elif key in cfg.author_prompt_tier:
+        track = str(cfg.author_prompt_tier[key].get("style_track", "structural"))
+        source = key
+    else:
+        valid = ", ".join(sorted(cfg.style_tracks.keys()))
+        raise ValueError(f"未识别的 --style 值: `{key}`（支持 {valid} 或 20 位内置作家名）")
+    meta = cfg.style_tracks.get(track, {})
+    return {
+        "requested": source,
+        "track": track,
+        "label": str(meta.get("label", track)),
+        "focus": str(meta.get("focus", "")),
+        "checklist": list(meta.get("checklist", [])),
+    }
+
+
+def scan_lifestyle_brand_advisory(text: str, config: Optional[LintConfig] = None) -> Dict[str, object]:
+    """Advisory-only lifestyle brand density detector (never triggers --strict)."""
+    active = get_active_config(config)
+    cfg = active.advisory_rules.get("lifestyle_brands") if hasattr(active.advisory_rules, "get") else None
+    if not isinstance(cfg, Mapping) or not cfg.get("enabled", False):
+        return {"triggered": False, "total_hits": 0, "unique_count": 0, "max_unique_in_window": 0, "repeated_brands": {}, "brands": []}
+    win_size = int(cfg.get("scene_window_chars", 600))
+    win_thresh = int(cfg.get("scene_unique_threshold", 2))
+    rep_thresh = int(cfg.get("chapter_repeat_threshold", 3))
+    occurrences: List[Tuple[int, str]] = []
+    counts: Dict[str, int] = {}
+    for label, pat in cfg.get("patterns", []):
+        for m in pat.finditer(text):
+            occurrences.append((m.start(), label))
+            counts[label] = counts.get(label, 0) + 1
+    occurrences.sort(key=lambda x: x[0])
+    max_win = 0
+    max_win_brands: List[str] = []
+    left = 0
+    win_counts: Dict[str, int] = {}
+    for right, (pos, lbl) in enumerate(occurrences):
+        win_counts[lbl] = win_counts.get(lbl, 0) + 1
+        while pos - occurrences[left][0] > win_size:
+            old_lbl = occurrences[left][1]
+            win_counts[old_lbl] -= 1
+            if win_counts[old_lbl] == 0:
+                del win_counts[old_lbl]
+            left += 1
+        if len(win_counts) > max_win:
+            max_win = len(win_counts)
+            max_win_brands = sorted(win_counts.keys())
+    repeated = {k: v for k, v in counts.items() if v >= rep_thresh}
+    triggered = (max_win >= win_thresh) or bool(repeated)
+    return {
+        "triggered": triggered,
+        "advisory_only": True,
+        "total_hits": len(occurrences),
+        "unique_count": len(counts),
+        "max_unique_in_window": max_win,
+        "window_chars": win_size,
+        "window_brands": max_win_brands,
+        "repeated_brands": repeated,
+        "brands": sorted(counts.keys()),
+        "message": (
+            f"单 {win_size} 字窗内出现 {max_win} 个生活方式品牌（{', '.join(max_win_brands)}）"
+            + (f"；跨场高频复读: {repeated}" if repeated else "")
+            + "。建议保留 <=1 个功能道具，其余改材质白描（仅提醒，不触发 --strict）。"
+            if triggered else ""
+        ),
+    }
+
+
 def cmd_scan(args: argparse.Namespace) -> int:
+    cfg = getattr(args, "_runtime_config", None) or get_active_config()
+    try:
+        style_guidance = resolve_style_guidance(getattr(args, "style", None), config=cfg)
+    except ValueError as exc:
+        print(f"参数错误：{exc}", file=sys.stderr)
+        return 2
     items = _resolve_input_items(args)
     strict = bool(getattr(args, "strict", False))
     results, total_hits, any_hit = [], 0, False
     for text, source_label in items:
-        hits = scan_text(text)
+        hits = scan_text(text, config=cfg)
+        advisory = {"brand_density": scan_lifestyle_brand_advisory(text, config=cfg)}
         total_hits += len(hits)
         any_hit = any_hit or bool(hits)
         if args.json:
-            by_cat = {k: 0 for k in CATEGORY_LABELS}
+            by_cat = {k: 0 for k in cfg.category_labels}
             for h in hits:
                 by_cat[str(h["category"])] += 1
             ds, ov = _score_meter().summarize_hit_sentences(hits)
-            results.append({"schema_version": _score_meter().SCHEMA_VERSION, "file": source_label, "hit_count": len(hits), "distinct_sentences": ds, "rule_overlap": ov, "category_counts": by_cat, "hits": hits})
+            results.append({"schema_version": _score_meter().SCHEMA_VERSION, "file": source_label, "hit_count": len(hits), "distinct_sentences": ds, "rule_overlap": ov, "category_counts": by_cat, "hits": hits, "advisory": advisory})
             continue
         print(f"=== SEPIA LINT // SCAN ({source_label}) ===")
         print(f"命中总数: {len(hits)}")
         if not hits:
             print("未检出规则库内 AI 废话特征。")
-            continue
-        for idx, h in enumerate(hits, 1):
-            print(
-                f"[{idx}] 类别: {h['category_cn']}({h['category']}) | 规则: {h['label']} "
-                f"| 命中: 「{h['matched']}」 | 位置: 第{h['line']}行第{h['col']}列 (偏移 {h['start']})"
-            )
-            print(f"    所在句: {h['sentence']}")
-            print(f"    建议改法: {h['suggestion']}")
+        else:
+            for idx, h in enumerate(hits, 1):
+                print(
+                    f"[{idx}] 类别: {h['category_cn']}({h['category']}) | 规则: {h['label']} "
+                    f"| 命中: 「{h['matched']}」 | 位置: 第{h['line']}行第{h['col']}列 (偏移 {h['start']})"
+                )
+                print(f"    所在句: {h['sentence']}")
+                print(f"    建议改法: {h['suggestion']}")
+        if advisory["brand_density"]["triggered"]:
+            print(f"[提示·不拦截] 消费品牌密度: {advisory['brand_density']['message']}")
     if args.json:
         failed_scan = [r["file"] for r in results if r["hit_count"] > 0]
-        _emit_json({"schema_version": _score_meter().SCHEMA_VERSION, "file_count": len(results), "total_hits": total_hits, "failed_files": failed_scan, "files": results})
-    elif len(items) > 1:
-        print(f"=== 批量扫描汇总: 共 {len(items)} 个文件，命中总数 {total_hits} ===")
+        payload = {"schema_version": _score_meter().SCHEMA_VERSION, "file_count": len(results), "total_hits": total_hits, "failed_files": failed_scan, "files": results}
+        if style_guidance is not None:
+            payload["style_guidance"] = style_guidance
+        _emit_json(payload)
+    else:
+        if style_guidance is not None:
+            print(f"=== 文风轨道引导 ({style_guidance['requested']} -> {style_guidance['label']}) ===")
+            print(f"  重点: {style_guidance['focus']}")
+        if len(items) > 1:
+            print(f"=== 批量扫描汇总: 共 {len(items)} 个文件，命中总数 {total_hits} ===")
     return 1 if (strict and any_hit) else 0
 
 
 def cmd_stats(args: argparse.Namespace) -> int:
+    cfg = getattr(args, "_runtime_config", None) or get_active_config()
     text, source_label = _resolve_input_text(args)
-    st = compute_stats(text)
+    st = compute_stats(text, config=cfg)
     if args.json:
         return _emit_json({"file": source_label, **st})
 
@@ -1039,13 +1123,14 @@ def cmd_stats(args: argparse.Namespace) -> int:
 
 
 def cmd_score(args: argparse.Namespace) -> int:
+    cfg = getattr(args, "_runtime_config", None) or get_active_config()
     items = _resolve_input_items(args)
     strict = bool(getattr(args, "strict", False))
     max_hits = int(getattr(args, "max_hits", 10))
     sm = _score_meter()
     results, failed_files = [], []
     for text, source_label in items:
-        sc = compute_score(text)
+        sc = compute_score(text, config=cfg)
         m = sc["meter"]
         if m["state"] == sm.STATE_REVIEW:
             failed_files.append(source_label)
@@ -1067,10 +1152,11 @@ def cmd_score(args: argparse.Namespace) -> int:
     return 1 if (strict and len(failed_files) > 0) else 0
 
 def cmd_compare(args: argparse.Namespace) -> int:
+    cfg = getattr(args, "_runtime_config", None) or get_active_config()
     before_text = read_text(args.before)
     after_text = read_text(args.after)
-    b = compute_score(before_text)
-    a = compute_score(after_text)
+    b = compute_score(before_text, config=cfg)
+    a = compute_score(after_text, config=cfg)
     bs, as_ = b["stats"], a["stats"]
     bd, ad = b["dimensions"], a["dimensions"]
 
@@ -1125,8 +1211,20 @@ def _score_meter():
     return score_meter
 
 
-def route_text(text: str) -> Dict[str, object]:
-    return _style_tools().route_text(text)
+
+def _evaluator():
+    if __package__:
+        from . import evaluator as ev
+        return ev
+    import evaluator as ev
+    return ev
+
+
+def cmd_evaluate(args: argparse.Namespace) -> int:
+    return _evaluator().cmd_evaluate(args)
+
+def route_text(text: str, config: Optional[LintConfig] = None) -> Dict[str, object]:
+    return _style_tools().route_text(text, config=config)
 
 
 def cmd_route(args: argparse.Namespace) -> int:
@@ -1137,16 +1235,16 @@ def cmd_outline(args: argparse.Namespace) -> int:
     return _style_tools().cmd_outline(args)
 
 
-def build_polish_plan(text: str, source_label: str = "<inline-text>") -> Dict[str, object]:
-    return _style_tools().build_polish_plan(text, source_label=source_label)
+def build_polish_plan(text: str, source_label: str = "<inline-text>", style: Optional[str] = None, config: Optional[LintConfig] = None) -> Dict[str, object]:
+    return _style_tools().build_polish_plan(text, source_label=source_label, style=style, config=config)
 
 
 def cmd_polish(args: argparse.Namespace) -> int:
     return _style_tools().cmd_polish(args)
 
 
-def compare_near_kin_style(text: str, pair: str = "camus_vs_chekhov") -> Dict[str, object]:
-    return _style_tools().compare_near_kin_style(text, pair=pair)
+def compare_near_kin_style(text: str, pair: str = "camus_vs_chekhov", config: Optional[LintConfig] = None) -> Dict[str, object]:
+    return _style_tools().compare_near_kin_style(text, pair=pair, config=config)
 
 
 def cmd_style_check(args: argparse.Namespace) -> int:
@@ -1178,6 +1276,8 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--json", action="store_true", help="Emit JSON output.")
         if name in ("scan", "score"):
             p.add_argument("--strict", action="store_true", help="Exit with code 1 on hits/review-recommended (default: remind-only exit 0).")
+        if name == "scan":
+            p.add_argument("--style", help="Optional style track or author name (subtraction|structural|<author>) for advisory guidance only.")
         if name == "score":
             p.add_argument("--max-hits", type=_score_meter().parse_non_neg_int, default=10, help="Max hit details to print in score output (default: 10).")
         p.set_defaults(func=fn)
@@ -1195,6 +1295,7 @@ def build_parser() -> argparse.ArgumentParser:
     grp_st.add_argument("--file", help="Path to UTF-8 text file.")
     grp_st.add_argument("--text", help="Inline UTF-8 text string.")
     p_st.add_argument("--pair", choices=["camus_vs_chekhov", "shen_vs_wang"], default="camus_vs_chekhov")
+    p_st.add_argument("--config", help="Optional path to custom JSON config override.")
     p_st.add_argument("--json", action="store_true", help="Emit JSON output.")
     p_st.set_defaults(func=cmd_style_check)
 
@@ -1217,8 +1318,11 @@ def build_parser() -> argparse.ArgumentParser:
     grp_p.add_argument("--file", help="Path to UTF-8 draft file.")
     grp_p.add_argument("--text", help="Inline draft text string.")
     p_pol.add_argument("--config", help="Optional path to custom JSON config override.")
+    p_pol.add_argument("--style", help="Optional style track or author name (subtraction|structural|<author>) for track-specific guidance.")
     p_pol.add_argument("--json", action="store_true", help="Emit JSON output.")
     p_pol.set_defaults(func=cmd_polish)
+
+    _evaluator().register_evaluate_subparser(sub, cmd_evaluate)
     return parser
 
 
@@ -1235,8 +1339,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not custom_cfg and _INIT_CONFIG_ERROR is not None:
         return _print_config_error(_INIT_CONFIG_ERROR)
     try:
-        if custom_cfg:
-            apply_config(custom_cfg)
+        args._runtime_config = load_runtime_config(custom_cfg)
         return args.func(args)
     except ConfigValidationError as exc:
         return _print_config_error(exc)
@@ -1244,9 +1347,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"文件读取错误：{exc}", file=sys.stderr)
         print("请确认目标文件路径存在且为 UTF-8/GBK 编码文本（退出码 2）。", file=sys.stderr)
         return 2
-    finally:
-        if custom_cfg and _INIT_CONFIG_ERROR is None:
-            apply_config(None)
 
 
 if __name__ == "__main__":

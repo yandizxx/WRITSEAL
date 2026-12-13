@@ -26,16 +26,14 @@ import random
 import re
 import statistics
 import sys
-import time
 import urllib.error
-import urllib.parse
-import urllib.request
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "ai_fixed"))
-import sepia_lint  # noqa: E402
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from ai_fixed import llm_client, sepia_lint  # noqa: E402
 
 VERSION = sepia_lint.APP_VERSION
 DEFAULT_PROMPTS_FILE = ROOT / "examples" / "ab_eval" / "prompts_20.json"
@@ -168,6 +166,10 @@ def render_markdown(report: Dict[str, object]) -> str:
     return "\n".join(lines)
 
 
+def _validate_http_url(url: str) -> str:
+    return llm_client.validate_url(url)
+
+
 def _call_llm_api(
     provider: str,
     base_url: str,
@@ -177,79 +179,26 @@ def _call_llm_api(
     user_prompt: str,
     temperature: float = 0.7,
     timeout: int = 90,
+    allow_proxy: bool = False,
 ) -> Tuple[str, float]:
-    t0 = time.perf_counter()
-    if provider == "anthropic":
-        payload = {
-            "model": model,
-            "max_tokens": 1200,
-            "temperature": temperature,
-            "system": system_prompt,
-            "messages": [{"role": "user", "content": user_prompt}],
-        }
-        headers = {
-            "Content-Type": "application/json",
-            "x-api-key": api_key,
-            "anthropic-version": "2023-06-01",
-            "User-Agent": f"AI-fixed-ab-eval/{VERSION.lstrip('v')}",
-        }
-    else:
-        payload = {
-            "model": model,
-            "temperature": temperature,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-        }
-        headers = {
-            "Content-Type": "application/json",
-            "User-Agent": f"AI-fixed-ab-eval/{VERSION.lstrip('v')}",
-        }
-        if api_key:
-            headers["Authorization"] = f"Bearer {api_key}"
-
-    _validate_http_url(base_url)
-    req = urllib.request.Request(
-        base_url,
-        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers=headers,
-        method="POST",
+    text, elapsed_ms = llm_client.call_chat_completion(
+        provider=provider,
+        model=model,
+        user_prompt=user_prompt,
+        system_prompt=system_prompt,
+        base_url=base_url,
+        api_key=api_key,
+        temperature=temperature,
+        max_tokens=1200,
+        timeout=timeout,
+        retries=2,
+        user_agent=f"WRITSEAL-ab-eval/{VERSION.lstrip('v')}",
+        allow_proxy=allow_proxy,
     )
-    body = None
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                body = json.loads(resp.read().decode("utf-8"))
-            break
-        except urllib.error.HTTPError as exc:
-            if attempt < 2 and exc.code in (429, 500, 502, 503, 504):
-                time.sleep(1.0 * (2 ** attempt))
-                continue
-            raise
-        except (urllib.error.URLError, TimeoutError):
-            if attempt < 2:
-                time.sleep(1.0 * (2 ** attempt))
-                continue
-            raise
-
-    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
-    if provider == "anthropic":
-        blocks = body.get("content", [])
-        text = "".join(b.get("text", "") for b in blocks if isinstance(b, dict)).strip()
-    else:
-        choices = body.get("choices", [])
-        text = choices[0]["message"]["content"].strip() if choices else ""
-    if not text:
+    cleaned = text.strip()
+    if not cleaned:
         raise RuntimeError(f"Empty model response from {provider}/{model}")
-    return text, elapsed_ms
-
-
-def _validate_http_url(url: str) -> str:
-    parsed = urllib.parse.urlparse(url)
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
-        raise ValueError(f"base_url must use http:// or https:// with a valid host, got {url!r}")
-    return url
+    return cleaned, elapsed_ms
 
 
 def _safe_repo_path(rel_path: str) -> Path:
@@ -456,6 +405,11 @@ def run_live_batch(args: argparse.Namespace) -> int:
         print(f"Error: invalid --base-url: {exc}", file=sys.stderr)
         return 2
     model = args.model or defaults["model"]
+    try:
+        model = llm_client.validate_model_name(model, provider=args.provider)
+    except ValueError as exc:
+        print(f"Error: invalid --model: {exc}", file=sys.stderr)
+        return 2
     key_env = args.api_key_env or defaults["api_key_env"]
     api_key = os.environ.get(key_env, "")
 
@@ -502,10 +456,18 @@ def run_live_batch(args: argparse.Namespace) -> int:
     for idx, t in enumerate(tasks, start=1):
         try:
             rec, key_entry, quiz_block = _run_single_ab_task(t, existing_by_id, args, base_url, api_key, model, rng)
-        except (urllib.error.URLError, RuntimeError, TimeoutError, json.JSONDecodeError) as exc:
+        except (urllib.error.URLError, RuntimeError, TimeoutError, json.JSONDecodeError, ValueError) as exc:
             print(f"Error on task {t['id']}: {exc}", file=sys.stderr)
             return 1
         records.append(rec)
+        _atomic_write(
+            ckpt_path,
+            json.dumps(
+                {"version": VERSION, "mode": "live_batch_partial", "provider": args.provider, "model": model, "n": len(records), "seed": args.seed, "records": records},
+                ensure_ascii=False,
+                indent=2,
+            ) + "\n",
+        )
         blind_key[t["id"]] = key_entry
         quiz_lines.extend(quiz_block)
         no_sc = rec["without_skills"]["metrics"]["reference_score"]
@@ -614,6 +576,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--provider", choices=sorted(PROVIDER_DEFAULTS.keys()), default="deepseek")
     p.add_argument("--model", default="", help="Override default model name for the selected provider.")
     p.add_argument("--base-url", default="", help="Override API endpoint URL (useful for proxies or local Ollama).")
+    p.add_argument("--allow-proxy", action="store_true", help="Allow system HTTP_PROXY/HTTPS_PROXY (disabled by default for SSRF safety).")
     p.add_argument("--api-key-env", default="", help="Override environment variable name holding the API key.")
     p.add_argument("--prompts", default=str(DEFAULT_PROMPTS_FILE), help="Path to prompts JSON pack (default: 20 tasks).")
     p.add_argument("--limit", type=int, default=20, help="Number of tasks to run (default: 20).")

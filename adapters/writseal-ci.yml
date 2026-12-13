@@ -1,0 +1,31 @@
+name: WRITSEAL Fiction Quality Gate
+
+on:
+  push:
+    paths:
+      - "chapters/**"
+  pull_request:
+    paths:
+      - "chapters/**"
+
+jobs:
+  writseal-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install WRITSEAL (zero external runtime dependencies)
+        run: |
+          if [ -f "pyproject.toml" ] && [ -d "ai_fixed" ]; then
+            python -m pip install --no-deps .
+          else
+            python -m pip install --no-deps "git+https://github.com/yandizxx/WRITSEAL.git"
+          fi
+      - name: Run WRITSEAL unified pipeline
+        run: |
+          writseal check \
+            --dir chapters \
+            --style structural \
+            --strict

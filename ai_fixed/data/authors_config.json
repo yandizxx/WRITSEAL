@@ -1,106 +1,126 @@
 {
-  "_schema_version": "8.2.6",
+  "_schema_version": "8.9.0",
   "_comment": "20 位大师作家提示词重量分级、风格路由画像与 8 套黄金混合配方配置。",
   "author_prompt_tier": {
     "海明威": {
       "tier": "减法型",
       "prompt_weight": "可轻量（删词+短句白描即可）",
-      "skill_path": "03-进阶Skills完整版/sepia-hemingway/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-hemingway/SKILL.md",
+      "style_track": "subtraction"
     },
     "加缪": {
       "tier": "减法型",
       "prompt_weight": "可轻量（冷观+零修辞即可）",
-      "skill_path": "03-进阶Skills完整版/sepia-camus/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-camus/SKILL.md",
+      "style_track": "subtraction"
     },
     "夏洛蒂·勃朗特": {
       "tier": "结构型",
       "prompt_weight": "必带完整指纹（禁止只写作家名）",
-      "skill_path": "03-进阶Skills完整版/sepia-charlotte-bronte/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-charlotte-bronte/SKILL.md",
+      "style_track": "structural"
     },
     "托尔斯泰": {
       "tier": "结构型",
       "prompt_weight": "必带完整指纹（禁止只写作家名）",
-      "skill_path": "03-进阶Skills完整版/sepia-tolstoy/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-tolstoy/SKILL.md",
+      "style_track": "structural"
     },
     "简·奥斯汀": {
       "tier": "结构型",
       "prompt_weight": "必带完整指纹（禁止只写作家名）",
-      "skill_path": "03-进阶Skills完整版/sepia-austen/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-austen/SKILL.md",
+      "style_track": "structural"
     },
     "马尔克斯": {
       "tier": "结构型",
       "prompt_weight": "必带完整指纹（禁止只写作家名）",
-      "skill_path": "03-进阶Skills完整版/sepia-marquez/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-marquez/SKILL.md",
+      "style_track": "structural"
     },
     "狄更斯": {
       "tier": "结构型",
       "prompt_weight": "必带完整指纹（禁止只写作家名）",
-      "skill_path": "03-进阶Skills完整版/sepia-dickens/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-dickens/SKILL.md",
+      "style_track": "structural"
     },
     "陀思妥耶夫斯基": {
       "tier": "结构型",
       "prompt_weight": "必带完整指纹（禁止只写作家名）",
-      "skill_path": "03-进阶Skills完整版/sepia-dostoevsky/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-dostoevsky/SKILL.md",
+      "style_track": "structural"
     },
     "卡夫卡": {
       "tier": "结构型",
       "prompt_weight": "必带完整指纹（禁止只写作家名）",
-      "skill_path": "03-进阶Skills完整版/sepia-kafka/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-kafka/SKILL.md",
+      "style_track": "structural"
     },
     "博尔赫斯": {
       "tier": "结构型",
       "prompt_weight": "必带完整指纹（禁止只写作家名）",
-      "skill_path": "03-进阶Skills完整版/sepia-borges/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-borges/SKILL.md",
+      "style_track": "structural"
     },
     "金庸": {
       "tier": "结构型",
       "prompt_weight": "必带完整指纹（禁止只写作家名）",
-      "skill_path": "03-进阶Skills完整版/sepia-jinyong/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-jinyong/SKILL.md",
+      "style_track": "structural"
     },
     "阿西莫夫": {
       "tier": "结构型",
       "prompt_weight": "必带完整指纹（禁止只写作家名）",
-      "skill_path": "03-进阶Skills完整版/sepia-asimov/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-asimov/SKILL.md",
+      "style_track": "structural"
     },
     "鲁迅": {
       "tier": "语感意象型",
       "prompt_weight": "中度（附节奏+杂文冷峭禁区）",
-      "skill_path": "03-进阶Skills完整版/sepia-luxun/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-luxun/SKILL.md",
+      "style_track": "subtraction"
     },
     "沈从文": {
       "tier": "语感意象型",
       "prompt_weight": "中度（附防串味表与山水远景）",
-      "skill_path": "03-进阶Skills完整版/sepia-shen-congwen/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-shen-congwen/SKILL.md",
+      "style_track": "subtraction"
     },
     "汪曾祺": {
       "tier": "语感意象型",
       "prompt_weight": "中度（附防串味表与短句平视）",
-      "skill_path": "03-进阶Skills完整版/sepia-wang-zengqi/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-wang-zengqi/SKILL.md",
+      "style_track": "subtraction"
     },
     "契诃夫": {
       "tier": "语感意象型",
       "prompt_weight": "中度（附防串味表与温和怜悯）",
-      "skill_path": "03-进阶Skills完整版/sepia-chekhov/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-chekhov/SKILL.md",
+      "style_track": "subtraction"
     },
     "王尔德": {
       "tier": "语感意象型",
       "prompt_weight": "中度（附警句密度上限 <=10/千字）",
-      "skill_path": "03-进阶Skills完整版/sepia-wilde/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-wilde/SKILL.md",
+      "style_track": "structural"
     },
     "欧·亨利": {
       "tier": "语感意象型",
       "prompt_weight": "中度（附小物埋线与反转结构）",
-      "skill_path": "03-进阶Skills完整版/sepia-o-henry/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-o-henry/SKILL.md",
+      "style_track": "structural"
     },
     "马克·吐温": {
       "tier": "语感意象型",
       "prompt_weight": "中度（附口语视角反讽）",
-      "skill_path": "03-进阶Skills完整版/sepia-mark-twain/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-mark-twain/SKILL.md",
+      "style_track": "structural"
     },
     "艾米莉·勃朗特": {
       "tier": "语感意象型",
       "prompt_weight": "中度（附双层叙事框防狗血）",
-      "skill_path": "03-进阶Skills完整版/sepia-emily-bronte/SKILL.md"
+      "skill_path": "03-进阶Skills完整版/sepia-emily-bronte/SKILL.md",
+      "style_track": "structural"
     }
   },
   "genre_lexicons": {
@@ -556,5 +576,25 @@
       "card_path": "01-小白复制即用指令卡/8大黄金混合配方卡/08_o_henry_x_dickens.md",
       "fit": "小人物鲜活群像加草根幽默铺垫，尾句一记温情反转翻盘"
     }
-  ]
+  ],
+  "style_tracks": {
+    "subtraction": {
+      "label": "减法轨（白描克制）",
+      "focus": "删净越界旁白、情绪标签与消费品牌橱窗清单，用短句、动作与物件留白推进。",
+      "checklist": [
+        "删掉替主角发好人卡或直接点破情绪转折的段中/章末旁白",
+        "每场戏非剧情必需的穿搭/生活方式品牌不超过 1 个，跨场勿复读完整型号",
+        "收尾提前一拍：停在动作或环境切口，不写总结句"
+      ]
+    },
+    "structural": {
+      "label": "结构轨（博弈张力）",
+      "focus": "守住对手理性反制、主角真实代价与跨章/单章台账自洽，防止全能顺风与设定卡复读。",
+      "checklist": [
+        "非过渡章必须让主角为关键抉择付出延迟或不可逆代价，禁止拒资/冲突后当场天降补偿",
+        "反派与商业对手须有成立的利益动机与理性反制，禁止当面犯蠢充当送分靶",
+        "核对单章与跨章的时间线、年龄常识、门店/金额口径，清除身高/外貌标签等机械复读"
+      ]
+    }
+  }
 }

@@ -33,6 +33,8 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
         cls.py_bin = cls.venv_dir / "bin" / "python"
         cls.lint_bin = cls.venv_dir / "bin" / "sepia-lint"
         cls.mem_bin = cls.venv_dir / "bin" / "novel-memory"
+        cls.writseal_bin = cls.venv_dir / "bin" / "writseal"
+        cls.aifixed_bin = cls.venv_dir / "bin" / "ai-fixed"
 
         r_inst = subprocess.run(
             [str(cls.py_bin), "-m", "pip", "install", "--no-build-isolation", "--no-deps", str(ROOT)],
@@ -49,6 +51,8 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
     def test_v1_v2_installed_cli_runs_all_subcommands_from_tmp(self):
         self.assertTrue(self.lint_bin.is_file(), "sepia-lint console script not installed")
         self.assertTrue(self.mem_bin.is_file(), "novel-memory console script not installed")
+        self.assertTrue(self.writseal_bin.is_file(), "writseal console script not installed")
+        self.assertTrue(self.aifixed_bin.is_file(), "ai-fixed console script not installed")
 
         f_ai = self.td / "ai_sample.txt"
         f_clean = self.td / "clean_sample.txt"
@@ -65,6 +69,7 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
             ["style-check", "--file", str(f_clean), "--pair", "camus_vs_chekhov"],
             ["outline", "--text", "一个落魄侦探在雨夜查案"],
             ["polish", "--file", str(f_ai)],
+            ["evaluate", "--dry-run", "--file", str(f_ai), "--json"],
         ]
         for sub in subcommands:
             r = subprocess.run(
@@ -72,6 +77,22 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
                 cwd="/tmp", capture_output=True, text=True, check=False,
             )
             self.assertEqual(r.returncode, 0, f"Installed sepia-lint {sub} failed from /tmp: {r.stderr}")
+
+        # Verify installed `writseal` CLI and `ai_fixed.llm_client` import from /tmp
+        ch_dir = self.td / "ws_chapters"
+        ch_dir.mkdir(exist_ok=True)
+        (ch_dir / "ch01.txt").write_text("武松接过碗，一饮而尽，把碗往桌上一墩，起身拿了哨棒往冈上走。", encoding="utf-8")
+        r_ws_ver = subprocess.run([str(self.writseal_bin), "--version"], cwd="/tmp", capture_output=True, text=True, check=False)
+        self.assertEqual(r_ws_ver.returncode, 0, f"Installed writseal --version failed: {r_ws_ver.stderr}")
+        r_ws_chk = subprocess.run([str(self.writseal_bin), "check", "--dir", str(ch_dir), "--json"], cwd="/tmp", capture_output=True, text=True, check=False)
+        self.assertEqual(r_ws_chk.returncode, 0, f"Installed writseal check failed: {r_ws_chk.stderr}")
+        ws_data = json.loads(r_ws_chk.stdout)
+        self.assertEqual(ws_data["summary"]["chapter_count"], 1)
+        r_imp = subprocess.run(
+            [str(self.py_bin), "-c", "from ai_fixed import llm_client, pipeline, sepia_lint; assert callable(llm_client.validate_url)"],
+            cwd="/tmp", capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(r_imp.returncode, 0, f"Installed ai_fixed.llm_client import failed: {r_imp.stderr}")
 
     def test_v3_broken_config_exits_2_with_chinese_msg_and_no_traceback(self):
         bad_cfg = self.td / "broken.json"
@@ -173,13 +194,15 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
         pyproj = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
         self.assertIn('dynamic = ["version"]', pyproj)
         self.assertIn('attr = "ai_fixed.__version__"', pyproj)
-        self.assertNotIn('version = "8.2.6"', pyproj)
+        from ai_fixed.config_loader import get_package_version
+        pkg_ver = get_package_version()
+        self.assertNotIn(f'version = "{pkg_ver}"', pyproj)
         self.assertIn('requires-python = ">=3.10"', pyproj)
 
         cfg = json.loads((ROOT / "config" / "lint_config.json").read_text(encoding="utf-8"))
         pkg_cfg = json.loads((ROOT / "ai_fixed" / "data" / "lint_config.json").read_text(encoding="utf-8"))
         ver = cfg["_schema_version"]
-        self.assertEqual(ver, "8.2.6")
+        self.assertEqual(ver, pkg_ver)
         self.assertEqual(pkg_cfg["_schema_version"], ver)
 
         r_ver = subprocess.run([str(self.lint_bin), "--version"], cwd="/tmp", capture_output=True, text=True)

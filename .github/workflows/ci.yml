@@ -22,3 +22,7 @@ jobs:
         run: sepia-lint --version
       - name: Run full zero-warning unit test suite
         run: python -B -W error -m unittest discover -s ai_fixed -p "test_*.py" -v
+      - name: Verify SSOT metadata sync
+        run: python -B -m ai_fixed.ssot_sync --check
+      - name: Run longform benchmark CI gate
+        run: python -B benchmark_longform.py --check-gate

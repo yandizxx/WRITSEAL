@@ -50,7 +50,7 @@ python3 -B ai_fixed/sepia_lint.py compare --before raw_scene.txt --after polishe
 
 - 验收标准：
   - `emotion_density_per_1k` 显著下降（目标 `< 4.0/千字`）。
-  - 语言 AI 味分压至 `< 10.0`，且 4 维工艺分高于改前。
+  - `sepia-lint scan` 套话与抽象情绪宣判命中清零（参考分仅作辅助，不追低分），并经人工通读确认画面感成立。
 ## 六、常见「讲述」改「展示」速查字典
 
 | 禁用抽象讲述 | 可直接替换的具象展示方向 |

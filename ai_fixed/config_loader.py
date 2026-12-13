@@ -12,17 +12,19 @@ import copy
 import json
 import math
 import re
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from types import MappingProxyType
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 def _resolve_default_config_dir() -> Path:
-    repo_cfg = Path(__file__).resolve().parent.parent / "config"
-    if (repo_cfg / "lint_config.json").is_file():
-        return repo_cfg
     pkg_data = Path(__file__).resolve().parent / "data"
     if (pkg_data / "lint_config.json").is_file():
         return pkg_data
-    return repo_cfg
+    repo_cfg = Path(__file__).resolve().parent.parent / "config"
+    if (repo_cfg / "lint_config.json").is_file():
+        return repo_cfg
+    return pkg_data
 
 
 CONFIG_DIR = _resolve_default_config_dir()
@@ -85,6 +87,7 @@ ALLOWED_LINT_TOP_KEYS = {
     "rule_patterns",
     "extra_rule_patterns",
     "author_prompt_tier",
+    "advisory_rules",
 }
 
 
@@ -213,6 +216,28 @@ def _compile_rule_list(
     return compiled
 
 
+def _compile_advisory_rules(advisory_cfg: Any) -> Dict[str, Any]:
+    """Compile optional advisory-only rules (e.g., lifestyle brand density)."""
+    lb_raw = advisory_cfg.get("lifestyle_brands") if isinstance(advisory_cfg, dict) else None
+    if not isinstance(lb_raw, dict):
+        return {"lifestyle_brands": {"enabled": False, "scene_window_chars": 600, "scene_unique_threshold": 2, "chapter_repeat_threshold": 3, "patterns": []}}
+    enabled = bool(lb_raw.get("enabled", True))
+    compiled = [
+        (str(e["label"]), re.compile(str(e["pattern"]), re.IGNORECASE))
+        for e in lb_raw.get("patterns", [])
+        if enabled and isinstance(e, dict) and e.get("label") and e.get("pattern")
+    ]
+    return {
+        "lifestyle_brands": {
+            "enabled": enabled,
+            "scene_window_chars": int(lb_raw.get("scene_window_chars", 600)),
+            "scene_unique_threshold": int(lb_raw.get("scene_unique_threshold", 2)),
+            "chapter_repeat_threshold": int(lb_raw.get("chapter_repeat_threshold", 3)),
+            "patterns": compiled,
+        }
+    }
+
+
 def load_lint_config(override_path: Optional[str] = None) -> Dict[str, Any]:
     """Load default config/lint_config.json, merge optional user override, and validate strictly."""
     base = _read_json_dict(DEFAULT_LINT_CONFIG_PATH, "默认检测配置")
@@ -238,6 +263,10 @@ def load_lint_config(override_path: Optional[str] = None) -> Dict[str, Any]:
             if not isinstance(user_cfg["author_prompt_tier"], dict):
                 raise ConfigValidationError("自定义配置 `author_prompt_tier` 必须是 JSON 对象 (dict)")
             merged["author_prompt_tier_override"] = user_cfg["author_prompt_tier"]
+        if "advisory_rules" in user_cfg:
+            if not isinstance(user_cfg["advisory_rules"], dict):
+                raise ConfigValidationError("自定义配置 `advisory_rules` 必须是 JSON 对象 (dict)")
+            merged["advisory_rules"] = user_cfg["advisory_rules"]
 
     score_weights = _validate_weight_dict(merged.get("score_weights"), "score_weights", REQUIRED_SCORE_WEIGHT_KEYS)
     four_dim_weights = _validate_weight_dict(
@@ -260,6 +289,8 @@ def load_lint_config(override_path: Optional[str] = None) -> Dict[str, Any]:
     if not any(cat == "emotion_label" for cat, _, _, _ in all_rules):
         raise ConfigValidationError("`rule_patterns` 必须至少包含一条 `emotion_label` 规则")
 
+    advisory_compiled = _compile_advisory_rules(merged.get("advisory_rules"))
+
     return {
         "score_weights": score_weights,
         "four_dim_weights": four_dim_weights,
@@ -267,6 +298,7 @@ def load_lint_config(override_path: Optional[str] = None) -> Dict[str, Any]:
         "thresholds": thresholds,
         "rule_patterns": all_rules,
         "author_prompt_tier_override": merged.get("author_prompt_tier_override"),
+        "advisory_rules": advisory_compiled,
     }
 
 
@@ -299,8 +331,96 @@ def load_authors_config(override_tiers: Optional[Dict[str, Any]] = None) -> Dict
 
     return {
         "author_prompt_tier": tiers,
+        "style_tracks": data.get("style_tracks", {}),
         "genre_lexicons": data["genre_lexicons"],
         "genre_labels": data["genre_labels"],
         "author_profiles": data["author_profiles"],
         "recipe_profiles": data["recipe_profiles"],
     }
+
+
+@dataclass(frozen=True)
+class LintConfig:
+    """Immutable validated runtime configuration snapshot for WRITSEAL."""
+
+    score_weights: Mapping[str, float]
+    four_dim_weights: Mapping[str, float]
+    category_labels: Mapping[str, str]
+    rule_patterns: Tuple[Tuple[str, str, re.Pattern, str], ...]
+    emotion_word_re: re.Pattern
+    rework_threshold: float
+    min_score_chars: int
+    short_min_hits: int
+    attention_density_per_1k: float
+    rework_density_per_1k: float
+    aphorism_cap_per_1k: float
+    short_slop_max_chars: int
+    short_slop_min_density: float
+    four_layer_min_long_chars: int
+    flat_sketch_max_score: float
+    flat_sketch_stacked_max_score: float
+    advisory_rules: Mapping[str, Any]
+    author_prompt_tier: Mapping[str, Dict[str, str]]
+    genre_lexicons: Mapping[str, List[str]]
+    genre_labels: Mapping[str, str]
+    author_profiles: Mapping[str, Dict[str, Any]]
+    recipe_profiles: Tuple[Dict[str, Any], ...]
+    style_tracks: Mapping[str, Dict[str, Any]]
+
+
+def _deep_freeze(obj: Any) -> Any:
+    """Recursively freeze nested dicts/lists/sets into MappingProxyType/tuple/frozenset."""
+    if isinstance(obj, dict):
+        return MappingProxyType({k: _deep_freeze(v) for k, v in obj.items()})
+    if isinstance(obj, list):
+        return tuple(_deep_freeze(v) for v in obj)
+    if isinstance(obj, tuple):
+        return tuple(_deep_freeze(v) for v in obj)
+    if isinstance(obj, set):
+        return frozenset(_deep_freeze(v) for v in obj)
+    return obj
+
+
+def _deep_thaw(obj: Any) -> Any:
+    """Convert deeply frozen config containers back to plain mutable dicts/lists for legacy globals."""
+    if isinstance(obj, MappingProxyType):
+        return {k: _deep_thaw(v) for k, v in obj.items()}
+    if isinstance(obj, tuple):
+        return [_deep_thaw(v) for v in obj]
+    if isinstance(obj, frozenset):
+        return set(obj)
+    return obj
+
+
+def build_lint_config(override_path: Optional[str] = None) -> LintConfig:
+    """Load and validate lint + authors config into a deeply immutable LintConfig instance."""
+    lint_cfg = load_lint_config(override_path)
+    authors_cfg = load_authors_config(lint_cfg.get("author_prompt_tier_override"))
+    rules = tuple(lint_cfg["rule_patterns"])
+    emotion_re = next(pat for cat, _, pat, _ in rules if cat == "emotion_label")
+    th = lint_cfg["thresholds"]
+    return LintConfig(
+        score_weights=_deep_freeze(lint_cfg["score_weights"]),
+        four_dim_weights=_deep_freeze(lint_cfg["four_dim_weights"]),
+        category_labels=_deep_freeze(lint_cfg["category_labels"]),
+        rule_patterns=rules,
+        emotion_word_re=emotion_re,
+        rework_threshold=float(th["rework_threshold"]),
+        min_score_chars=int(th.get("min_score_chars", 200)),
+        short_min_hits=int(th.get("short_min_hits", 2)),
+        attention_density_per_1k=float(th.get("attention_density_per_1k", 1.5)),
+        rework_density_per_1k=float(th.get("rework_density_per_1k", 3.0)),
+        aphorism_cap_per_1k=float(th["aphorism_cap_per_1k"]),
+        short_slop_max_chars=int(th["short_slop_max_chars"]),
+        short_slop_min_density=float(th["short_slop_min_density"]),
+        four_layer_min_long_chars=int(th["four_layer_min_long_chars"]),
+        flat_sketch_max_score=float(th["flat_sketch_max_score"]),
+        flat_sketch_stacked_max_score=float(th.get("flat_sketch_stacked_max_score", 30.0)),
+        advisory_rules=_deep_freeze(lint_cfg.get("advisory_rules", {})),
+        author_prompt_tier=_deep_freeze(authors_cfg["author_prompt_tier"]),
+        genre_lexicons=_deep_freeze(authors_cfg["genre_lexicons"]),
+        genre_labels=_deep_freeze(authors_cfg["genre_labels"]),
+        author_profiles=_deep_freeze(authors_cfg["author_profiles"]),
+        recipe_profiles=_deep_freeze(authors_cfg["recipe_profiles"]),
+        style_tracks=_deep_freeze(authors_cfg.get("style_tracks", {})),
+    )

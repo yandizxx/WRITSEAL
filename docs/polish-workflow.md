@@ -14,7 +14,7 @@ python3 -B ai_fixed/sepia_lint.py scan --file draft.txt
 ```
 
 - **验证点**：拿到原稿 **AI 味总分**（0–100，越低越干净）、**逐条命中套话/情绪标签/鸡汤结语清单**，以及四维短板（语言 / 人物 / 情节 / 叙事）。
-- 若原稿已 `< 10.0` 且 0 命中，可跳过大幅改写，直接进入第 6 步做四层兜底抽查。
+- 若原稿 `scan` 0 命中且无明显结构套路，可跳过大幅改写，直接进入第 6 步做四层兜底与人工通读。
 
 ### 第 2 步：大纲/正文选配方（锁定「骨 + 肉 + 味」）
 
@@ -42,13 +42,13 @@ python3 -B ai_fixed/sepia_lint.py polish --file draft.txt
 - **硬约束**：保留原稿事实、人物与核心事件；彻底删除第 1 步命中的套话、抽象情绪标签与结尾升华；遵守「反大模型叙事重力三钉」（关系不洗白、伏笔不圆满、收尾提前一拍）。
 - **验证点**：产出改写稿 `polished.txt`，字数与原场景匹配且无原稿套话残留。
 
-### 第 5 步：复测 `< 10`（量化闭环）
+### 第 5 步：复测对比（定位器辅助验证，不追低分）
 
 ```bash
 python3 -B ai_fixed/sepia_lint.py compare --before draft.txt --after polished.txt
 ```
 
-- **验证点**：改写后 **AI 味总分 `< 10.0`**（严格低于 30.0 返工红线）、套话命中清零、四维工艺分较原稿提升；若 `>= 10.0`，按 `scan` 剩余命中返工第 4 步。
+- **验证点**：改写后 `scan` 套话/句式命中清零且未触发返工红线（参考分仅作辅助，不追 `< 10` 刷分）；若有剩余命中，按行号定位返工第 4 步，最终以真人通读为准。
 
 ### 第 6 步：总纲四层兜底（底线优先，全员 0 豁免）
 
@@ -96,6 +96,6 @@ python3 -B ai_fixed/sepia_lint.py compare --before draft.txt --after polished.tx
 # 1. 对任意套话稿跑一条龙润色计划
 python3 -B ai_fixed/sepia_lint.py polish --file examples/00_orig_107.txt
 
-# 2. 按输出的「可复制改写指令」完成改写并保存为 polished.txt，随后量化复测（目标 < 10.0）
+# 2. 按输出的「可复制改写指令」完成改写并保存为 polished.txt，随后复测对比（以 scan 清零与人工通读为准）
 python3 -B ai_fixed/sepia_lint.py compare --before examples/00_orig_107.txt --after examples/01_camus.txt
 ```

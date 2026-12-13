@@ -2,6 +2,81 @@
 
 仅记录已实装并交付的真实变更，不包含未落地的规划项。
 
+## [v8.9.0] - 2026-12-13
+
+### Added & Tested (可选跨章语义记忆底座 `ai_fixed/semantic_memory.py`)
+- **Map-Reduce 章节摘要与实体归并引擎（`ai_fixed/semantic_memory.py`）**：纯标准库零依赖实现，默认 100% 离线抽取式摘要（`map_chapter` → `reduce_book_memory`），同步提供可插拔 `summarizer` 回调扩展点与严格返回值校验。
+- **SHA-256 增量磁盘缓存（`SemanticCache`）**：按 `schema_version:mode:sha256` 键值缓存单章映射结果，未改动章节跨运行直接命中缓存；支持临时文件 + `os.replace` 原子落盘、损坏缓存自动重建与符号链接路径安全拒写。
+- **Top-K 活跃实体检索与防未来泄露（`select_top_k_entities`、`build_context_window`）**：按时间衰减 + 频次对数 + 查询命中加权排序，检索 `target_chapter` 时严格过滤后续章节实体，避免长篇上下文膨胀与剧透污染；新增 `test_46_v890_semantic_memory_mapreduce_cache_and_topk` 全覆盖验收。
+- **单源同步与可信度防漂移门禁（`ai_fixed/ssot_sync.py`、`ai_fixed/test_ssot_sync.py`）**：以 `ai_fixed/data/lint_config.json` 与实时磁盘盘点为唯一真源，提供 `--write` / `--check` 单向同步 `config/*.json`、自动渲染 `BASELINE.txt`（修正旧版 `rules_count: 20` 漂移为 `22` 核心 + `1` advisory）与 `README.md`；同步补齐 95% Wilson 置信区间（`15/25` 召回 `60.0%`，`40.7%–76.6%`；`0/95` 误报 `0.0%–3.9%`）与简体中文（`zh-Hans`）词表范围明示。
+- **2,000+ 字/章程序化吃书故障注入基准与精确故障类型断言（`ai_fixed/longform_injector.py`、`benchmark_longform.py`、`ai_fixed/test_longform_injector.py`）**：静态 `dev_set`/`holdout_set` 全量补齐 `expected_issue_types` 精确故障类型断言（消除宽泛错误数掩盖回归的漏洞）；新增 2,000+ 字/章原创长篇基线与 6 类程序化吃书故障注入器（21 长章、单章 `>=2,133` 字），`ExactTypeRecall=1.0`、`FPR=0.0` 并纳入 CI 门禁。
+
+## [v8.8.4] - 2026-12-13
+
+### Added & Tested (长篇跨章可复现回归基准集 `dev_set` / `holdout_set`)
+- **独立长篇回归基准引擎（`benchmark_longform.py`）**：基于 `ai_fixed.pipeline.run_pipeline_check` 构建零依赖跨章基准测试入口，支持 `--split dev_set|holdout_set|all`、`--json`、`--out` 与 `--check-gate` CI 门禁退出码，自动汇总 Precision / Recall / F1 / FPR 与分集通过率。
+- **8 组 / 24 章 100% 原创合成多章语料库（`benchmarks/longform/`）**：严格隔离 `dev_set`（4 组 12 章）与 `holdout_set`（4 组 12 章），覆盖干净叙事对照组、跨章时间倒流与未成年独驾常识冲突、估值量级跳变与门店状态/基数回退，以及三态密度门禁边界对照，严禁针对封存集硬编码调参。
+- **CI 回归守卫（`ai_fixed/test_skills_and_ab.py`）**：新增 `test_45_v884_longform_benchmark_dev_vs_holdout`，在单元测试中端到端锁定 8/8 案例与 24 章全部通过、`dev_set` / `holdout_set` 均满足 `Recall = 1.0` 且 `FPR = 0.0`。
+
+## [v8.8.3] - 2026-12-13
+
+### Changed & Tested (WRITSEAL 命名统一、README 资产对齐与打包验收补强)
+- **分发包命名统一（`pyproject.toml`）**：分发包名统一为 `writseal`，完整保留 `ai_fixed` Python 导入包名与全部 4 个 CLI 入口（`writseal`、`sepia-lint`、`ai-fixed`、`novel-memory`），实现零破坏平滑过渡。
+- **中英双语 `README.md` 重写与真实盘点对齐**：确立 **WRITSEAL — Model-Agnostic Fiction Quality Assurance Engine** 三层架构定位，同步修正磁盘真实资产盘点（**29** 套 `SKILL.md` + **28** 张即用指令卡），消除旧文档数字漂移。
+- **安装与防漂移测试补强（`ai_fixed/test_packaging_install.py`、`ai_fixed/test_skills_and_ab.py`）**：虚拟环境安装测试新增 `writseal --version`、`writseal check`、`sepia-lint evaluate --dry-run` 与 `ai_fixed.llm_client` 导入校验；新增 `test_44` 锁定 `README.md` 资产数量与本地相对链接防漂移。
+
+## [v8.8.2] - 2026-12-12
+
+### Refactored & Fixed (不可变配置解耦、共享 LLM 客户端与视角误报修复)
+- **不可变 `LintConfig` 与无全局副作用执行（`ai_fixed/config_loader.py`、`ai_fixed/sepia_lint.py`、`ai_fixed/pipeline.py`、`ai_fixed/evaluator.py`、`ai_fixed/style_tools.py`）**：新增冻结只读配置对象 `LintConfig`（`MappingProxyType` + `tuple`），通过参数显式透传至扫描、评分、风格引导、流水线与评估器，消除 `pipeline`/`evaluator`/`sepia_lint` CLI 中的全局可变状态写入与 `try/finally` 回滚；`style_tools.py` 改为实时读取激活配置而非导入期快照。
+- **共享零依赖 LLM HTTP 客户端（`ai_fixed/llm_client.py`、`ai_fixed/evaluator.py`、`ab_eval.py`）**：抽离统一传输与安全层（私有/环回/云元数据 IP 阻断、`_NoRedirectHandler` 禁 3xx 跳转、`validate_model_name` 路径注入白名单、统一重试与多 Provider 响应解析），`ab_eval.py` 直接复用同一安全底座。
+- **正则去过拟合与第一人称 `pov_mix` 误报修复（`ai_fixed/sepia_lint.py`）**：移除 `FLASHBACK_MARKER_RE` 与 `CHARACTER_REF_RE` 中的特定样本字面量，改用泛化中文时间/称谓模式；`_score_dim_narrative` 区分第一人称观察他人与跨视角内心透视（`他心里想` 等），并过滤 `自我/忘我/你我` 等复合词，避免第一人称正常叙事误报视角漂移。
+
+## [v8.8.1] - 2026-12-12
+
+### Security & Hardened (Evaluator 安全加固、引文门禁与严格 Schema)
+- **传输层安全（`ai_fixed/evaluator.py`）**：自定义 `_NoRedirectHandler` 禁止跟随 HTTP 3xx 重定向（封堵 SSRF 跳转绕过）；新增 `_validate_model_name()` 白名单（禁止 `..`/`?`/`#` 路径注入）。
+- **严格 Schema 校验**：`verdict` 强限 `PASS | REVISE`，`is_transition_chapter` 强限原生布尔类型（拦截 `"false"` 字符串误判），`category` 强限 5 类规范枚举（含中文别名归一映射，非法类别丢弃并记入 `invalid_category`）。
+- **引文长度门禁与 `EVAL_INCONCLUSIVE`**：原始连续引文长度收紧为 `8–80` 字（支持 `4–7` 字短行整句精确匹配兜底）；当模型返回 `REVISE` 但引文全部未命中时输出 `EVAL_INCONCLUSIVE`（禁止静默翻转为 `PASS`），`--strict` 下返回退出码 `1`；记录 `truncated_count` 防静默截断。
+
+## [v8.8.0] - 2026-12-12
+
+### Fixed & Stabilized (工程止血与退出码契约统一)
+- **共享章节发现与空输入拦截（`ai_fixed/chapter_discovery.py`）**：统一 `pipeline.py`、`novel_memory.py` 与 `sepia_lint.py` 的目录扫描逻辑（全量 `os.scandir` 兼容 `[终稿]` 方括号路径、自动排除 `README.md`/说明文档与隐藏文件）；空目录、仅含说明文档目录或全 0 字空白章节目录在 `writseal check`、`novel-memory extract` 与 `sepia-lint` 中统一返回退出码 `2`。
+- **统一 `--strict` 门禁契约（`ai_fixed/pipeline.py`）**：`writseal check --strict` 默认对齐 `sepia-lint score --strict` 的三态密度门禁（仅当存在 `review_recommended` 章节或 `memory.error_count > 0` 时返回 `1`）；新增 `--strict-zero-hits` 显式开启零容忍模式。
+- **质量棘轮与代码卫生（`score_meter.py` / `test_skills_and_ab.py` / `test_packaging_install.py`）**：清除 `score_meter.py` 重复字典键与错位缩进；`test_16` 升级为动态扫描全量 `ai_fixed/*.py` 并增加 AST 重复字典键检测；解除单测对具体版本号字面量的硬编码耦合，改为多处 SSOT 一致性断言。
+
+## [v8.7.0] - 2026-12-12
+
+### Added & Hardened (统一流水线 `ai_fixed/pipeline.py` + `adapters/` 工程适配层 + 盲审安全与正确性加固)
+- 新增 `ai_fixed/pipeline.py` 与统一 CLI 入口 `writseal check --dir <chapters/>`（已注册至 `pyproject.toml`）：
+  - 一条命令顺序串联 **Core（22 条套话 + 品牌密度提示）→ Memory（跨章台账/年龄/母题/门店）→ 可选 Evaluator（`--evaluate-dry-run` 零上下文离线审校包）**，输出统一 `schema_version: "3.0"` JSON 报告与一致退出码（`0` 通过/仅提示，`1` `--strict` 命中硬套话或台账硬错误，`2` 参数/配置错）。
+  - 新增 `--strict-ledgers`：启发式台账规则默认降级为 `warning`（不误杀 `--strict`），显式开启 `--strict-ledgers` 后升级为阻断 `error`。
+- 新增零依赖 `adapters/` 工程适配层：`pre-commit-hook.sh`（优先调用 `writseal`、兼容空 `WRITSEAL_STYLE` 与缺失目录提醒）、`writseal-ci.yml`（GitHub Actions `pip install --no-deps .` 零外链依赖工作流）。
+- **安全与边界加固**：
+  - `evaluator.py`：Gemini API 密钥改走 `x-goog-api-key` 请求头（不再拼接至 URL）；`_validate_url` 仅放行 `https://` 与本机回环地址（封堵 SSRF 与明文外网 HTTP）；`--config` 增加 `try/finally` 状态恢复与非贪婪 `JSONDecoder.raw_decode` 解析。
+  - `pipeline.py` / `novel_memory.py`：全量改用 `os.scandir`（修复含 `[终稿]` 方括号目录静默返回 0 章问题）；补齐复合中文数字解析（`三十万`、`两千五`、`十二`）与章节标题优先年份锚定（防止正文中回忆段落劫持时间线）。
+
+## [v8.6.0] - 2026-12-12
+
+### Added (零上下文结构审校引擎 `ai_fixed/evaluator.py`)
+- 新增 `sepia-lint evaluate` 子命令与纯 stdlib `ai_fixed/evaluator.py`：
+  - **离线默认模式（`--dry-run`）**：零 API 依赖，自动聚合 `sepia-lint` 扫描结果、`advisory` 品牌密度提示、可选 `novel-memory` 台账异常与 `--style` 双轨焦点的无上下文审校包。
+  - **可选 BYOK 在线模式（`--provider openai|anthropic|gemini` + `--base-url`）**：强制单轮零上下文结构化 JSON 输出，内置 `verify_findings_against_text()` 确定性引文锚点门禁，自动丢弃未在原稿中出现的幻觉引文；全幻觉丢弃后自动坍缩为 `PASS`。
+  - 支持 `--strict`（仅当在线模式返回 `REVISE` 且至少 1 条引文核验通过时退出码为 `1`；过渡章 `PASS` 或 `--dry-run` 始终退出码 `0`）。
+
+## [v8.5.0] - 2026-12-12
+
+### Added & Upgraded (双轨风格引导 + 零依赖记忆与台账审计引擎)
+- **双轨文风拆分与生活方式品牌密度提示（`ai_fixed/sepia_lint.py`, `ai_fixed/style_tools.py`, `config/*.json`）**：
+  - 20 位作家配置补齐 `style_track`（`subtraction` 减法轨 / `structural` 结构轨）与 `style_tracks` 检查清单；`scan` 与 `polish` 新增可选 `--style <作家|subtraction|structural>`。
+  - 新增独立 `advisory_rules.lifestyle_brands` 提示规则（600 字窗 `>= 2` 或单章复读 `>= 3`，排除工作道具），严格隔离于 22 条核心规则与 `--strict` 阻断门禁。
+- **确定性记忆与台账审计引擎升级（`ai_fixed/novel_memory.py`）**：
+  - 消除尊称（`老X/小X/X总/X叔`）与 3 字人名动词尾字误报；新增 `ledgers`（估值口径差 ≥5 倍、同章项目期数打架、倒计时算术矛盾、门店未开业却计入运营、跨章门店基数遗漏）、`age_events`（18 岁锚点与未成年驾驶冲突）、`motifs`（跨章精确身高与模板复读）及 `prop_shifts`（同章无换场外套/器材突变提醒）。
+  - `novel-memory check` 新增 `--strict`（仅当 `error_count > 0` 返回退出码 `1`，`warning` 不阻断）。
+- **独立零上下文审校协议（`09-独立无上下文审校卡.md`, `story-fresh-editor`）**：
+  - 经四章真实长篇盲审校准，补强段中越界旁白、跨场品牌与设定卡复读、单章及年龄常识矛盾检查。
+
 ## [v8.2.6] - 2026-12-10
 
 ### Added & Fixed (入口易用性 + 度量语义 + L2 JSON 统一 + DEMON 安全加固)

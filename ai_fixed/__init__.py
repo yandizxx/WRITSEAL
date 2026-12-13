@@ -1,4 +1,4 @@
-"""AI-fixed: 中文小说套话定位器 + 作家技法提示词包."""
+"""WRITSEAL (ai_fixed): Model-Agnostic Fiction Quality Assurance Engine."""
 
 from .config_loader import get_package_version
 

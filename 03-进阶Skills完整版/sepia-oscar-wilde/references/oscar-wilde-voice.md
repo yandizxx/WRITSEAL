@@ -46,5 +46,5 @@ After (王尔德 voice applied):
 
 1. Did you remove all abstract emotion labels and ending moral summaries?
 2. Are 3 to 4 signature moves visibly operating at the structural level (not just word swaps)?
-3. Does `python3 -B ai_fixed/sepia_lint.py score --file <draft>` return `AI 味综合分 <= 30.0` (target `< 10.0` for polish)?
+3. Does `python3 -B ai_fixed/sepia_lint.py scan --file <draft>` clear cliché/structure hits (reference score is auxiliary only; do not game low scores) and pass human read-through?
 4. Are all factual plot elements preserved without inventing unrequested backstory?

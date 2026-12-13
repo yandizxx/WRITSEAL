@@ -1,5 +1,5 @@
 {
-  "version": "v8.2.4",
+  "version": "v8.9.0",
   "total_authors": 20,
   "verified_pd_count": 12,
   "unimplemented_non_pd_count": 8,
@@ -38,8 +38,8 @@
         "semi_dash_per_100": 2.56,
         "excl_quest_per_100": 0.64
       },
-      "avg_lang_ai": 0.0,
-      "avg_overall_craft": 0.0,
+      "avg_lang_ai": null,
+      "avg_overall_craft": null,
       "excerpts": [
         {
           "slug": "03_austen",
@@ -49,11 +49,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
           "language": "en",
           "chars": 454,
-          "lang_ai": 0.0,
-          "character": 85.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "03_austen",
@@ -63,11 +64,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
           "language": "en",
           "chars": 759,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "03_austen",
@@ -77,11 +79,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
           "language": "en",
           "chars": 476,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         }
       ]
     },
@@ -104,8 +107,8 @@
         "semi_dash_per_100": 2.46,
         "excl_quest_per_100": 0.45
       },
-      "avg_lang_ai": 0.0,
-      "avg_overall_craft": 0.0,
+      "avg_lang_ai": null,
+      "avg_overall_craft": null,
       "excerpts": [
         {
           "slug": "04_emily_bronte",
@@ -115,11 +118,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/768/pg768.txt",
           "language": "en",
           "chars": 628,
-          "lang_ai": 0.0,
-          "character": 74.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "04_emily_bronte",
@@ -129,11 +133,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/768/pg768.txt",
           "language": "en",
           "chars": 555,
-          "lang_ai": 0.0,
-          "character": 85.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "04_emily_bronte",
@@ -143,11 +148,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/768/pg768.txt",
           "language": "en",
           "chars": 1253,
-          "lang_ai": 0.0,
-          "character": 85.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         }
       ]
     },
@@ -170,8 +176,8 @@
         "semi_dash_per_100": 2.17,
         "excl_quest_per_100": 0.0
       },
-      "avg_lang_ai": 0.0,
-      "avg_overall_craft": 0.0,
+      "avg_lang_ai": null,
+      "avg_overall_craft": null,
       "excerpts": [
         {
           "slug": "05_charlotte_bronte",
@@ -181,11 +187,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/1260/pg1260.txt",
           "language": "en",
           "chars": 587,
-          "lang_ai": 0.0,
-          "character": 74.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "05_charlotte_bronte",
@@ -195,11 +202,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/1260/pg1260.txt",
           "language": "en",
           "chars": 536,
-          "lang_ai": 0.0,
-          "character": 74.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "05_charlotte_bronte",
@@ -209,11 +217,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/1260/pg1260.txt",
           "language": "en",
           "chars": 457,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         }
       ]
     },
@@ -243,8 +252,8 @@
         "semi_dash_per_100": 2.52,
         "excl_quest_per_100": 1.55
       },
-      "avg_lang_ai": 0.0,
-      "avg_overall_craft": 0.0,
+      "avg_lang_ai": null,
+      "avg_overall_craft": null,
       "excerpts": [
         {
           "slug": "07_tolstoy",
@@ -254,11 +263,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/2600/pg2600.txt",
           "language": "en",
           "chars": 440,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 57.5,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "07_tolstoy",
@@ -268,11 +278,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/2600/pg2600.txt",
           "language": "en",
           "chars": 543,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 57.5,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "07_tolstoy",
@@ -282,11 +293,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/2600/pg2600.txt",
           "language": "en",
           "chars": 1919,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         }
       ]
     },
@@ -309,8 +321,8 @@
         "semi_dash_per_100": 0.19,
         "excl_quest_per_100": 0.0
       },
-      "avg_lang_ai": 0.0,
-      "avg_overall_craft": 0.0,
+      "avg_lang_ai": null,
+      "avg_overall_craft": null,
       "excerpts": [
         {
           "slug": "08_kafka",
@@ -320,11 +332,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/5200/pg5200.txt",
           "language": "en",
           "chars": 781,
-          "lang_ai": 0.0,
-          "character": 85.0,
-          "plot": 35.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "08_kafka",
@@ -334,11 +347,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/5200/pg5200.txt",
           "language": "en",
           "chars": 1130,
-          "lang_ai": 0.0,
-          "character": 74.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "08_kafka",
@@ -348,11 +362,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/5200/pg5200.txt",
           "language": "en",
           "chars": 790,
-          "lang_ai": 0.0,
-          "character": 85.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         }
       ]
     },
@@ -383,7 +398,7 @@
         "excl_quest_per_100": 0.19
       },
       "avg_lang_ai": 2.6,
-      "avg_overall_craft": 81.4,
+      "avg_overall_craft": 84.1,
       "excerpts": [
         {
           "slug": "10_lu_xun",
@@ -408,10 +423,10 @@
           "language": "zh",
           "chars": 352,
           "lang_ai": 4.0,
-          "character": 72.8,
+          "character": 79.7,
           "plot": 71.3,
-          "narrative": 69.7,
-          "overall_craft": 80.0
+          "narrative": 89.7,
+          "overall_craft": 85.7
         },
         {
           "slug": "10_lu_xun",
@@ -424,8 +439,8 @@
           "lang_ai": 2.4,
           "character": 78.0,
           "plot": 43.0,
-          "narrative": 88.0,
-          "overall_craft": 79.9
+          "narrative": 100.0,
+          "overall_craft": 82.3
         }
       ]
     },
@@ -469,8 +484,8 @@
         "semi_dash_per_100": 0.4,
         "excl_quest_per_100": 0.4
       },
-      "avg_lang_ai": 0.0,
-      "avg_overall_craft": 0.0,
+      "avg_lang_ai": null,
+      "avg_overall_craft": null,
       "excerpts": [
         {
           "slug": "14_o_henry",
@@ -480,11 +495,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/2776/pg2776.txt",
           "language": "en",
           "chars": 1418,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 65.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "14_o_henry",
@@ -494,11 +510,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/2776/pg2776.txt",
           "language": "en",
           "chars": 552,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "14_o_henry",
@@ -508,11 +525,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/2776/pg2776.txt",
           "language": "en",
           "chars": 734,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 35.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         }
       ]
     },
@@ -535,8 +553,8 @@
         "semi_dash_per_100": 0.51,
         "excl_quest_per_100": 3.07
       },
-      "avg_lang_ai": 0.0,
-      "avg_overall_craft": 0.0,
+      "avg_lang_ai": null,
+      "avg_overall_craft": null,
       "excerpts": [
         {
           "slug": "15_oscar_wilde",
@@ -546,11 +564,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/174/pg174.txt",
           "language": "en",
           "chars": 544,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 65.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "15_oscar_wilde",
@@ -560,11 +579,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/174/pg174.txt",
           "language": "en",
           "chars": 971,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 65.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "15_oscar_wilde",
@@ -574,11 +594,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/174/pg174.txt",
           "language": "en",
           "chars": 483,
-          "lang_ai": 0.0,
-          "character": 85.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         }
       ]
     },
@@ -601,8 +622,8 @@
         "semi_dash_per_100": 2.44,
         "excl_quest_per_100": 0.56
       },
-      "avg_lang_ai": 0.0,
-      "avg_overall_craft": 0.0,
+      "avg_lang_ai": null,
+      "avg_overall_craft": null,
       "excerpts": [
         {
           "slug": "16_dickens",
@@ -612,11 +633,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/98/pg98.txt",
           "language": "en",
           "chars": 1222,
-          "lang_ai": 0.0,
-          "character": 74.0,
-          "plot": 57.5,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "16_dickens",
@@ -626,11 +648,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/98/pg98.txt",
           "language": "en",
           "chars": 594,
-          "lang_ai": 0.0,
-          "character": 85.0,
-          "plot": 41.5,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "16_dickens",
@@ -640,11 +663,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/98/pg98.txt",
           "language": "en",
           "chars": 1113,
-          "lang_ai": 0.0,
-          "character": 74.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         }
       ]
     },
@@ -674,8 +698,8 @@
         "semi_dash_per_100": 1.17,
         "excl_quest_per_100": 2.64
       },
-      "avg_lang_ai": 0.0,
-      "avg_overall_craft": 0.0,
+      "avg_lang_ai": null,
+      "avg_overall_craft": null,
       "excerpts": [
         {
           "slug": "18_dostoevsky",
@@ -685,11 +709,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/2554/pg2554.txt",
           "language": "en",
           "chars": 635,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 65.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "18_dostoevsky",
@@ -699,11 +724,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/2554/pg2554.txt",
           "language": "en",
           "chars": 574,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 57.5,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "18_dostoevsky",
@@ -713,11 +739,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/2554/pg2554.txt",
           "language": "en",
           "chars": 622,
-          "lang_ai": 0.0,
-          "character": 74.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         }
       ]
     },
@@ -740,8 +767,8 @@
         "semi_dash_per_100": 1.53,
         "excl_quest_per_100": 0.61
       },
-      "avg_lang_ai": 0.0,
-      "avg_overall_craft": 0.0,
+      "avg_lang_ai": null,
+      "avg_overall_craft": null,
       "excerpts": [
         {
           "slug": "19_mark_twain",
@@ -751,11 +778,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/76/pg76.txt",
           "language": "en",
           "chars": 523,
-          "lang_ai": 0.0,
-          "character": 85.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "19_mark_twain",
@@ -765,11 +793,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/76/pg76.txt",
           "language": "en",
           "chars": 876,
-          "lang_ai": 0.0,
-          "character": 74.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "19_mark_twain",
@@ -779,11 +808,12 @@
           "source_url": "https://www.gutenberg.org/cache/epub/76/pg76.txt",
           "language": "en",
           "chars": 364,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 44.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         }
       ]
     },
@@ -806,8 +836,8 @@
         "semi_dash_per_100": 4.55,
         "excl_quest_per_100": 4.55
       },
-      "avg_lang_ai": 0.0,
-      "avg_overall_craft": 0.0,
+      "avg_lang_ai": null,
+      "avg_overall_craft": null,
       "excerpts": [
         {
           "slug": "20_chekhov",
@@ -817,11 +847,12 @@
           "source_url": "https://en.wikisource.org/wiki/The_Tales_of_Chekhov/Volume_12/A_Chameleon",
           "language": "en",
           "chars": 492,
-          "lang_ai": 0.0,
-          "character": 74.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "20_chekhov",
@@ -831,11 +862,12 @@
           "source_url": "https://en.wikisource.org/wiki/The_Tales_of_Chekhov/Volume_12/A_Chameleon",
           "language": "en",
           "chars": 600,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 65.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         },
         {
           "slug": "20_chekhov",
@@ -845,11 +877,12 @@
           "source_url": "https://en.wikisource.org/wiki/The_Tales_of_Chekhov/Volume_12/A_Chameleon",
           "language": "en",
           "chars": 546,
-          "lang_ai": 0.0,
-          "character": 78.0,
-          "plot": 50.0,
-          "narrative": 100.0,
-          "overall_craft": 0.0
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
         }
       ]
     }
@@ -863,11 +896,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
       "language": "en",
       "chars": 454,
-      "lang_ai": 0.0,
-      "character": 85.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "03_austen",
@@ -877,11 +911,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
       "language": "en",
       "chars": 759,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "03_austen",
@@ -891,11 +926,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
       "language": "en",
       "chars": 476,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "04_emily_bronte",
@@ -905,11 +941,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/768/pg768.txt",
       "language": "en",
       "chars": 628,
-      "lang_ai": 0.0,
-      "character": 74.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "04_emily_bronte",
@@ -919,11 +956,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/768/pg768.txt",
       "language": "en",
       "chars": 555,
-      "lang_ai": 0.0,
-      "character": 85.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "04_emily_bronte",
@@ -933,11 +971,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/768/pg768.txt",
       "language": "en",
       "chars": 1253,
-      "lang_ai": 0.0,
-      "character": 85.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "05_charlotte_bronte",
@@ -947,11 +986,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/1260/pg1260.txt",
       "language": "en",
       "chars": 587,
-      "lang_ai": 0.0,
-      "character": 74.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "05_charlotte_bronte",
@@ -961,11 +1001,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/1260/pg1260.txt",
       "language": "en",
       "chars": 536,
-      "lang_ai": 0.0,
-      "character": 74.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "05_charlotte_bronte",
@@ -975,11 +1016,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/1260/pg1260.txt",
       "language": "en",
       "chars": 457,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "07_tolstoy",
@@ -989,11 +1031,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/2600/pg2600.txt",
       "language": "en",
       "chars": 440,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 57.5,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "07_tolstoy",
@@ -1003,11 +1046,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/2600/pg2600.txt",
       "language": "en",
       "chars": 543,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 57.5,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "07_tolstoy",
@@ -1017,11 +1061,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/2600/pg2600.txt",
       "language": "en",
       "chars": 1919,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "08_kafka",
@@ -1031,11 +1076,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/5200/pg5200.txt",
       "language": "en",
       "chars": 781,
-      "lang_ai": 0.0,
-      "character": 85.0,
-      "plot": 35.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "08_kafka",
@@ -1045,11 +1091,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/5200/pg5200.txt",
       "language": "en",
       "chars": 1130,
-      "lang_ai": 0.0,
-      "character": 74.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "08_kafka",
@@ -1059,11 +1106,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/5200/pg5200.txt",
       "language": "en",
       "chars": 790,
-      "lang_ai": 0.0,
-      "character": 85.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "10_lu_xun",
@@ -1088,10 +1136,10 @@
       "language": "zh",
       "chars": 352,
       "lang_ai": 4.0,
-      "character": 72.8,
+      "character": 79.7,
       "plot": 71.3,
-      "narrative": 69.7,
-      "overall_craft": 80.0
+      "narrative": 89.7,
+      "overall_craft": 85.7
     },
     {
       "slug": "10_lu_xun",
@@ -1104,8 +1152,8 @@
       "lang_ai": 2.4,
       "character": 78.0,
       "plot": 43.0,
-      "narrative": 88.0,
-      "overall_craft": 79.9
+      "narrative": 100.0,
+      "overall_craft": 82.3
     },
     {
       "slug": "14_o_henry",
@@ -1115,11 +1163,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/2776/pg2776.txt",
       "language": "en",
       "chars": 1418,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 65.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "14_o_henry",
@@ -1129,11 +1178,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/2776/pg2776.txt",
       "language": "en",
       "chars": 552,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "14_o_henry",
@@ -1143,11 +1193,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/2776/pg2776.txt",
       "language": "en",
       "chars": 734,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 35.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "15_oscar_wilde",
@@ -1157,11 +1208,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/174/pg174.txt",
       "language": "en",
       "chars": 544,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 65.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "15_oscar_wilde",
@@ -1171,11 +1223,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/174/pg174.txt",
       "language": "en",
       "chars": 971,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 65.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "15_oscar_wilde",
@@ -1185,11 +1238,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/174/pg174.txt",
       "language": "en",
       "chars": 483,
-      "lang_ai": 0.0,
-      "character": 85.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "16_dickens",
@@ -1199,11 +1253,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/98/pg98.txt",
       "language": "en",
       "chars": 1222,
-      "lang_ai": 0.0,
-      "character": 74.0,
-      "plot": 57.5,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "16_dickens",
@@ -1213,11 +1268,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/98/pg98.txt",
       "language": "en",
       "chars": 594,
-      "lang_ai": 0.0,
-      "character": 85.0,
-      "plot": 41.5,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "16_dickens",
@@ -1227,11 +1283,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/98/pg98.txt",
       "language": "en",
       "chars": 1113,
-      "lang_ai": 0.0,
-      "character": 74.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "18_dostoevsky",
@@ -1241,11 +1298,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/2554/pg2554.txt",
       "language": "en",
       "chars": 635,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 65.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "18_dostoevsky",
@@ -1255,11 +1313,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/2554/pg2554.txt",
       "language": "en",
       "chars": 574,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 57.5,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "18_dostoevsky",
@@ -1269,11 +1328,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/2554/pg2554.txt",
       "language": "en",
       "chars": 622,
-      "lang_ai": 0.0,
-      "character": 74.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "19_mark_twain",
@@ -1283,11 +1343,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/76/pg76.txt",
       "language": "en",
       "chars": 523,
-      "lang_ai": 0.0,
-      "character": 85.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "19_mark_twain",
@@ -1297,11 +1358,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/76/pg76.txt",
       "language": "en",
       "chars": 876,
-      "lang_ai": 0.0,
-      "character": 74.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "19_mark_twain",
@@ -1311,11 +1373,12 @@
       "source_url": "https://www.gutenberg.org/cache/epub/76/pg76.txt",
       "language": "en",
       "chars": 364,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 44.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "20_chekhov",
@@ -1325,11 +1388,12 @@
       "source_url": "https://en.wikisource.org/wiki/The_Tales_of_Chekhov/Volume_12/A_Chameleon",
       "language": "en",
       "chars": 492,
-      "lang_ai": 0.0,
-      "character": 74.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "20_chekhov",
@@ -1339,11 +1403,12 @@
       "source_url": "https://en.wikisource.org/wiki/The_Tales_of_Chekhov/Volume_12/A_Chameleon",
       "language": "en",
       "chars": 600,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 65.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     },
     {
       "slug": "20_chekhov",
@@ -1353,11 +1418,12 @@
       "source_url": "https://en.wikisource.org/wiki/The_Tales_of_Chekhov/Volume_12/A_Chameleon",
       "language": "en",
       "chars": 546,
-      "lang_ai": 0.0,
-      "character": 78.0,
-      "plot": 50.0,
-      "narrative": 100.0,
-      "overall_craft": 0.0
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     }
   ],
   "low_score_anomalies": []

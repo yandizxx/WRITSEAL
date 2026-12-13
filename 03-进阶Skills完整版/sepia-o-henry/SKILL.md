@@ -37,7 +37,7 @@ description: Write or revise Chinese fiction in the style of O. Henry (欧·亨�
 2. **结构重排优先**：先改开场切入点、对话功能与结尾截停，禁止只做同义词替换。
 3. **落具体物感与动作**：把抽象情绪、模板比喻与公文过渡词全部替换为可观测细节。
 4. **防脸谱化校验**：对照下方 Gotchas 清单，确保不滑向表面标签模仿。
-5. **CLI 量化复测**：运行 `ai_fixed/sepia_lint.py scan` 与 `score` 验收（目标 `< 10.0`，硬门禁 `<= 30.0`）。
+5. **CLI 辅助复测**：运行 `ai_fixed/sepia_lint.py scan` 确认套话/句式命中清零（参考分仅作辅助，不追低分刷榜），最终以真人通读为准。
 
 ## Gotchas（防翻车与脸谱化边界）
 

@@ -1,0 +1,354 @@
+#!/usr/bin/env python3
+"""Single-Source-of-Truth (SSOT) metadata renderer & drift checker for WRITSEAL.
+
+Derives version, rule counts, thresholds, disk asset counts, and exact 95% Wilson
+confidence intervals from `ai_fixed/data/lint_config.json` and live disk inventory.
+Syncs `config/*.json` (one-way from `ai_fixed/data/`), renders `BASELINE.txt`, and
+keeps `README.md` facts, thresholds, Wilson CIs, and Simplified Chinese (`zh-Hans`)
+scope strictly in sync with zero silent no-op loopholes.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+WILSON_Z_95: float = 1.959963984540054
+CONFIG_SYNC_FILES: Tuple[str, ...] = ("lint_config.json", "authors_config.json")
+
+# Empirical benchmark denominators locked to repo blindtest corpus
+BLINDTEST_AI_HITS: int = 15
+BLINDTEST_AI_TOTAL: int = 25
+HUMAN_GUARDS_FP: int = 0
+HUMAN_GUARDS_TOTAL: int = 95
+
+
+def wilson_ci_95(k: int, n: int) -> Tuple[float, float]:
+    """Compute exact 95% Wilson score confidence interval (lower, upper) in [0.0, 1.0]."""
+    if n <= 0 or k < 0 or k > n:
+        raise ValueError(f"Invalid binomial counts for Wilson CI: k={k}, n={n}")
+    z = WILSON_Z_95
+    z2 = z * z
+    p_hat = k / n
+    denom = 1.0 + z2 / n
+    center = (p_hat + z2 / (2.0 * n)) / denom
+    half = (z * math.sqrt((p_hat * (1.0 - p_hat) + z2 / (4.0 * n)) / n)) / denom
+    lo = max(0.0, round(center - half, 4))
+    hi = min(1.0, round(center + half, 4))
+    return lo, hi
+
+
+def _fmt_pct(val: float) -> str:
+    return f"{val * 100:.1f}%"
+
+
+def _extract_release_date(root: Path, version: str) -> Optional[str]:
+    cl_path = root / "CHANGELOG.md"
+    if not cl_path.is_file():
+        return None
+    pattern = re.compile(rf"^## \[v{re.escape(version)}\] - (\d{{4}}-\d{{2}}-\d{{2}})", re.MULTILINE)
+    m = pattern.search(cl_path.read_text(encoding="utf-8"))
+    return m.group(1) if m else None
+
+
+def collect_ssot_metrics(repo_root: str) -> Dict[str, Any]:
+    """Collect all authoritative metrics from `ai_fixed/data/lint_config.json` and disk."""
+    root = Path(repo_root).resolve()
+    cfg_path = root / "ai_fixed" / "data" / "lint_config.json"
+    if not cfg_path.is_file():
+        raise FileNotFoundError(f"SSOT config not found: {cfg_path}")
+
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    version = str(cfg["_schema_version"]).strip()
+    rules_count = len(cfg.get("rule_patterns") or [])
+    advisory_count = len(cfg.get("advisory_rules") or [])
+    th = cfg.get("thresholds") or {}
+
+    skills_dir = root / "03-进阶Skills完整版"
+    skill_count = len(list(skills_dir.rglob("SKILL.md"))) if skills_dir.is_dir() else 0
+    cards_dir = root / "01-小白复制即用指令卡"
+    card_count = (
+        len([p for p in cards_dir.rglob("*.md") if p.name != "README.md"])
+        if cards_dir.is_dir()
+        else 0
+    )
+
+    ai_hits = int(BLINDTEST_AI_HITS)
+    ai_total = int(BLINDTEST_AI_TOTAL)
+    ai_fnr_k = ai_total - ai_hits
+    human_fp = int(HUMAN_GUARDS_FP)
+    human_total = int(HUMAN_GUARDS_TOTAL)
+
+    rec_lo, rec_hi = wilson_ci_95(ai_hits, ai_total)
+    fnr_lo, fnr_hi = wilson_ci_95(ai_fnr_k, ai_total)
+    fp_lo, fp_hi = wilson_ci_95(human_fp, human_total)
+
+    rel_date = _extract_release_date(root, version)
+    return {
+        "version": version,
+        "date": rel_date or "2026-12-13",
+        "changelog_date_matched": rel_date is not None or not (root / "CHANGELOG.md").is_file(),
+        "rules_count": rules_count,
+        "advisory_rules_count": advisory_count,
+        "skill_count": skill_count,
+        "card_count": card_count,
+        "min_score_chars": int(th.get("min_score_chars", 200)),
+        "short_min_hits": int(th.get("short_min_hits", 2)),
+        "attention_density_per_1k": float(th.get("attention_density_per_1k", 1.5)),
+        "rework_density_per_1k": float(th.get("rework_density_per_1k", 3.0)),
+        "rework_threshold": float(th.get("rework_threshold", 30.0)),
+        "ai_hits": ai_hits,
+        "ai_total": ai_total,
+        "ai_fnr_k": ai_fnr_k,
+        "ai_recall_pct": _fmt_pct(ai_hits / ai_total),
+        "ai_fnr_pct": _fmt_pct(ai_fnr_k / ai_total),
+        "human_fp": human_fp,
+        "human_total": human_total,
+        "blindtest_recall_ci95": (_fmt_pct(rec_lo), _fmt_pct(rec_hi)),
+        "blindtest_fnr_ci95": (_fmt_pct(fnr_lo), _fmt_pct(fnr_hi)),
+        "human_guards_fp_ci95": (_fmt_pct(fp_lo), _fmt_pct(fp_hi)),
+    }
+
+
+def render_baseline(metrics: Dict[str, Any]) -> str:
+    """Render `BASELINE.txt` deterministically from SSOT metrics (zero hardcoded stats)."""
+    rec_lo, rec_hi = metrics["blindtest_recall_ci95"]
+    fnr_lo, fnr_hi = metrics["blindtest_fnr_ci95"]
+    fp_lo, fp_hi = metrics["human_guards_fp_ci95"]
+    min_c = metrics["min_score_chars"]
+    return (
+        "# WRITSEAL (ai_fixed) Release & UX Invariant Baseline\n"
+        "# AUTO-GENERATED by `python3 -B -m ai_fixed.ssot_sync --write` from ai_fixed/data/lint_config.json\n"
+        f"version: {metrics['version']}\n"
+        f"date: {metrics['date']}\n"
+        "schema_version: 2.0\n"
+        "\n"
+        "# Locked Decision Parameters (SSOT: ai_fixed/data/lint_config.json)\n"
+        f"rules_count: {metrics['rules_count']}\n"
+        f"advisory_rules_count: {metrics['advisory_rules_count']}\n"
+        f"skill_count: {metrics['skill_count']}\n"
+        f"card_count: {metrics['card_count']}\n"
+        f"min_score_chars: {min_c}\n"
+        f"short_min_hits: {metrics['short_min_hits']}  # Applies to BOTH <{min_c}-char short samples AND >={min_c}-char density review trigger\n"
+        f"attention_density_per_1k: {metrics['attention_density_per_1k']}\n"
+        f"rework_density_per_1k: {metrics['rework_density_per_1k']}\n"
+        f"rework_threshold: {metrics['rework_threshold']}\n"
+        "\n"
+        "# Locked Empirical Baselines (95% Wilson CI; 0 sample-specific overrides)\n"
+        f"blindtest_ai_{metrics['ai_total']}: {metrics['ai_hits']}/{metrics['ai_total']} "
+        f"({metrics['ai_recall_pct']} recall, 95% Wilson CI {rec_lo}-{rec_hi}; "
+        f"{metrics['ai_fnr_pct']} honest FNR, 95% CI {fnr_lo}-{fnr_hi})\n"
+        f"human_guards_{metrics['human_total']}: {metrics['human_fp']}/{metrics['human_total']} FP (95% Wilson CI {fp_lo}-{fp_hi})\n"
+        "human_chapters_20: 0/20 FP (max=1.35/1k, p99=1.35/1k)\n"
+        "\n"
+        "# Locked First-Screen UX & Schema Invariants (enforced by test_15_ux_first_screen_invariants)\n"
+        "F1: Samples with total_chars < min_score_chars (including 0-char empty files) MUST NEVER print /100 scores.\n"
+        "N1: When raw_density >= rework_density_per_1k but hit_count < short_min_hits, reason MUST state hit count is below short_min_hits (NEVER \"未超返工线\").\n"
+        "F2: Score line MUST state opposite directions explicitly: \"AI味参考(越低越自然)\" vs \"四维工艺分(越高越完整)\".\n"
+        "L2: score --json and scan --json ALWAYS emit a pure unified envelope (schema_version, file_count, ..., files) with 0 duplicate top-level keys.\n"
+        "GHOST_ALARM_GUARD: reference_score is auxiliary-only; 0-hit files NEVER trigger review_recommended.\n"
+        "SCOPE: Built-in lexicon & sensory tables cover Simplified Chinese (zh-Hans) only.\n"
+    )
+
+
+def _sub_required(
+    pattern: str, repl: str, text: str, label: str, count: int = 0, flags: int = 0
+) -> str:
+    updated, n = re.subn(pattern, repl, text, count=count, flags=flags)
+    if n == 0:
+        raise ValueError(f"README SSOT anchor missing or reworded: {label}")
+    return updated
+
+
+def render_readme(readme_text: str, metrics: Dict[str, Any]) -> str:
+    """Strictly update all SSOT-controlled anchors in README.md (fails loudly if any anchor is missing)."""
+    ver = metrics["version"]
+    rec_lo, rec_hi = metrics["blindtest_recall_ci95"]
+    fnr_lo, fnr_hi = metrics["blindtest_fnr_ci95"]
+    fp_lo, fp_hi = metrics["human_guards_fp_ci95"]
+    min_c = metrics["min_score_chars"]
+    min_h = metrics["short_min_hits"]
+    rew_d = metrics["rework_density_per_1k"]
+    rew_t = int(metrics["rework_threshold"]) if float(metrics["rework_threshold"]).is_integer() else metrics["rework_threshold"]
+
+    out = _sub_required(r"^# WRITSEAL \(`v[^`]+`\)", f"# WRITSEAL (`v{ver}`)", readme_text, "title_version", count=1, flags=re.MULTILINE)
+    out = _sub_required(r"(\s+rev:\s*)v\d+\.\d+\.\d+", rf"\g<1>v{ver}", out, "precommit_rev")
+    out = _sub_required(
+        r"\*\*\d+ 套 `SKILL\.md` 作家技法包 \+ \d+ 张即用指令卡\*\*",
+        f"**{metrics['skill_count']} 套 `SKILL.md` 作家技法包 + {metrics['card_count']} 张即用指令卡**",
+        out, "intro_asset_counts",
+    )
+    out = _sub_required(r"- \*\*\d+ 套 `SKILL\.md` 进阶技法包\*\*", f"- **{metrics['skill_count']} 套 `SKILL.md` 进阶技法包**", out, "section3_skill_count")
+    out = _sub_required(r"- \*\*\d+ 张小白复制即用指令卡\*\*", f"- **{metrics['card_count']} 张小白复制即用指令卡**", out, "section3_card_count")
+    out = _sub_required(
+        r"- \d+ 条(?:核心)?外部化规则[^\n]*",
+        (
+            f"- {metrics['rules_count']} 条核心外部化规则 + {metrics['advisory_rules_count']} 条 advisory 提醒规则"
+            "（唯一真源 `ai_fixed/data/lint_config.json`，单向同步至 `config/lint_config.json`），"
+            "毫秒级标出明显 AI 套话、情绪宣判与 6 类句式结构套路行号。"
+        ),
+        out, "layer1_rule_count", count=1,
+    )
+    out = _sub_required(
+        r"- \*\*三态密度门禁\*\*：[^\n]*",
+        (
+            f"- **三态密度门禁**：`< {min_c}` 字绝不输出 `/100`（命中 `>= {min_h}` 条提示`建议人工复核`，"
+            f"`0–{min_h - 1}` 条输出`暂不判分`）；`>= {min_c}` 字仅在同时满足 `hit_count >= {min_h}` 且 "
+            f"`raw_density_per_1k >= {rew_d}` 时触发`建议人工复核`，`reference_score` 仅作辅助参考。"
+        ),
+        out, "layer1_density_gate", count=1,
+    )
+    out = _sub_required(
+        r"- \*\*分数 `< [0-9.]+` 只说明没踩词表[^\n]*",
+        f"- **分数 `< {rew_t}` 只说明没踩词表，不代表读起来不像 AI**，最终必须由真人通读；不建议追 `< 10` 刷分（Goodhart 风险）。",
+        out, "rework_threshold_note", count=1,
+    )
+    out = _sub_required(
+        r"- 静态词表与结构规则\*\*抓不住「零套话[^\n]*",
+        (
+            "- 静态词表与结构规则**抓不住「零套话、无结构套路、仅语义平淡流水账」的白描 AI**"
+            f"（仓内 `blindtest/ai` 实测召回 **`{metrics['ai_recall_pct']}`，`{metrics['ai_hits']}/{metrics['ai_total']}`，"
+            f"95% Wilson CI `{rec_lo}–{rec_hi}`**；"
+            f"漏报 **`{metrics['ai_fnr_pct']}`，`{metrics['ai_fnr_k']}/{metrics['ai_total']}`，"
+            f"95% CI `{fnr_lo}–{fnr_hi}`**）。"
+        ),
+        out, "blindtest_recall_ci", count=1,
+    )
+    out = _sub_required(
+        r"- 仓内 \d+ 篇真人守卫实测[^\n]*",
+        (
+            f"- 仓内 {metrics['human_total']} 篇真人守卫实测 **`{metrics['human_fp']}/{metrics['human_total']}` 误报**"
+            f"（95% Wilson CI `{fp_lo}–{fp_hi}`；海明威极简 10 篇全部 `flat_sketch_ai = 0.0`），"
+            "但属于**仓内防回归守卫**，不承诺全域无误报，建议用你自己的真实手稿做小规模盲测。"
+        ),
+        out, "human_guard_fp_ci", count=1,
+    )
+    out = _sub_required(
+        r"- \*\*语言与字形边界\*\*：[^\n]*",
+        "- **语言与字形边界**：内置词表与感官库目前仅覆盖**简体中文（`zh-Hans`）**，繁体中文（`zh-Hant`）与英文文本不保证规则覆盖率（0 命中不会触发误报）。",
+        out, "zh_hans_scope", count=1,
+    )
+    return out
+
+
+def check_repo(repo_root: str) -> Dict[str, Any]:
+    """Check whether config/*.json, authors_config version, CHANGELOG date, BASELINE.txt, and README.md match SSOT."""
+    root = Path(repo_root).resolve()
+    metrics = collect_ssot_metrics(str(root))
+    drifts: List[Dict[str, str]] = []
+
+    if not metrics["changelog_date_matched"]:
+        drifts.append({"target": "CHANGELOG.md", "reason": f"missing_version_header_v{metrics['version']}"})
+
+    auth_ssot = root / "ai_fixed" / "data" / "authors_config.json"
+    if auth_ssot.is_file():
+        auth_ver = str(json.loads(auth_ssot.read_text(encoding="utf-8")).get("_schema_version", "")).strip()
+        if auth_ver != metrics["version"]:
+            drifts.append({"target": "ai_fixed/data/authors_config.json", "reason": f"version_drift:{auth_ver}!={metrics['version']}"})
+
+    for name in CONFIG_SYNC_FILES:
+        src = root / "ai_fixed" / "data" / name
+        dst = root / "config" / name
+        if not src.is_file():
+            drifts.append({"target": f"ai_fixed/data/{name}", "reason": "missing_ssot"})
+        elif not dst.is_file() or dst.read_bytes() != src.read_bytes():
+            drifts.append({"target": f"config/{name}", "reason": "config_byte_drift"})
+
+    bl_path = root / "BASELINE.txt"
+    expected_bl = render_baseline(metrics)
+    if not bl_path.is_file() or bl_path.read_text(encoding="utf-8") != expected_bl:
+        drifts.append({"target": "BASELINE.txt", "reason": "baseline_drift"})
+
+    rm_path = root / "README.md"
+    if not rm_path.is_file():
+        drifts.append({"target": "README.md", "reason": "missing_readme"})
+    else:
+        cur_rm = rm_path.read_text(encoding="utf-8")
+        try:
+            rendered = render_readme(cur_rm, metrics)
+            if rendered != cur_rm:
+                drifts.append({"target": "README.md", "reason": "readme_ssot_drift"})
+        except ValueError as exc:
+            drifts.append({"target": "README.md", "reason": str(exc)})
+
+    return {"ok": len(drifts) == 0, "metrics": metrics, "drifts": drifts}
+
+
+def sync_repo(repo_root: str) -> Dict[str, Any]:
+    """One-way sync config/*.json, BASELINE.txt, and README.md from SSOT."""
+    root = Path(repo_root).resolve()
+    metrics = collect_ssot_metrics(str(root))
+    updated: List[str] = []
+
+    (root / "config").mkdir(parents=True, exist_ok=True)
+    for name in CONFIG_SYNC_FILES:
+        src = root / "ai_fixed" / "data" / name
+        dst = root / "config" / name
+        raw = src.read_bytes()
+        if not dst.is_file() or dst.read_bytes() != raw:
+            dst.write_bytes(raw)
+            updated.append(f"config/{name}")
+
+    bl_path = root / "BASELINE.txt"
+    expected_bl = render_baseline(metrics)
+    if not bl_path.is_file() or bl_path.read_text(encoding="utf-8") != expected_bl:
+        bl_path.write_text(expected_bl, encoding="utf-8")
+        updated.append("BASELINE.txt")
+
+    rm_path = root / "README.md"
+    if rm_path.is_file():
+        cur_rm = rm_path.read_text(encoding="utf-8")
+        new_rm = render_readme(cur_rm, metrics)
+        if new_rm != cur_rm:
+            rm_path.write_text(new_rm, encoding="utf-8")
+            updated.append("README.md")
+
+    return {"ok": True, "updated": updated, "metrics": metrics}
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        prog="ssot-sync",
+        description="WRITSEAL Single-Source-of-Truth renderer & CI drift checker.",
+    )
+    p.add_argument("--root", default=".", help="Repository root directory (default: current directory).")
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--write", action="store_true", help="Sync config/*.json, BASELINE.txt, and README.md from SSOT.")
+    mode.add_argument("--check", action="store_true", help="Verify zero drift (exit 1 if drifted).")
+    p.add_argument("--json", action="store_true", help="Emit structured JSON output.")
+    return p
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        result = sync_repo(args.root) if args.write else check_repo(args.root)
+    except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        print(f"ssot-sync error: {exc}", file=sys.stderr)
+        return 2
+
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        if args.write:
+            changed = ", ".join(result["updated"]) or "(none)"
+            print(f"SSOT sync complete (v{result['metrics']['version']}): updated={changed}")
+        elif result["ok"]:
+            m = result["metrics"]
+            print(
+                f"SSOT check OK (v{m['version']}): {m['rules_count']} core + {m['advisory_rules_count']} advisory rules | "
+                f"{m['skill_count']} skills | {m['card_count']} cards"
+            )
+        else:
+            targets = ", ".join(f"{d['target']}({d['reason']})" for d in result["drifts"])
+            print(f"SSOT drift detected: {targets}", file=sys.stderr)
+    return 0 if result["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

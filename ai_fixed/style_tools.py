@@ -10,19 +10,25 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from typing import Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
 if __package__:
     from . import sepia_lint
 else:
     import sepia_lint
 
-AUTHOR_PROMPT_TIER = sepia_lint.AUTHOR_PROMPT_TIER
-GENRE_LEXICONS = sepia_lint.GENRE_LEXICONS
-GENRE_LABELS = sepia_lint.GENRE_LABELS
-AUTHOR_PROFILES = sepia_lint.AUTHOR_PROFILES
-RECIPE_PROFILES = sepia_lint.RECIPE_PROFILES
-CATEGORY_LABELS = sepia_lint.CATEGORY_LABELS
+_LIVE_CONFIG_ATTRS = frozenset({
+    "AUTHOR_PROMPT_TIER", "GENRE_LEXICONS", "GENRE_LABELS", "AUTHOR_PROFILES",
+    "RECIPE_PROFILES", "CATEGORY_LABELS", "DEFAULT_REWORK_THRESHOLD",
+})
+
+
+def __getattr__(name: str) -> Any:
+    if name in _LIVE_CONFIG_ATTRS:
+        return getattr(sepia_lint, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 read_text = sepia_lint.read_text
 _ZH_CHAR_RE = sepia_lint._ZH_CHAR_RE
 _SENT_SPLIT_RE = sepia_lint._SENT_SPLIT_RE
@@ -33,7 +39,6 @@ _emit_json = sepia_lint._emit_json
 compute_score = sepia_lint.compute_score
 compute_stats = sepia_lint.compute_stats
 scan_text = sepia_lint.scan_text
-DEFAULT_REWORK_THRESHOLD = sepia_lint.DEFAULT_REWORK_THRESHOLD
 HEURISTIC_NOTE = sepia_lint.HEURISTIC_NOTE
 
 # --- v8.1.0 One-Click Style & Recipe Router (data loaded from config/authors_config.json) ---
@@ -48,10 +53,12 @@ def _score_authors_for_route(
     emo_density: float,
     dialogue_ratio: float,
     total_chars: int,
+    config: Optional[object] = None,
 ) -> List[Dict[str, object]]:
+    cfg = sepia_lint.get_active_config(config)
     scored_authors = []
     emo_cn = {"low": "低", "mid": "中", "high": "高"}
-    for author, prof in AUTHOR_PROFILES.items():
+    for author, prof in cfg.author_profiles.items():
         score = 0.0
         reasons = []
         matched_kws: List[str] = []
@@ -88,9 +95,11 @@ def _score_recipes_for_route(
     emo_density: float,
     dialogue_ratio: float,
     total_chars: int,
+    config: Optional[object] = None,
 ) -> Dict[str, object]:
+    cfg = sepia_lint.get_active_config(config)
     scored_recipes = []
-    for rec in RECIPE_PROFILES:
+    for rec in cfg.recipe_profiles:
         rscore = 0.0
         r_kws: List[str] = []
         for idx, g in enumerate(rec["genres"]):
@@ -104,7 +113,7 @@ def _score_recipes_for_route(
         if rec["slug"] == "02_jin_yong_x_hemingway" and dlg_bucket == "high":
             rscore += 2.0
         uniq_r = list(dict.fromkeys(r_kws))[:4]
-        kw_note = f"命中「{'/'.join(uniq_r)}」" if uniq_r else f"主信号偏向{GENRE_LABELS.get(primary_genre, primary_genre)}"
+        kw_note = f"命中「{'/'.join(uniq_r)}」" if uniq_r else f"主信号偏向{cfg.genre_labels.get(primary_genre, primary_genre)}"
         reason = f"{kw_note}，原文 {total_chars} 字/对话 {dialogue_ratio:.1f}%/情绪密度 {emo_density:.1f}/千字；{rec['fit']}"
         scored_recipes.append((rscore, rec, reason))
     scored_recipes.sort(key=lambda x: (-x[0], x[1]["slug"]))
@@ -118,15 +127,16 @@ def _score_recipes_for_route(
     }
 
 
-def route_text(text: str) -> Dict[str, object]:
+def route_text(text: str, config: Optional[object] = None) -> Dict[str, object]:
     """Deterministically route an input manuscript to top-3 authors + 1 hybrid recipe
     based on genre keywords, emotion density, dialogue ratio, and length."""
-    st = compute_stats(text)
+    cfg = sepia_lint.get_active_config(config)
+    st = compute_stats(text, config=cfg)
     total_chars = int(st["total_chars"])
     dialogue_ratio = float(st["dialogue_ratio"])
     emo_density = float(st["emotion_density_per_1k"])
 
-    genre_hits = {g: m for g, words in GENRE_LEXICONS.items() if (m := [w for w in words if w in text])}
+    genre_hits = {g: m for g, words in cfg.genre_lexicons.items() if (m := [w for w in words if w in text])}
     ranked_genres = sorted(genre_hits.items(), key=lambda kv: (-len(kv[1]), kv[0]))
     primary_genre = ranked_genres[0][0] if ranked_genres else ("cold_bleak" if emo_density < 5.0 else "psychological")
 
@@ -135,10 +145,10 @@ def route_text(text: str) -> Dict[str, object]:
     len_bucket = "short" if total_chars <= 165 else ("mid" if total_chars <= 300 else "long")
 
     top_authors = _score_authors_for_route(
-        genre_hits, primary_genre, emo_bucket, dlg_bucket, len_bucket, emo_density, dialogue_ratio, total_chars
+        genre_hits, primary_genre, emo_bucket, dlg_bucket, len_bucket, emo_density, dialogue_ratio, total_chars, config=cfg
     )
     recommended_recipe = _score_recipes_for_route(
-        genre_hits, primary_genre, emo_bucket, dlg_bucket, emo_density, dialogue_ratio, total_chars
+        genre_hits, primary_genre, emo_bucket, dlg_bucket, emo_density, dialogue_ratio, total_chars, config=cfg
     )
     return {
         "features": {
@@ -146,7 +156,7 @@ def route_text(text: str) -> Dict[str, object]:
             "dialogue_ratio": dialogue_ratio,
             "emotion_density_per_1k": emo_density,
             "primary_genre": primary_genre,
-            "primary_genre_label": GENRE_LABELS.get(primary_genre, primary_genre),
+            "primary_genre_label": cfg.genre_labels.get(primary_genre, primary_genre),
             "matched_keywords": {g: kws for g, kws in ranked_genres[:3]},
         },
         "top_authors": top_authors,
@@ -155,7 +165,7 @@ def route_text(text: str) -> Dict[str, object]:
 
 def cmd_route(args: argparse.Namespace) -> int:
     text, source_label = _resolve_input_text(args)
-    res = route_text(text)
+    res = route_text(text, config=getattr(args, "_runtime_config", None))
     if args.json:
         return _emit_json({"file": source_label, **res})
     f = res["features"]
@@ -204,7 +214,7 @@ def cmd_outline(args: argparse.Namespace) -> int:
 # v8.1.0 作家提示词重量分级（数据已抽离至 config/authors_config.json）
 
 
-def build_polish_plan(text: str, source_label: str = "<inline-text>") -> Dict[str, object]:
+def build_polish_plan(text: str, source_label: str = "<inline-text>", style: Optional[str] = None, config: Optional[object] = None) -> Dict[str, object]:
     """One-stop polish pipeline: detect -> recommend combo & prompt tiers -> copyable rewrite prompt."""
     from pathlib import Path as _Path
     cli_dir = str(_Path(__file__).resolve().parent)
@@ -215,8 +225,9 @@ def build_polish_plan(text: str, source_label: str = "<inline-text>") -> Dict[st
     else:
         import outline_recommender as rec
 
-    hits = scan_text(text)
-    sc = compute_score(text)
+    cfg = sepia_lint.get_active_config(config)
+    hits = scan_text(text, config=cfg)
+    sc = compute_score(text, config=cfg)
     out_res = rec.analyze_outline(text)
     combo = out_res["primary_combo"]
     roles = combo["roles"]
@@ -225,7 +236,7 @@ def build_polish_plan(text: str, source_label: str = "<inline-text>") -> Dict[st
     structural_authors = []
     for role_key, role_cn in (("bone", "骨"), ("flesh", "肉"), ("flavor", "味")):
         author = str(roles[role_key]["author"])
-        info = AUTHOR_PROMPT_TIER.get(
+        info = cfg.author_prompt_tier.get(
             author,
             {"tier": "语感意象型", "prompt_weight": "中度（建议附 SKILL.md 规则）", "skill_path": "03-进阶Skills完整版/"},
         )
@@ -248,9 +259,14 @@ def build_polish_plan(text: str, source_label: str = "<inline-text>") -> Dict[st
         f"3. 本稿命中病灶（必须彻底删除，改写为具象动作/物件/对话）：{banned_line}。",
         "4. 反大模型叙事重力三钉：关系不洗白、伏笔不圆满、收尾提前一拍（砍掉感悟总结）。",
         "5. 总纲四层底线（全员 0 豁免）：禁显性因果连词堆砌、禁公文抽象词混用、禁 AI 修饰副词堆砌、禁主题解释句。",
-        "6. 原稿：",
-        text.strip(),
     ]
+    style_guidance = sepia_lint.resolve_style_guidance(style, config=cfg)
+    advisory = {"brand_density": sepia_lint.scan_lifestyle_brand_advisory(text, config=cfg)}
+    if style_guidance is not None:
+        prompt_lines.append(f"6. 双轨重点（{style_guidance['label']}）：{style_guidance['focus']}")
+    if advisory["brand_density"]["triggered"]:
+        prompt_lines.append(f"7. 品牌去重提醒：{advisory['brand_density']['message']}")
+    prompt_lines.extend(["原稿：", text.strip()])
     copyable_prompt = "\n".join(prompt_lines)
     retest_cmd = (
         f"python3 -B ai_fixed/sepia_lint.py compare --before {source_label} --after polished.txt"
@@ -269,6 +285,8 @@ def build_polish_plan(text: str, source_label: str = "<inline-text>") -> Dict[st
             "author_prompt_tiers": tiers,
             "exemption_notes": out_res.get("exemption_notes", []),
         },
+        "advisory": advisory,
+        **({"style_guidance": style_guidance} if style_guidance is not None else {}),
         "copyable_prompt": copyable_prompt,
         "retest_command": retest_cmd,
     }
@@ -281,7 +299,11 @@ def cmd_polish(args: argparse.Namespace) -> int:
     else:
         text = args.text
         source_label = "<inline-text>"
-    plan = build_polish_plan(text, source_label=source_label)
+    try:
+        plan = build_polish_plan(text, source_label=source_label, style=getattr(args, "style", None), config=getattr(args, "_runtime_config", None))
+    except ValueError as exc:
+        print(f"参数错误：{exc}", file=sys.stderr)
+        return 2
     if args.json:
         return _emit_json(plan)
 
@@ -409,7 +431,7 @@ def _dims_shen_vs_wang(text: str, dlg_ratio: float, mean_len: float) -> Tuple[st
     return a_name, b_name, dims
 
 
-def compare_near_kin_style(text: str, pair: str = "camus_vs_chekhov") -> Dict[str, object]:
+def compare_near_kin_style(text: str, pair: str = "camus_vs_chekhov", config: Optional[object] = None) -> Dict[str, object]:
     """Compute 6 measurable stylistic dimensions to distinguish near-kin author pairs."""
     pair_authors = {"camus_vs_chekhov": ("加缪", "契诃夫"), "shen_vs_wang": ("沈从文", "汪曾祺")}
     if pair not in pair_authors:
@@ -425,7 +447,7 @@ def compare_near_kin_style(text: str, pair: str = "camus_vs_chekhov") -> Dict[st
             "predicted_author": "中性/信号不足",
             "dimensions": [{"name": "0. 有效篇幅门控", "value": f"有效汉字仅 {zh_len} 字 (<40)", "lean": "中性"}],
         }
-    st = compute_stats(text)
+    st = compute_stats(text, config=config)
     dlg_ratio = float(st["dialogue_ratio"])
     mean_len = float(st["mean_len"])
 
@@ -448,7 +470,7 @@ def compare_near_kin_style(text: str, pair: str = "camus_vs_chekhov") -> Dict[st
 
 def cmd_style_check(args: argparse.Namespace) -> int:
     text, source_label = _resolve_input_text(args)
-    res = compare_near_kin_style(text, pair=args.pair)
+    res = compare_near_kin_style(text, pair=args.pair, config=getattr(args, "_runtime_config", None))
     if args.json:
         return _emit_json({"file": source_label, **res})
     print(f"=== SEPIA LINT // NEAR-KIN 6-DIM STYLE CHECK ({res['pair']}) ===")

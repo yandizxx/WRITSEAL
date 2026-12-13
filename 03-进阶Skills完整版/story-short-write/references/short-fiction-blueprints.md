@@ -28,4 +28,4 @@
 3. 核心物件是否在起、转、合至少出现 3 次且每次含义推进一层？
 4. 结尾最后两句有没有出现「终于明白」「生活就是」「或许这就是」？有则直接一刀切掉。
 5. 对话里有没有两人轮流科普背景？把背景压成争执中的顺口一句。
-6. `ai_fixed/sepia_lint.py score` 是否满足 `AI 味 <= 10.0` 且 `sentence_structure == 0`？
+6. `ai_fixed/sepia_lint.py scan` 是否满足套话与 `sentence_structure` 0 命中，且人工通读自然？

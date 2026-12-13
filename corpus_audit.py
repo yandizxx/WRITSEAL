@@ -16,6 +16,7 @@ from typing import Dict
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, "ai_fixed"))
+import config_loader  # noqa: E402
 import sepia_lint  # noqa: E402
 
 
@@ -94,8 +95,6 @@ def run_audit(inject_skills: bool = False) -> Dict[str, object]:
             abs_p = os.path.join(ROOT, ex["file"])
             txt = sepia_lint.read_text(abs_p)
             combined_text.append(txt)
-            sc = sepia_lint.compute_score(txt)
-            dims = sc["dimensions"]
             row = {
                 "slug": rec["slug"],
                 "author": rec["author"],
@@ -104,25 +103,49 @@ def run_audit(inject_skills: bool = False) -> Dict[str, object]:
                 "source_url": ex["source_url"],
                 "language": lang,
                 "chars": len(txt),
-                "lang_ai": dims["language"]["score"],
-                "character": dims["character"]["score"],
-                "plot": dims["plot"]["score"],
-                "narrative": dims["narrative"]["score"],
-                "overall_craft": sc["overall_craft"],
             }
+            if lang == "zh":
+                sc = sepia_lint.compute_score(txt)
+                dims = sc["dimensions"]
+                row.update(
+                    {
+                        "lang_ai": dims["language"]["score"],
+                        "character": dims["character"]["score"],
+                        "plot": dims["plot"]["score"],
+                        "narrative": dims["narrative"]["score"],
+                        "overall_craft": sc["overall_craft"],
+                    }
+                )
+                if sc["overall_craft"] < 65.0:
+                    anomalies.append(
+                        {
+                            "file": ex["file"],
+                            "author": rec["author"],
+                            "overall_craft": sc["overall_craft"],
+                            "reason": "中文经典文白夹杂句式与现代网文事件动词/对话词表存在体裁差异",
+                        }
+                    )
+            else:
+                row.update(
+                    {
+                        "lang_ai": None,
+                        "character": None,
+                        "plot": None,
+                        "narrative": None,
+                        "overall_craft": None,
+                        "score_note": "N/A (非中文语料，不适用中文规则打分)",
+                    }
+                )
             ex_scores.append(row)
             all_excerpts.append(row)
-            if lang == "zh" and sc["overall_craft"] < 65.0:
-                reason = (
-                    "英文公版原著/英译本在中文规则词表下无法匹配中文动作动词与中文人名，导致人物/情节维结构性偏低（语言维度跨语种限制，非原著质量问题）"
-                    if lang == "en"
-                    else "中文经典文白夹杂句式与现代网文事件动词/对话词表存在体裁差异"
-                )
-                anomalies.append({"file": ex["file"], "author": rec["author"], "overall_craft": sc["overall_craft"], "reason": reason})
 
         emp = _empirical_stats("\n".join(combined_text), lang)
-        avg_craft = round(sum(r["overall_craft"] for r in ex_scores) / len(ex_scores), 1)
-        avg_ai = round(sum(r["lang_ai"] for r in ex_scores) / len(ex_scores), 1)
+        if lang == "zh":
+            avg_craft = round(sum(r["overall_craft"] for r in ex_scores) / len(ex_scores), 1)
+            avg_ai = round(sum(r["lang_ai"] for r in ex_scores) / len(ex_scores), 1)
+        else:
+            avg_craft = None
+            avg_ai = None
         rep = {
             "slug": rec["slug"],
             "skill": rec["skill"],
@@ -142,7 +165,7 @@ def run_audit(inject_skills: bool = False) -> Dict[str, object]:
             _inject_skill_fingerprint(rep)
 
     result = {
-        "version": "v8.2.4",
+        "version": f"v{config_loader.get_package_version()}",
         "total_authors": len(manifest["authors"]),
         "verified_pd_count": len(manifest["authors"]) - unimpl_count,
         "unimplemented_non_pd_count": unimpl_count,
