@@ -7,22 +7,44 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         python-version: ["3.10", "3.11", "3.12"]
+        include:
+          - os: macos-latest
+            python-version: "3.11"
+          - os: windows-latest
+            python-version: "3.11"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install package (zero external deps)
-        run: python -m pip install --no-build-isolation --no-deps .
-      - name: Verify CLI version
-        run: sepia-lint --version
-      - name: Run full zero-warning unit test suite
-        run: python -B -W error -m unittest discover -s ai_fixed -p "test_*.py" -v
-      - name: Verify SSOT metadata sync
-        run: python -B -m ai_fixed.ssot_sync --check
-      - name: Run longform benchmark CI gate
-        run: python -B benchmark_longform.py --check-gate
+      - name: Ensure PEP 517 build backend (Python 3.12+) & install package
+        run: |
+          python -m pip install "setuptools>=61.0"
+          python -m pip install --no-build-isolation --no-deps .
+      - name: Verify CLI versions
+        run: |
+          sepia-lint --version
+          writseal --version
+          novel-memory --version
+          ai-fixed --version
+      - name: Verify SSOT metadata & release tree hygiene
+        run: |
+          python -B -m ai_fixed.ssot_sync --check
+          python -B -m ai_fixed.release_audit --check-tree
+      - name: Run 4-tier unit, skills & packaging regression suite
+        run: |
+          python -B -W error -m ai_fixed.test_runner --tier fast --progress
+          python -B -W error -m ai_fixed.test_runner --tier skills --progress
+          python -B -W error -m ai_fixed.test_runner --tier packaging --progress
+      - name: Run longform, semantic & corpus manifest CI gates
+        run: |
+          python -B benchmark_longform.py --check-gate
+          python -B benchmark_semantic.py --check-gate
+          python -B benchmark_semantic_v2.py --check-schema
+          python -B benchmarks/reproduce_corpus_calibration.py --verify-manifest

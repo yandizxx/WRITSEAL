@@ -1,0 +1,73 @@
+name: Semantic Benchmark 2.0 真实语料投稿
+description: 向 WRITSEAL 200+ 跨题材困难案例评测集提交合法授权（公版 / CC / 原创授权）的 2–5 章中文小说片段
+title: "[Benchmark 2.0 Corpus] "
+labels: ["benchmark-v2", "corpus-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢支持 WRITSEAL `v3.0.0` 真实语料外部实证计划！提交前请确保片段属于**公版名著、CC 协议作品或本人原创授权**，严禁提交未授权在版权网文。
+  - type: dropdown
+    id: genre
+    attributes:
+      label: 作品题材（5 大基准题材）
+      options:
+        - xianxia（仙侠玄幻）
+        - urban_suspense（都市悬疑）
+        - historical_political（历史权谋）
+        - scifi_cyber（科幻赛博）
+        - literary_realism（现实文学）
+    validations:
+      required: true
+  - type: dropdown
+    id: origin
+    attributes:
+      label: 版权来源声明（provenance.origin）
+      options:
+        - public_domain_classic（已入公版古典/近现代名著）
+        - cc_licensed（CC-BY-4.0 / CC0 开放协议作品）
+        - author_contributed（本人原创，自愿以 CC-BY-4.0 授权用于开源评测）
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: 协议与出处说明
+      placeholder: "例如：Public-Domain / CC-BY-4.0（附作品名或作者匿名代号）"
+    validations:
+      required: true
+  - type: checkboxes
+    id: difficulty_tags
+    attributes:
+      label: 涉及的困难叙事现象（可多选，仅作入池分流参考，不泄露给盲标员）
+      options:
+        - label: multi_character_coref（多人物同场代词指代）
+        - label: multi_thread_interleave（双线/多线交错叙事）
+        - label: multi_timeline_flashback（倒叙/插叙/回忆杀）
+        - label: relationship_reversal（结盟/反目/背叛/和解或否定难负样本）
+        - label: knowledge_boundary_leak（信息差/隐瞒泄露）
+        - label: unreliable_narrator（不可靠叙述者）
+        - label: alias_homonym_trap（绰号/官职/同姓干扰词）
+        - label: hard_negative_clean（结构复杂但逻辑自洽的难负样本）
+  - type: textarea
+    id: chapters
+    attributes:
+      label: 2–5 章连续或交错文本片段（建议总计 1,500–12,000 字）
+      description: 请用 `=== ch01.txt ===`、`=== ch02.txt ===` 分隔章节，不要附带任何模型或人工答案以保持双盲。
+      placeholder: |
+        === ch01.txt ===
+        （第一章正文）
+
+        === ch02.txt ===
+        （第二章正文）
+    validations:
+      required: true
+  - type: checkboxes
+    id: attestation
+    attributes:
+      label: 合法性与防污染确认
+      options:
+        - label: 我确认上述文本不侵犯任何第三方版权，且同意在 WRITSEAL 评测集中以所声明协议使用。
+          required: true
+        - label: 我确认未在文本中混入真实个人隐私信息，且未提前剧透或附带 WRITSEAL 运行结果。
+          required: true

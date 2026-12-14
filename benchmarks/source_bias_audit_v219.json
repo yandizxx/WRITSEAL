@@ -1,0 +1,413 @@
+{
+  "audit_version": "2.19.0",
+  "source_label_correlation_train": {
+    "cramers_v": 1.0,
+    "nmi": 0.4329,
+    "chi2": 25190.0
+  },
+  "source_label_correlation_test": {
+    "cramers_v": 1.0,
+    "nmi": 0.4724,
+    "chi2": 2911.42
+  },
+  "source_purity_warning": "CRITICAL: Cramér's V == 1.0 confirms every data source / model name in the public corpus maps 100% to a single label. Domain-shift (LOMO/LOSO) and sealed blindtest evaluation are therefore mandatory to separate true style signals from source shortcuts.",
+  "source_purity_table": {
+    "C2": {
+      "count": 712,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "C3": {
+      "count": 708,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "C4": {
+      "count": 717,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "Human": {
+      "count": 1005,
+      "ai_rate": 0.0,
+      "pure_label_shortcut": true
+    },
+    "auto_custom": {
+      "count": 555,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "auto_deepseek": {
+      "count": 557,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "auto_qwen": {
+      "count": 66,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "hc3_chatgpt": {
+      "count": 3972,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "hc3_human": {
+      "count": 6500,
+      "ai_rate": 0.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_Kimi-K2": {
+      "count": 613,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_claude-4-sonnet": {
+      "count": 42,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_claude-4.5-sonnet": {
+      "count": 49,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_claude-haiku-4-5-20251001": {
+      "count": 612,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_claude-sonnet-4-5": {
+      "count": 505,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_claude-sonnet-4-5-20250929": {
+      "count": 62,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_cursor2-gpt-5": {
+      "count": 618,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_deepseek-v3.2": {
+      "count": 623,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_deepseek-v3.2-chat": {
+      "count": 512,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_gemini-2.5-flash": {
+      "count": 603,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_gpt-4.1-mini": {
+      "count": 619,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_qwen-max-latest": {
+      "count": 450,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "pd_penggongan_tanmeng": {
+      "count": 50,
+      "ai_rate": 0.0,
+      "pure_label_shortcut": true
+    },
+    "pd_suitang_churenhu": {
+      "count": 40,
+      "ai_rate": 0.0,
+      "pure_label_shortcut": true
+    },
+    "thucnews": {
+      "count": 4000,
+      "ai_rate": 0.0,
+      "pure_label_shortcut": true
+    },
+    "webnovel_chinese": {
+      "count": 1000,
+      "ai_rate": 0.0,
+      "pure_label_shortcut": true
+    }
+  },
+  "blindtest_author_work_overlap": {
+    "blindtest_exact_sha256_overlap_in_train": 0,
+    "excluded_overlapping_public_domain_works": "All works/authors present in blindtest/human and blindtest/human_chapters_20 are excluded from training; only disjoint penggongan_tanmeng & suitang_churenhu are used."
+  },
+  "train_test_duplication_audit": {
+    "exact_sha256_train_test_overlap": 329,
+    "near_dup_sample_size": 1200,
+    "near_dup_jaccard_threshold": 0.4,
+    "near_dup_matches": 5,
+    "near_dup_rate": 0.0042
+  },
+  "shortcut_vocabulary_audit": {
+    "audited_top_ngrams": 240,
+    "single_source_shortcut_count": 27,
+    "top_shortcuts": [
+      {
+        "ngram": "润色",
+        "weight": 11.9084,
+        "dominant_source": "C4",
+        "concentration": 0.9335,
+        "doc_freq": 526
+      },
+      {
+        "ngram": "续写",
+        "weight": 10.709,
+        "dominant_source": "C2",
+        "concentration": 0.8735,
+        "doc_freq": 166
+      },
+      {
+        "ngram": "以考虑",
+        "weight": 6.9613,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.7801,
+        "doc_freq": 391
+      },
+      {
+        "ngram": "常用于",
+        "weight": 6.253,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.8863,
+        "doc_freq": 211
+      },
+      {
+        "ngram": "我无法",
+        "weight": 6.1008,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.9202,
+        "doc_freq": 476
+      },
+      {
+        "ngram": "总的来",
+        "weight": 5.519,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.8052,
+        "doc_freq": 344
+      },
+      {
+        "ngram": "润色后",
+        "weight": 5.4665,
+        "dominant_source": "C4",
+        "concentration": 0.9915,
+        "doc_freq": 118
+      },
+      {
+        "ngram": "我无",
+        "weight": 5.4488,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.8172,
+        "doc_freq": 536
+      },
+      {
+        "ngram": "色后的",
+        "weight": 5.3578,
+        "dominant_source": "C4",
+        "concentration": 0.9898,
+        "doc_freq": 98
+      },
+      {
+        "ngram": "的来说",
+        "weight": 4.6741,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.7942,
+        "doc_freq": 345
+      },
+      {
+        "ngram": "若是",
+        "weight": -4.303,
+        "dominant_source": "webnovel_chinese",
+        "concentration": 0.865,
+        "doc_freq": 726
+      },
+      {
+        "ngram": "果您",
+        "weight": 4.0908,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.774,
+        "doc_freq": 1040
+      },
+      {
+        "ngram": "如果您",
+        "weight": 4.042,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.7753,
+        "doc_freq": 1037
+      },
+      {
+        "ngram": "日电",
+        "weight": -3.816,
+        "dominant_source": "thucnews",
+        "concentration": 0.7528,
+        "doc_freq": 453
+      },
+      {
+        "ngram": "总的",
+        "weight": 3.3164,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.7347,
+        "doc_freq": 377
+      },
+      {
+        "ngram": "或其他",
+        "weight": 3.2424,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.7932,
+        "doc_freq": 411
+      },
+      {
+        "ngram": "很抱歉",
+        "weight": 3.1987,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.9398,
+        "doc_freq": 249
+      },
+      {
+        "ngram": "很抱",
+        "weight": 3.1973,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.936,
+        "doc_freq": 250
+      },
+      {
+        "ngram": "以帮助",
+        "weight": 3.1964,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.7638,
+        "doc_freq": 652
+      },
+      {
+        "ngram": "可以尝",
+        "weight": 2.9308,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.84,
+        "doc_freq": 450
+      },
+      {
+        "ngram": "询医",
+        "weight": 2.924,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.9563,
+        "doc_freq": 160
+      },
+      {
+        "ngram": "咨询医",
+        "weight": 2.924,
+        "dominant_source": "hc3_chatgpt",
+        "concentration": 0.9563,
+        "doc_freq": 160
+      },
+      {
+        "ngram": "公布",
+        "weight": -2.8981,
+        "dominant_source": "thucnews",
+        "concentration": 0.7217,
+        "doc_freq": 733
+      },
+      {
+        "ngram": "月份",
+        "weight": -2.6773,
+        "dominant_source": "thucnews",
+        "concentration": 0.7801,
+        "doc_freq": 423
+      },
+      {
+        "ngram": "之内",
+        "weight": -2.627,
+        "dominant_source": "webnovel_chinese",
+        "concentration": 0.7086,
+        "doc_freq": 501
+      },
+      {
+        "ngram": "投中",
+        "weight": -2.3181,
+        "dominant_source": "thucnews",
+        "concentration": 0.8537,
+        "doc_freq": 205
+      },
+      {
+        "ngram": "拿下",
+        "weight": -2.2579,
+        "dominant_source": "thucnews",
+        "concentration": 0.795,
+        "doc_freq": 200
+      }
+    ]
+  },
+  "domain_shift_evaluation": {
+    "lomo_unseen_model_families": {
+      "unseen_claude_family": {
+        "val_threshold": 0.82,
+        "unseen_ai_samples": 197,
+        "flagged": 195,
+        "unseen_recall": 0.9898,
+        "wilson_95_ci": [
+          0.9637,
+          0.9972
+        ]
+      },
+      "unseen_gpt_family": {
+        "val_threshold": 0.52,
+        "unseen_ai_samples": 1639,
+        "flagged": 278,
+        "unseen_recall": 0.1696,
+        "wilson_95_ci": [
+          0.1522,
+          0.1886
+        ]
+      },
+      "unseen_deepseek_family": {
+        "val_threshold": 0.8,
+        "unseen_ai_samples": 279,
+        "flagged": 269,
+        "unseen_recall": 0.9642,
+        "wilson_95_ci": [
+          0.9353,
+          0.9804
+        ]
+      },
+      "unseen_gemini_family": {
+        "val_threshold": 0.8,
+        "unseen_ai_samples": 101,
+        "flagged": 87,
+        "unseen_recall": 0.8614,
+        "wilson_95_ci": [
+          0.7807,
+          0.9156
+        ]
+      }
+    },
+    "loso_unseen_human_genres": {
+      "unseen_genre_thucnews": {
+        "val_threshold": 0.82,
+        "unseen_human_samples": 1045,
+        "fp": 105,
+        "unseen_fpr": 0.1005,
+        "wilson_95_ci": [
+          0.0837,
+          0.1202
+        ]
+      },
+      "unseen_genre_webnovel": {
+        "val_threshold": 0.8,
+        "unseen_human_samples": 150,
+        "fp": 7,
+        "unseen_fpr": 0.0467,
+        "wilson_95_ci": [
+          0.0228,
+          0.0932
+        ]
+      }
+    }
+  }
+}

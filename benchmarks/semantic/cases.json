@@ -1,0 +1,452 @@
+{
+  "schema_version": "1.0",
+  "description": "WRITSEAL v8.9.2 Semantic Graph 8 Hard-Negative Benchmark Cases (Entity, Relation, Alias, Transfer, Future Isolation)",
+  "cases": [
+    {
+      "id": "hn_01_same_surname_distinct_chars",
+      "description": "同姓不同人不得误合并别名（陈明 + 陈刚 + 老陈）",
+      "chapters": [
+        {
+          "file": "ch01.txt",
+          "text": "陈明走进公证处，陈刚站在门口抽烟。老陈问他们合同带了没有。\n"
+        }
+      ],
+      "expected_entities": [
+        {
+          "id": "陈明",
+          "type": "character"
+        },
+        {
+          "id": "陈刚",
+          "type": "character"
+        },
+        {
+          "id": "老陈",
+          "type": "character"
+        },
+        {
+          "id": "公证处",
+          "type": "location"
+        }
+      ],
+      "forbidden_entities": [],
+      "forbidden_aliases": [
+        {
+          "canonical": "陈明",
+          "alias": "老陈"
+        },
+        {
+          "canonical": "陈刚",
+          "alias": "老陈"
+        }
+      ],
+      "expected_relations": [
+        {
+          "source": "陈明",
+          "relation": "located_at",
+          "target": "公证处"
+        },
+        {
+          "source": "陈明",
+          "relation": "co_occurs",
+          "target": "陈刚"
+        }
+      ],
+      "forbidden_relations": [
+        {
+          "source": "陈刚",
+          "relation": "located_at",
+          "target": "公证处"
+        }
+      ]
+    },
+    {
+      "id": "hn_02_multi_alias_single_char",
+      "description": "单人物多称谓精确归并（林深 <- 林主任, 老林）",
+      "chapters": [
+        {
+          "file": "ch01.txt",
+          "text": "林深走进老街茶馆，握着那只铜怀表。林主任点点头，老林把茶杯放下。\n"
+        }
+      ],
+      "expected_entities": [
+        {
+          "id": "林深",
+          "type": "character"
+        },
+        {
+          "id": "怀表",
+          "type": "item"
+        },
+        {
+          "id": "老街茶馆",
+          "type": "location"
+        }
+      ],
+      "expected_aliases": [
+        {
+          "canonical": "林深",
+          "alias": "林主任"
+        },
+        {
+          "canonical": "林深",
+          "alias": "老林"
+        }
+      ],
+      "forbidden_entities": [
+        "林主任",
+        "老林"
+      ],
+      "expected_relations": [
+        {
+          "source": "林深",
+          "relation": "possesses",
+          "target": "怀表"
+        },
+        {
+          "source": "林深",
+          "relation": "located_at",
+          "target": "老街茶馆"
+        }
+      ],
+      "forbidden_relations": []
+    },
+    {
+      "id": "hn_03_explicit_item_transfer",
+      "description": "显式物品定向转移（林深把铜怀表交给陈明，方向绝不反转）",
+      "chapters": [
+        {
+          "file": "ch01.txt",
+          "text": "林深把那只铜怀表交给陈明，低声问陈明账本放在哪里。陈明点头接过。\n"
+        }
+      ],
+      "expected_entities": [
+        {
+          "id": "林深",
+          "type": "character"
+        },
+        {
+          "id": "陈明",
+          "type": "character"
+        },
+        {
+          "id": "怀表",
+          "type": "item"
+        },
+        {
+          "id": "账本",
+          "type": "item"
+        }
+      ],
+      "forbidden_entities": [],
+      "expected_relations": [
+        {
+          "source": "林深",
+          "relation": "transferred_to",
+          "target": "陈明",
+          "item": "怀表"
+        },
+        {
+          "source": "林深",
+          "relation": "dialogue_with",
+          "target": "陈明"
+        },
+        {
+          "source": "林深",
+          "relation": "co_occurs",
+          "target": "陈明"
+        }
+      ],
+      "forbidden_relations": [
+        {
+          "source": "陈明",
+          "relation": "transferred_to",
+          "target": "林深"
+        },
+        {
+          "source": "林深",
+          "relation": "transferred_to",
+          "target": "陈明",
+          "item": "账本"
+        },
+        {
+          "source": "陈明",
+          "relation": "possesses",
+          "target": "账本"
+        }
+      ]
+    },
+    {
+      "id": "hn_04_verb_adjacent_non_locations",
+      "description": "动词邻接伪地点与助词干扰零误报，真地点精确命中",
+      "chapters": [
+        {
+          "file": "ch01.txt",
+          "text": "他在门外看医院，她在家里开书店，他在心里骂公司，林深在老街的茶馆等了半小时。随后林深躲进城南仓库，晚上住在和平酒店。\n"
+        }
+      ],
+      "expected_entities": [
+        {
+          "id": "林深",
+          "type": "character"
+        },
+        {
+          "id": "城南仓库",
+          "type": "location"
+        },
+        {
+          "id": "和平酒店",
+          "type": "location"
+        }
+      ],
+      "forbidden_entities": [
+        "门外看医院",
+        "家里开书店",
+        "心里骂公司",
+        "老街的茶馆"
+      ],
+      "expected_relations": [
+        {
+          "source": "林深",
+          "relation": "located_at",
+          "target": "城南仓库"
+        },
+        {
+          "source": "林深",
+          "relation": "located_at",
+          "target": "和平酒店"
+        }
+      ],
+      "forbidden_relations": []
+    },
+    {
+      "id": "hn_05_non_person_adverbs_and_objects",
+      "description": "姓氏开头高频副词与物品名零误报，且不破坏老马->马强别名归并",
+      "chapters": [
+        {
+          "file": "ch01.txt",
+          "text": "他马上说不出话，对周围看了一眼，把白纸递给旁边的顾客。她把钱包拿出来，又把毛巾放在方桌上，高声说周末回到老家。黄昏在窗外褪去，万一走漏风声何必问我。马强走进房间，老马点点头。\n"
+        }
+      ],
+      "expected_entities": [
+        {
+          "id": "马强",
+          "type": "character"
+        }
+      ],
+      "expected_aliases": [
+        {
+          "canonical": "马强",
+          "alias": "老马"
+        }
+      ],
+      "forbidden_entities": [
+        "马上",
+        "万一",
+        "高声",
+        "黄昏",
+        "周围",
+        "白纸",
+        "钱包",
+        "毛巾"
+      ],
+      "expected_relations": [],
+      "forbidden_relations": [
+        {
+          "source": "毛巾",
+          "relation": "co_occurs",
+          "target": "钱包"
+        }
+      ]
+    },
+    {
+      "id": "hn_06_flashback_and_future_isolation",
+      "description": "跨章目标切片零未来泄露（Ch.1 切片不含 Ch.2 新角色/地点/转移边）",
+      "target_chapter": 1,
+      "chapters": [
+        {
+          "file": "ch01.txt",
+          "text": "2026年3月1日，林深走进老街茶馆，握着那只铜怀表。\n"
+        },
+        {
+          "file": "ch02.txt",
+          "text": "2026年3月10日，周建赶到城南仓库，林深把铜怀表交给周建。\n"
+        }
+      ],
+      "expected_entities": [
+        {
+          "id": "林深",
+          "type": "character"
+        },
+        {
+          "id": "怀表",
+          "type": "item"
+        },
+        {
+          "id": "老街茶馆",
+          "type": "location"
+        }
+      ],
+      "forbidden_entities": [
+        "周建",
+        "城南仓库"
+      ],
+      "expected_relations": [
+        {
+          "source": "林深",
+          "relation": "possesses",
+          "target": "怀表"
+        },
+        {
+          "source": "林深",
+          "relation": "located_at",
+          "target": "老街茶馆"
+        }
+      ],
+      "forbidden_relations": [
+        {
+          "source": "林深",
+          "relation": "transferred_to",
+          "target": "周建"
+        }
+      ]
+    },
+    {
+      "id": "hn_07_dialogue_vs_passive_co_occurs",
+      "description": "静默同框不误判对话，且否定转移句不误报 transferred_to",
+      "chapters": [
+        {
+          "file": "ch01.txt",
+          "text": "林深和陈明并肩站在车站，谁也没有开口。林深握着笔记本，没有把笔记本交给陈明。\n"
+        }
+      ],
+      "expected_entities": [
+        {
+          "id": "林深",
+          "type": "character"
+        },
+        {
+          "id": "陈明",
+          "type": "character"
+        },
+        {
+          "id": "笔记本",
+          "type": "item"
+        },
+        {
+          "id": "车站",
+          "type": "location"
+        }
+      ],
+      "forbidden_entities": [],
+      "expected_relations": [
+        {
+          "source": "林深",
+          "relation": "co_occurs",
+          "target": "陈明"
+        },
+        {
+          "source": "林深",
+          "relation": "possesses",
+          "target": "笔记本"
+        },
+        {
+          "source": "林深",
+          "relation": "located_at",
+          "target": "车站"
+        },
+        {
+          "source": "陈明",
+          "relation": "located_at",
+          "target": "车站"
+        }
+      ],
+      "forbidden_relations": [
+        {
+          "source": "林深",
+          "relation": "dialogue_with",
+          "target": "陈明"
+        },
+        {
+          "source": "林深",
+          "relation": "transferred_to",
+          "target": "陈明"
+        }
+      ]
+    },
+    {
+      "id": "hn_08_custom_extra_locations",
+      "description": "可配置自定义地点词典精确抽取并建立 located_at 边",
+      "extra_locations": [
+        "白塔寺",
+        "旧码头二号舱"
+      ],
+      "chapters": [
+        {
+          "file": "ch01.txt",
+          "text": "林深赶到白塔寺，随后离开白塔寺去了旧码头二号舱，把钥匙交给陈明。\n"
+        }
+      ],
+      "expected_entities": [
+        {
+          "id": "林深",
+          "type": "character"
+        },
+        {
+          "id": "陈明",
+          "type": "character"
+        },
+        {
+          "id": "钥匙",
+          "type": "item"
+        },
+        {
+          "id": "白塔寺",
+          "type": "location"
+        },
+        {
+          "id": "旧码头二号舱",
+          "type": "location"
+        }
+      ],
+      "forbidden_entities": [
+        "旧码头"
+      ],
+      "expected_relations": [
+        {
+          "source": "林深",
+          "relation": "located_at",
+          "target": "白塔寺"
+        },
+        {
+          "source": "林深",
+          "relation": "located_at",
+          "target": "旧码头二号舱"
+        },
+        {
+          "source": "林深",
+          "relation": "transferred_to",
+          "target": "陈明",
+          "item": "钥匙"
+        },
+        {
+          "source": "林深",
+          "relation": "co_occurs",
+          "target": "陈明"
+        }
+      ],
+      "forbidden_relations": [
+        {
+          "source": "陈明",
+          "relation": "located_at",
+          "target": "白塔寺"
+        },
+        {
+          "source": "陈明",
+          "relation": "located_at",
+          "target": "旧码头二号舱"
+        }
+      ]
+    }
+  ]
+}

@@ -99,13 +99,16 @@ class TestSkillsAndABFramework(unittest.TestCase):
 
     def test_06_changelog_strict_reverse_order(self):
         cl = _read(os.path.join(ROOT, "CHANGELOG.md"))
-        headers = re.findall(r"^## \[v(\d+\.\d+\.\d+)\]", cl, re.M)
-        self.assertGreaterEqual(len(headers), 4)
+        all_headers = re.findall(r"^## \[v(\d+\.\d+\.\d+)\]", cl, re.M)
+        self.assertGreaterEqual(len(all_headers), 4)
         from ai_fixed.config_loader import get_package_version
-        self.assertEqual(headers[0], get_package_version())
-        semver_tuples = [tuple(int(x) for x in h.split(".")) for h in headers]
-        self.assertEqual(semver_tuples, sorted(semver_tuples, reverse=True), f"CHANGELOG not in descending order: {headers}")
-        self.assertEqual(len(semver_tuples), len(set(semver_tuples)), f"Duplicate versions in CHANGELOG: {headers}")
+        self.assertEqual(all_headers[0], get_package_version())
+        self.assertEqual(len(all_headers), len(set(all_headers)), f"Duplicate versions in CHANGELOG: {all_headers}")
+        sections = cl.split("### Legacy Pre-Reset History", 1)
+        for sec in sections:
+            sec_headers = re.findall(r"^## \[v(\d+\.\d+\.\d+)\]", sec, re.M)
+            semver_tuples = [tuple(int(x) for x in h.split(".")) for h in sec_headers]
+            self.assertEqual(semver_tuples, sorted(semver_tuples, reverse=True), f"CHANGELOG section not in descending order: {sec_headers}")
 
 
     def test_07_ab_eval_dry_run_live_mock_http_and_blind_scoring(self):
@@ -252,7 +255,7 @@ class TestSkillsAndABFramework(unittest.TestCase):
         self.assertIn("N/A (英文)", r_ca.stdout)
         # 3. Verify English corpus entries never store bogus 0.0 Chinese scores in corpus_benchmark.json
         import glob
-        from config_loader import get_package_version
+        from ai_fixed.config_loader import get_package_version
         cb = json.loads(_read(os.path.join(ROOT, "corpus_benchmark.json")))
         self.assertEqual(cb["version"], f"v{get_package_version()}")
         en_authors = [a for a in cb["authors"] if a.get("status") == "verified_pd" and a.get("language") == "en"]
@@ -1055,7 +1058,7 @@ class TestSkillsAndABFramework(unittest.TestCase):
             )
             self.assertEqual(r_ok.returncode, 0, f"advisory-only must exit 0 under --strict: {r_ok.stderr}")
             d_ok = json.loads(r_ok.stdout)
-            self.assertEqual(d_ok["schema_version"], "3.0")
+            self.assertEqual(d_ok["schema_version"], "3.5")
             self.assertEqual(d_ok["core"]["total_hits"], 0)
             self.assertEqual(d_ok["memory"]["error_count"], 0)
             self.assertEqual(d_ok["style_guidance"]["track"], "structural")
@@ -1718,7 +1721,7 @@ class TestSkillsAndABFramework(unittest.TestCase):
 
             # 1. Cold run: 0 hits, 3 misses
             r1 = semantic_memory.build_semantic_memory(ch_dir, cache_path=cache_file, top_k=3)
-            self.assertEqual(r1["schema_version"], "1.0")
+            self.assertEqual(r1["schema_version"], "1.1")
             self.assertEqual(r1["chapter_count"], 3)
             self.assertEqual(r1["cache_stats"]["hits"], 0)
             self.assertEqual(r1["cache_stats"]["misses"], 3)

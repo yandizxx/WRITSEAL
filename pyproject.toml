@@ -11,6 +11,10 @@ license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = []
 
+[project.optional-dependencies]
+# Zero-dependency loopback Ollama/llama.cpp bridge (installs cleanly via `pip install writseal[local-ml]`)
+local-ml = []
+
 [project.scripts]
 sepia-lint = "ai_fixed.sepia_lint:main"
 ai-fixed = "ai_fixed.sepia_lint:main"

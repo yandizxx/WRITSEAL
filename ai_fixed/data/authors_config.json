@@ -1,5 +1,5 @@
 {
-  "_schema_version": "8.9.0",
+  "_schema_version": "2.21.0",
   "_comment": "20 位大师作家提示词重量分级、风格路由画像与 8 套黄金混合配方配置。",
   "author_prompt_tier": {
     "海明威": {

@@ -26,7 +26,7 @@ else:
 
 APP_VERSION: str = f"v{get_package_version()}"
 
-COMMON_SURNAMES = "林陈周王李张赵刘孙吴郑黄徐朱马胡郭何高罗梁宋谢唐韩曹许邓萧冯程袁沈曾彭吕苏卢蒋蔡贾丁魏薛叶阎余潘杜戴夏钟汪田任姜范方石姚谭廖邹熊金陆郝孔白崔康毛邱秦江史顾侯邵孟龙万段雷钱汤尹黎易常武乔贺赖龚文"
+COMMON_SURNAMES = "林陈周王李张赵刘孙吴郑黄徐朱马胡郭何高罗梁宋谢唐韩曹许邓萧冯程袁沈曾彭吕苏卢蒋蔡贾丁魏薛叶阎余潘杜戴夏钟汪田任姜范方石姚谭廖邹熊金陆郝孔白崔康毛邱秦江史顾侯邵孟龙万段雷钱汤尹黎易常武乔贺赖龚文楚裴严陶鲁韦傅莫霍凌温庄季童颜梅盛齐穆倪殷毕鲍柳俞苗葛庞纪舒屈祝阮蓝骆樊虞柯杭洪邢甄靳焦仲仇詹司蒲卓蒙翟姬桑桂晏柴艾耿寇聂辛饶游"
 
 # Explicit dialogue/action subject name patterns (2-3 chars starting with common surname or 老/小/阿 + surname)
 NAME_WITH_ACTION_RE = re.compile(
@@ -487,12 +487,21 @@ def _check_store_and_props(mem: Dict[str, object], issues: List[Dict[str, object
         })
 
 
-def extract_memory(chapters_dir: str) -> Dict[str, object]:
+def extract_memory(
+    chapters_dir: str,
+    chapters_data: Optional[List[Tuple[str, str]]] = None,
+) -> Dict[str, object]:
     if __package__:
         from .chapter_discovery import count_visible_chars, discover_chapters
     else:
         from chapter_discovery import count_visible_chars, discover_chapters  # type: ignore
-    files = discover_chapters(chapters_dir, require_non_empty=True)
+    if chapters_data is None:
+        files = discover_chapters(chapters_dir, require_non_empty=True)
+        loaded_chapters = [(os.path.basename(fp), _read(fp)) for fp in files]
+    else:
+        if not chapters_data:
+            raise FileNotFoundError(f"目录内未找到有效章节文件: {chapters_dir}")
+        loaded_chapters = list(chapters_data)
     characters: Dict[str, Dict[str, object]] = {}
     timeline: List[Dict[str, object]] = []
     items: Dict[str, Dict[str, object]] = {}
@@ -505,9 +514,7 @@ def extract_memory(chapters_dir: str) -> Dict[str, object]:
     chapter_sents: Dict[int, List[str]] = {}
     total_visible_chars = 0
 
-    for ch_idx, fpath in enumerate(files, 1):
-        fname = os.path.basename(fpath)
-        text = _read(fpath)
+    for ch_idx, (fname, text) in enumerate(loaded_chapters, 1):
         total_visible_chars += count_visible_chars(text)
         lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
         chapter_sents[ch_idx] = [s.strip() for s in re.split(r'[\n。！？!?]', text) if s.strip()]
@@ -531,7 +538,7 @@ def extract_memory(chapters_dir: str) -> Dict[str, object]:
     return {
         "version": APP_VERSION,
         "source_dir": os.path.basename(os.path.abspath(chapters_dir)),
-        "chapter_count": len(files),
+        "chapter_count": len(loaded_chapters),
         "characters": characters,
         "timeline": timeline,
         "items": items,

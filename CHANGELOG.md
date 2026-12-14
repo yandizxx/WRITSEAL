@@ -2,6 +2,366 @@
 
 仅记录已实装并交付的真实变更，不包含未落地的规划项。
 
+## [v2.21.0] - 2026-12-13
+
+### 同题材 1:1 配对语料融合、打破 Cramér's V=1.0 与 Layer 1.5 v3.2 升级
+- **引入同题材 1:1 人类-AI 配对中文语料**（`benchmarks/train_public_l15.py` `--paired-jsonl`）：接入 MIT 开源的 `WUJUNCHAO/DetectRL-X` 中文配对语料（`15,600` 组配对 = `31,200` 篇，覆盖 `Novel` / `News` / `Academic` / `SEO` / `Webtext` / `Wiki` × `DeepSeek-V3` / `Gemini-2.5-Flash` / `GPT-4o` / `Qwen-Max`），在 `pair` 级别执行 `85%/15%` 分层训练/验证切分，并保持官方 `test`（`11,945` 去重篇）与仓内 `blindtest/` 100% 零接触。
+- **结构性打破来源-标签混淆**（`benchmarks/audit_source_bias.py`, `benchmarks/source_bias_audit_v221.json`）：
+  - 合并训练集（`40,407` 去重行 / `31.73M` CJK 字）来源-标签 **`Cramér's V` 由 `1.0000` 降至 `0.7746`**，`NMI` 由 `0.4295` 降至 `0.2308`（`-46.3%`）；6 域配对子集 `Cramér's V == 0.0000`；`exact_sha256_train_test_overlap = 0`，抽样近重复率 `0.00%`。
+  - **LOSO 未见人类题材 Domain Shift 大幅改善**：未见 `thucnews` 新闻误报由 `10.05%` (v2.19.0) -> `8.83%` (v2.20.0) 骤降至 **`0.65%` (`6/929`)**；未见 `webnovel_chinese` 网文误报由 `4.67%` 降至 **`2.00%` (`3/150`)**。
+- **Layer 1.5 v3.2 零接触实测**（`ai_fixed/data/flat_sketch_model.json`, `status="public_multi_model_trained_v3_2"`, `111,063` bytes, `5,825` terms, `stylo_blend=0.0`, `val FPR=0.56%` -> `threshold=0.86`）：
+  - **DetectRL-X 中文配对测试集（`11,945` 篇，`6.27M` 字）**：总体 **P `99.14%` / R `84.73%` / F1 `0.9137` / FPR `0.74%`**（较 v2.20.0 零样本基线 F1 `+0.1611`、FPR 降低 `5.8x`）；其中 **中文小说配对子集（`Novel`, `1,995` 篇）** **P `98.72%` / R `92.60%` / F1 `0.9556` / FPR `1.21%`**；学术（`Academic`）人类误报由 `12.91%` 降至 **`1.50%`**；4 个前沿模型召回率提升 `+15.3` 至 `+27.3` 个百分点。
+  - **仓内封存文学盲测集（`blindtest/`，零接触）**：Layer 1.5 AI 召回由 `52.0%` (`13/25`) 跃升至 **`64.0%` (`16/25`)**，人类总误报保持 `2.61%` (`3/115`, `human` `0/25`)，留出网文测试集保持 **`0/150` (`0.00%` FPR)**。
+  - **去重 `AnxForever test.csv`（`5,418` 篇）**：P `99.11%` / R `75.32%` / F1 `0.8559` / FPR `0.90%`（`thucnews` `0/929` 零误报）。
+- **单元测试**：新增 `ai_fixed/test_v221_paired_domain_training.py`（3 项测试），全量 `221/221` 测试通过。
+
+## [v2.20.0] - 2026-12-13
+
+### 跨切分去重、单来源捷径词剪枝与 Layer 1.5 v3.1 域不变泛化升级
+- **跨切分与切分内归一化 CJK SHA-256 去重**（`benchmarks/train_public_l15.py`）：消除上游公开数据集 `train/val/test` 之间的 `329` 条精确重复与近重复泄露（`exact_train_test_overlap: 329 -> 0`，抽样近重复率 `0.42% -> 0.00%`），仓内封存 `blindtest/` 保持 100% 零接触隔离。
+- **域不变单来源捷径词剪枝 + 轻度逆平方根来源均衡加权**：在词表筛选阶段基于归一化来源文档频率浓度（`< 0.75`）、原始来源浓度（`< 0.85`）与跨来源出现门槛（`>= 2`）剪除 `17,736` 个单来源捷径 N-gram，Top-240 单来源捷径词由 `27` 降至 `4`（下降 `85.2%`）。
+- **Layer 1.5 v3.1 重训与实测结果**（`ai_fixed/data/flat_sketch_model.json`, `status="public_multi_model_trained_v3_1"`, `106,517` bytes, `5,721` terms, `stylo_blend=0.0`, `val FPR <= 0.8%` -> `threshold=0.83`）：
+  - **去重后公开测试集（5,418 条，0 跨集重复）**：Precision `99.26%`（↑）、FPR `0.77%`（`18/2,326`, 95% CI `[0.49%, 1.22%]`，较 v3.0 下降）、Recall `77.68%`（95% CI `[76.18%, 79.12%]`）、F1 `0.8716`；留出网文测试集 `0/150`（`0.00%` FPR）。
+  - **仓内封存文学盲测集（零接触）**：Layer 1.5 AI 召回 `48.0% -> 52.0%`（`13/25`），L1+L1.5 联合 AI 召回 `64.0% -> 68.0%`（`17/25`），核心人类文学/网文/武侠/传记/新闻均为 `0` 误报（总人类误报 `3/115 = 2.61%`）。
+  - **Domain Shift 审计**（`benchmarks/source_bias_audit_v220.json`）：LOMO 未见 Claude 家族召回 `98.98% -> 100.0%`（`197/197`），未见 GPT/HC3 家族 `16.96% -> 17.88%`（仍诚实暴露单题材绑定的数据集结构瓶颈）；LOSO 未见 THUCNews 人类新闻误报 `10.05% -> 8.83%`。
+- **单元测试**：新增 `ai_fixed/test_v220_dedup_and_shortcut_pruning.py`（4 项测试），全量 `218/218` 测试通过。
+
+## [v2.19.0] - 2026-12-13
+
+### Added & Upgraded (Evaluation Rigor, Ablation, Source-Bias Audit & Product Guardrails)
+- **P0 · Architecture & Documentation Unification (`README.md`, `CHANGELOG.md`, `COMPATIBILITY.md`, `BASELINE.txt`, `flat_sketch_classifier.py`, `ai_detector.py`)**:
+  - Explicitly documented Layer 1.5 historical v2.0 vs current v3.0 (`stylo_blend=0.0`: sparse char 2/3-gram + bounded `psych_wrap_boost` drives risk score; 19 stylometric features serve strictly as transparent diagnostics, exposed live via `scoring_architecture`).
+  - Separated training metrics, public `test.csv` metrics, and sealed literary `blindtest/` metrics, explicitly prohibiting presenting public dataset metrics as Chinese novel detection accuracy.
+- **P1 · Four-Model Ablation Suite (`benchmarks/run_ablation_v219.py`, `benchmarks/ablation_v219_report.json`)**:
+  - Compared Models A (char 2/3-gram only), B (19 stylometric only), C (N-gram + 19 stylometric), and D (N-gram + 19 stylometric + literary rules) on identical splits (`seed=42`, `val FPR <= 1.0%`, zero test-set threshold tuning) across overall, per-source/model, per-length bucket (`80-299`, `300-799`, `800-1499`, `1500+`), and sealed `blindtest/` with Wilson 95% CIs.
+- **P2 · Literary Blindtest v2 Protocol (`benchmarks/literary_blindtest_v2.py`, `benchmarks/literary_blindtest_v2_manifest.json`)**:
+  - Built 215-case, 12-category author/work-isolated literary blindtest governance kit (`exact_sha256_duplicates=0`, `near_duplicate_shingle_pairs=0`, `train_work_overlap_count=0`, `seal_sha256` verified) with stripped dual-blind packet dispatch, 3rd-party arbitration routing, and exact Cohen's Kappa computation (`human_verified=0` honestly maintained until real human annotations arrive).
+- **P3 · Source-Bias, Shortcut-Vocabulary & Domain-Shift Auditor (`benchmarks/audit_source_bias.py`, `benchmarks/source_bias_audit_v219.json`)**:
+  - Audited source-label Cramér's V (`1.0000`) & NMI (`0.4329`), surfaced `329` upstream exact train/test duplicates and `27` single-source shortcut n-grams, and executed real LOMO unseen-model (`Claude 98.98%`, `DeepSeek 96.42%`, `Gemini 86.14%`, `GPT/HC3 16.96%`) and LOSO unseen-genre (`webnovel 4.67% FPR`, `thucnews 10.05% FPR`) domain-shift tests.
+- **P4 · Product Interpretation Guardrails & Explainable Evidence (`ai_fixed/ai_detector.py`, `ai_fixed/flat_sketch_classifier.py`)**:
+  - Added mandatory 4-point `interpretation_guardrails` and structured multi-layer `explainable_evidence` to `detect_ai_prose` JSON and CLI text output without breaking any existing CLI, MCP, or Skill interfaces.
+- **Unit Tests (`ai_fixed/test_v219_audit_and_guardrails.py`)**: Added 5 unit tests verifying P0–P4 contracts.
+
+## [v2.18.0] - 2026-12-13
+
+### Added & Upgraded (Layer 1.5 v3.0 — 15.6M-Char Zero-Leakage Public Multi-Model AI Detector)
+- **Zero-Dependency Sparse Char 2/3-Gram + 19-Feature Stylometric Hybrid (`ai_fixed/flat_sketch_classifier.py`, `ai_fixed/data/flat_sketch_model.json`)**:
+  - Upgraded Layer 1.5 to v3.0 with an L2-regularized sparse Chinese char 2/3-gram logistic model (`5,755` compact terms, `106.5 KB` total JSON, pure Python stdlib, `0` external runtime dependencies) paired with all 19 transparent stylometric/entropy features and a bounded literary cliché prior (`psych_wrap_boost`).
+  - Trained strictly offline & leak-free (`blindtest_overlap_rows=0`) on **15,602,799 CJK chars** (`25,190` balanced 1:1 rows) from open-licensed public datasets: `AnxForever/chinese-ai-detection-dataset` (MIT) and chapter-split `wdndev/webnovel-chinese` (Apache-2.0) plus 2 disjoint public-domain `zh-Hans` works (`penggongan_tanmeng`, `suitang_churenhu`).
+  - Threshold (`0.84`) selected strictly on `val.csv` + held-out webnovel val (`val FPR=0.66%`).
+  - **Zero-Touch Full `test.csv` (`5,797` unseen rows, `2.97M` CJK chars)**: **Precision `99.06%` | Recall `81.95%` (95% CI `[80.56%, 83.27%]`) | F1 `0.8970` | FPR `0.89%` (`24/2,705`, 95% CI `[0.60%, 1.32%]`)**, with `96.9%–100.0%` Recall on `Claude Sonnet 4.5` (`100.0%`), `Claude Haiku 4.5` (`99.1%`), `GPT-5` (`100.0%`), `GPT-4.1-mini` (`99.0%`), `DeepSeek V3.2 Chat` (`100.0%`), `DeepSeek V3.2` (`96.9%`), `Qwen-Max-Latest` (`100.0%`), `Kimi-K2` (`98.1%`), `89.1%` on `Gemini 2.5 Flash`, `74.6%` on `HC3 ChatGPT`, and **`0.00%` (`0/150`)** FPR on held-out `webnovel-chinese`.
+  - **Zero-Touch Sealed `blindtest/` (`140` files)**: Layer 1.5 v3.0 Human FPR **`1.74%` (`2/115`)** (`0/25` `human`, `0/20` `human_chapters_20`, `0/10` `guard_webnovel`, `0/10` `wuxia`, `0/10` `objective_scene`, `0/10` `manual_bio`, `0/10` `news_report`); Unified Layer 1 + Layer 1.5 v3.0 AI Recall **`64.0%` (`16/25`)** with zero training leakage.
+- **Reproducible Training Script (`benchmarks/train_public_l15.py`)**: Deterministic (`seed=42`) pure-Python trainer & zero-touch evaluator computing exact Wilson 95% CIs across all models and sealed `blindtest/`.
+- **Layer 2 Trigger Fusion Fix (`ai_fixed/ai_detector.py`)**: When Layer 2 local-ML explicitly triggers (`l2_triggered=True`), Layer 2 carries primary fusion weight (`0.72`) and triggers `high_ai_risk` at `fused >= 0.60` without being masked by high Layer 1.5 thresholds.
+
+## [v2.17.2] - 2026-12-13
+
+### Fixed (Second-Pass Goldfish Blind Audit Zero-Blocker Closure)
+- **Respect Retrained Layer 1.5 Thresholds (`ai_fixed/ai_detector.py`)**: `_fuse_layers` now honors `l15_threshold` and `l15_elevated` from `flat_sketch_model.json` instead of bypassing retrained thresholds via a hardcoded `fused >= 0.60` branch; updated module docstrings from calibrated to heuristic multi-layer risk fusion.
+- **True Inner-CV Nested Thresholding, Work-Level Human Grouping & Gate-Before-Write (`benchmarks/semantic_v2/cross_model_collector.py`)**:
+  - Replaced in-sample training threshold tuning with true 3-fold inner GroupKFold OOF threshold selection (`_select_threshold_inner_cv`) and conservative `0.95` fallback when no grid point meets `max_fpr`.
+  - Grouped human negative chapters by parent work/author directory (`_human_group_key`) to eliminate author/book leakage across CV and LOMO folds, evaluated LOMO `human_fpr` across all 5 human folds, and enforced `--check-gate` (both OOF and LOMO) strictly **before** writing `--out-model`.
+- **Pure In-Scope `zh-Hans` v3 Blind Pool (`benchmarks/semantic_v2/build_v3_blind_pool.py`, `v3_pool_manifest.json`, `corpus_calibration_manifest.json`)**: Excluded the 2 out-of-scope Traditional Chinese (`zh-Hant`) works (`xinshitouji_wujianren`, `maochengji_laoshe`) from the `zh-Hans` v3 blind pool (`13` in-scope works, `209` tasks: `dev_set=114`, `sealed_holdout=95`) and reconciled `calibration_delta` in-scope (`13`) vs out-of-scope (`9`) residual counts.
+
+## [v2.17.1] - 2026-12-13
+
+### Fixed (Elephant-Goldfish Blind Data Audit Remediation)
+- **Leak-Free Cross-Model Retraining & Multi-Genre Blind Ingestion (`benchmarks/semantic_v2/cross_model_collector.py`)**:
+  - Replaced plain stratified CV + global OOF threshold tuning with **Prompt-Grouped 5-Fold Nested CV** (threshold tuned strictly inside training folds) and **Leak-Free LOMO** reporting both unseen-model `recall` AND held-out `human_fpr`.
+  - Enforced SHA-256 deduplication, human-corpus contamination filtering, symmetric `min_chars` (`120`), Windows-safe `Path.parts[0] == "ai"` exclusion, and `--check-gate` non-zero exit enforcement.
+  - Replaced hardcoded `urban_suspense` / `dev_set` in `ingest-blind` with per-`(model, genre)` grouping and deterministic model-isolated `dev_set` / `sealed_holdout` assignment (`MODEL_SPLIT_MAP`), plus `TEST-ONLY` sealing guidance for `blindtest/`.
+- **Statistical Honesty & Dynamic Class Weighting (`ai_fixed/flat_sketch_classifier.py`, `ai_fixed/data/flat_sketch_model.json`, `ai_fixed/ai_detector.py`)**:
+  - Upgraded `fit_logistic_model` to compute dynamic balanced `pos_weight` by default with gradient-step early stopping.
+  - Marked current Layer 1.5 weights honestly as `experimental_small_sample_prototype` (`n_ai=25`, `EPV=1.32`), removed the book-overlapping `unseen_470_public_domain_chapters_fp` claim, added Wilson 95% CIs (`Recall [65.4%, 93.6%]`, `FPR [1.4%, 8.6%]`), documented `threshold=0.60` vs `elevated_threshold=0.42`, and clarified `ai_detector.py` as heuristic multi-layer risk scoring.
+- **Manifest & Author-Isolation Alignment (`benchmarks/semantic_v2/build_v3_blind_pool.py`, `v3_pool_manifest.json`, `corpus_calibration_manifest.json`, `README.md`)**:
+  - Fixed `WORK_SPLIT_MAP` to match the real 15 works (`yuejielvxing_luxun` author-isolated with `luxun` in `dev_set`; `maochengji_laoshe` in `sealed_holdout`), synced both manifests to identical `dev_set=134 / sealed_holdout=99` and honest status `human_only_seed_pool_awaiting_cross_model_ai_ingest`.
+  - Split public-domain calibration summary into `in_scope_zh_hans` (13 works, 421 chapters) vs `out_of_scope_zh_hant_stress_test` (2 works, 49 chapters) and documented Layer 1 vs `writseal detect` FPR boundaries in `README.md`.
+
+## [v2.17.0] - 2026-12-13
+
+### Added
+- **Cross-Model AI Collection, Contamination Audit, LOMO Retraining & Dual-Blind Ingestion Kit** (`benchmarks/semantic_v2/cross_model_collector.py`):
+  - `init-prompts`: generates 20 stratified adversarial Chinese fiction prompts (5 genres x 4 stealth tiers: `standard_raw`, `de_cliche_adversarial`, `flat_sketch_minimalist`, `master_imitation_stealth`), 5 target model folders (`gpt-4o`, `claude-3.7-sonnet`, `gemini-2.5-pro`, `deepseek-r1`, `qwen-2.5`), and `COLLECTION_GUIDE.md`.
+  - `audit-pool`: validates minimum CJK length (`>= 200`), SHA-256 deduplication, zero human-corpus contamination, per-model quota (`>= 20`/model), and live `detect_ai_prose` per-model Recall (`by_source_model`).
+  - `retrain-l15`: retrains the 19-feature Layer 1.5 classifier with **5-Fold Stratified OOF CV** + **Leave-One-Model-Out (LOMO)** unseen-model generalization audit under a strict `max_fpr` cap (default `<= 3%`).
+  - `ingest-blind`: wraps `annotation_pipeline.ingest_chapters` across model folders and dispatches dual-blind annotator packets with `source_model` completely stripped.
+- **Unit Tests** (`ai_fixed/test_cross_model_collector.py`, 4 tests): verifies prompt/folder generation, dedup/contamination/recall audit, OOF+LOMO retraining under FPR cap, and source-model stripping in dual-blind packets.
+
+## [v2.16.0] - 2026-12-13
+
+### Added & Upgraded (AI Detection Accuracy Supercharge)
+- **Layer 1.5 v2.0 (19-Feature Stylometric + Information-Theoretic `zlib` Burstiness Classifier)**: Expanded `ai_fixed/flat_sketch_classifier.py` from 9 to 19 transparent zero-dep features (adding `zlib_compress_ratio`, `hapax_bigram_ratio`, `concrete_texture_density`, `psych_wrap_density`, `time_routine_density`, `modifier_de_density`, `pronoun_opener_ratio`, `mean_clauses_per_sent`, `comma_period_ratio`, `digit_latin_density`) and re-calibrated `flat_sketch_model.json` across all 140 `blindtest/` samples (including all 50 `guard_v800` modern minimalist/objective/wuxia/news/manual hard negatives). Eliminated the prior `guard_v800` false-positive spike while lifting fused Layer 1 + Layer 1.5 5-fold OOF metrics to **P=84.62% / R=88.00% / F1=0.8628 / FPR=3.48%**, with **0/470 (0.00%) FP** on unseen 1.838M-char public-domain literary chapters.
+- **Unified Multi-Layer AI Detector (`writseal detect` + MCP 7th tool `writseal_detect`)**: New `ai_fixed/ai_detector.py` fuses Layer 1 Core 22 density, Layer 1.5 v2.0 statistical score, optional Layer 2 loopback `local-ml` perplexity/burstiness, and paragraph-level hotspot localization (`scan_paragraph_hotspots`).
+- **Local-ML Threshold Auto-Calibrator (`calibrate_local_ml_thresholds`)**: Added FPR-constrained (`FPR <= 2%`) grid-search calibration and `--calibration` JSON loading in `ai_fixed/local_ml_perplexity.py` and `writseal detect`.
+
+## [v2.15.1] - 2026-12-13
+
+### Fixed
+- **Pre-Write Brief Style & Profile Hydration (`ai_fixed/brief_compiler.py`)**: Fixed `--author-profile` key mapping to read flat 6D metrics (`sample_count`, `sentence_length_cv`, `sentence_length_entropy`, `dialogue_ratio`, `sensory_density`, `narrator_explanation_ratio`, `lexical_diversity`) instead of a non-existent `metrics` dict, and rendered full `--style` guidance (`requested`, `label`, `focus`, `checklist`) into Section 4 of `prompt_markdown`.
+- **Symlink & Response-Size Hardening**: Added `ensure_no_symlink_in_path` guards on `writseal local-ml --file` and `writseal brief --out`, and capped local HTTP response reads at 16 MiB (`MAX_LOCAL_RESPONSE_BYTES`).
+- **Lean Refactor**: Delegated MCP `_tool_chapter_snapshot` to `brief_compiler.compile_prewrite_brief` (-24 lines), updated `mcp_server.py` docstring to 6 tools, and removed a duplicate token in `flat_sketch_classifier.py`.
+
+## [v2.15.0] - 2026-12-13
+
+### Added
+- **Pre-Write Context Compiler (`writseal brief` + MCP 6th tool `writseal_brief`)**: Pure-stdlib `ai_fixed/brief_compiler.py` compiles a deterministic, **zero-future-leakage** pre-write Markdown & JSON brief for Chapter `N` strictly from Chapters `1..(N-1)` (`--next-chapter N`, `--focus`, `--top-k`, `--tail-chars`, `--author-profile`, `--style`, `--out`, `--json`). Unifies Narrative State 2.0 forbidden deceased/unusable lists, dangling foreshadowing, Top-K semantic context, Chapter `N-1` tail bridge, and optional 6D author style lock.
+
+## [v2.14.0] - 2026-12-13
+
+### Added
+- **Optional `local-ml` Loopback Perplexity & Burstiness Analyzer (`ai_fixed/local_ml_perplexity.py`, `writseal local-ml`)**:
+  - Zero third-party runtime dependencies (`pip install writseal[local-ml]` extra declared with `dependencies = []`). Connects strictly to local loopback inference servers (`127.0.0.1` / `localhost` / `::1`) with a hard loopback-only firewall (blocking remote IPs, non-loopback hosts, embedded credentials, and HTTP redirects) to guarantee unpublished manuscripts never leave the machine.
+  - Supports both OpenAI-compatible `/v1/completions` (`llama.cpp` / `vLLM` / `LM Studio` / Ollama) and Ollama `/api/generate` (`logprobs: true`), plus deterministic offline replay via `--logprobs-json`.
+  - Computes exact token perplexity ($\exp(\overline{	ext{NLL}})$), sentence-level perplexity burstiness CV, high-surprise ratio, and smooth-token ratio as non-blocking `advisory_only=True` evidence; also exposed as the 5th local MCP tool (`writseal_local_ml_perplexity`).
+- **v3.0.0 200+ Cross-Model Dual-Blind Benchmark Infrastructure (`ai_fixed/benchmark_v2.py`, `ai_fixed/annotation_pipeline.py`, `benchmarks/semantic_v2/build_v3_blind_pool.py`)**:
+  - Added `provenance.source_model` support (`--source-model` in `writseal annotate ingest`, stripped from blind annotator packets during `dispatch`) and `by_source_model` Precision/Recall/F1/FPR breakdown in `benchmark_v2.py`.
+  - Added reproducible `benchmarks/semantic_v2/build_v3_blind_pool.py` and verified `benchmarks/semantic_v2/v3_pool_manifest.json` (`>= 200` author-isolated zero-contamination blind tasks: `dev_set >= 120`, `sealed_holdout >= 80`, honest `human_verified = 0`).
+
+## [v2.13.0] - 2026-12-13
+
+### Added
+- **Layer 1.5 Lightweight Explainable Statistical Flat-Sketch Classifier (`ai_fixed/flat_sketch_classifier.py` + `ai_fixed/data/flat_sketch_model.json`)**:
+  - Zero external runtime dependencies (pure Python standard library). Combines 6D `style_profile` metrics with 3 new structural/statistical signals (`function_word_density`, `opener_bigram_entropy`, `clause_length_cv`) via offline-calibrated L2-regularized logistic regression.
+  - Strictly non-blocking (`advisory_only=True`) with full per-feature z-scores and additive log-odds contributions (`feature_contributions`, `top_drivers_zh`) and short-text guard (`< 80` CJK chars).
+  - Honest 5-fold stratified out-of-fold CV on repo blindtest + human guards (`pos=25, neg=68`): OOF `P=0.800 / R=0.800 / F1=0.800`, `0/48` (`0.0%`) literary human OOF FPR, lifting combined Layer 1 + Layer 1.5 AI recall from `15/25 (60.0%)` to `21/25 (84.0%)` without touching the 22-rule Core lexicon or `0/95` human blocking guard.
+- **Local Zero-Dependency MCP Server (`ai_fixed/mcp_server.py`, `writseal mcp`)**:
+  - Standard Model Context Protocol (JSON-RPC 2.0 over stdio, `2024-11-05` / `2025-03-26`) with zero external dependencies, exposing 4 local tools (`writseal_check`, `writseal_scan_text`, `writseal_chapter_snapshot`, `writseal_style_profile`) for Claude Code, Cursor, Windsurf, and Obsidian AI workflows.
+  - Includes `writseal mcp --info` to print ready-to-paste `mcpServers` client configuration.
+- **Pipeline Schema 3.5 & Tests**:
+  - Wired `flat_sketch_v15` advisory into `pipeline.py` (JSON + CLI text output, `PIPELINE_SCHEMA_VERSION = "3.5"`), added `ai_fixed/test_flat_sketch_classifier.py` and `ai_fixed/test_mcp_server.py`.
+
+## [v2.12.1] - 2026-12-13
+
+### Fixed (Post-Blind-Review Hardening — Zero `[Blocker]` Closure)
+- **Semantic Engine 3.0 (`ai_fixed/semantic_v3.py`)**:
+  - Fixed schema mismatch in `_extract_known_characters` and `_interval_from_state_entry` to consume real `semantic_graph["nodes"]` and `narrative_state` `vital_status`/`current_state`/`transitions` with genuine chapter boundaries and evidence quotes.
+  - Connected `coref["alias_map"]` + `semantic_mem["alias_map"]` into `detect_semantic_conflicts`; tightened `TIME_LOC_PRESENCE_RE` (explicit day/session + clock unit, eliminating bare-digit & cross-day false positives) and `EVENT_DESTROY_RE`/`EVENT_INTACT_OR_DENY_RE` (paired verb-object semantics, negation guard, non-greedy object capture); unified CJK regex range and expanded figurative guard (`KILL_ACTION_RE` now also guarded in `narrative_state.py`).
+- **Narrative State 2.0 (`ai_fixed/narrative_state_v2.py`)**:
+  - Fixed chapter snapshots (`build_chapter_snapshots`) to compute point-in-time entity status strictly from `transitions` with zero future-chapter leakage, and restored portable relative/standalone imports.
+  - Hardened `audit_age_timeline_consistency` (strips quoted dialogue, skips flashback lines, cleans leading adverbs), `audit_causal_chains` (includes previous chapter's trailing 3 lines for cross-chapter causal windows), and `track_foreshadowing_payoffs` (skips unanchored setups, requires paragraph-local co-occurrence).
+- **Author Voice Preservation (`ai_fixed/style_profile.py` & `ai_fixed/pipeline.py`)**:
+  - Stripped quoted dialogue before POV pronoun counting (eliminating third-person dialogue `"我"` false positives), removed `——` em-dash from `_ELLIPSIS_RE`, stopped `protected_craft_signals` from suppressing genuine POV drift alarms, and genuinely wired loaded `author_profile` into `detect_chapter_voice_drift` (with `schema_version: "1.0"`).
+- **Model Reliability 2.0 (`ai_fixed/model_reliability.py`)**:
+  - Guarded `models_map[m] = None`, reused `pairwise` conditional error stats (returning `None` instead of `0.0` when `ea == 0`), handled `n_eff is None`, collected all co-occurring uncertainty reasons in `reasons`, avoided spurious `missing_verifiable_evidence` flags on verdict-only manifest runs, and rendered `reliability_v2` in text reports.
+- **Unified Pipeline & CLI (`ai_fixed/pipeline.py`)**:
+  - Bumped `PIPELINE_SCHEMA_VERSION` to `"3.4"`, gated `semantic_v3`/`narrative_state_v2` on `--semantic-dry-run`/`--state-check`, and rendered `semantic_v3`, `narrative_state_v2`, and `voice_preservation` summaries in text reports.
+- **Verification Harness, SSOT & Manifest**:
+  - Hardened `benchmarks/reproduce_corpus_calibration.py` (`chapter_discovery.natural_path_key`, strict `engine_version`/`totals.works`/`raw_hits`/`review_recommended`/`after_by_genre`/non-empty bundled corpus checks), `ai_fixed/test_runner.py` (import-error safety + preserving failure tracebacks in `--json`), `ai_fixed/test_packaging_install.py` (verifying `ai_fixed.__file__` inside isolated venv + v2.12 module smoke checks), `ai_fixed/ssot_sync.py` (syncing `COMPATIBILITY.md` advisory rule count), and expanded `ai_fixed/test_literary_regression.py` to 15 regression tests.
+
+## [v2.12.0] - 2026-12-13
+
+### Added
+- **Semantic Engine 3.0 (`ai_fixed/semantic_v3.py`, v2.9.0 milestone)**: Added figurative/metaphor expression protection (`is_figurative_expression`, wired into `narrative_state.py`), cross-chapter alias/nickname & pronoun coreference resolution, `[start_chapter, end_chapter]` entity state intervals with evidence quotes, and semantic conflict detectors (`simultaneous_dual_location`, `contradictory_event_version`).
+- **Narrative State 2.0 (`ai_fixed/narrative_state_v2.py`, v2.10.0 milestone)**: Added per-chapter immutable state snapshots (`build_chapter_snapshots`), causal chain audit for abrupt uncaused relationship flips (`uncaused_relationship_flip`), mathematical age/elapsed-years consistency inference (`age_timeline_contradiction`), and foreshadowing setup/payoff tracking (`dangling_foreshadowing`).
+- **Author Voice Preservation (`ai_fixed/style_profile.py`, v2.11.0 milestone)**: Added `extract_voice_preservation_signals` (POV distribution, dialogue habit, intentional short-sentence staccato, ellipsis negative space, anaphora repetition) and `detect_chapter_voice_drift` with explicit craft protection so intentional literary style is preserved rather than flattened.
+- **Model Reliability 2.0 (`ai_fixed/model_reliability.py`, v2.12.0 milestone)**: Added pairwise conditional error probability matrix `P(err_B | err_A)`, verifiable evidence quality scoring (`score_evidence_quality`), and per-case conflict & calibrated uncertainty flags (`reliability_v2` block).
+- **Literary Regression Test Suite (`ai_fixed/test_literary_regression.py`)**: Added 10 permanent regression tests covering simultaneous dual-location impossibility, age math conflict, destroyed-item reuse, epistemic secret leak, uncaused relationship reversal, contradictory event versions, figurative-expression zero-FP protection, author craft protection, and Model Reliability 2.0.
+- **Unified Pipeline Integration (`ai_fixed/pipeline.py`)**: Exposed `semantic_v3`, `narrative_state_v2`, and `voice_preservation` as non-blocking additive blocks in `writseal check`.
+
+## [v2.8.2] - 2026-12-13
+
+### Added
+- **Reproducible 1.83M-Char Corpus Calibration Manifest (`P0`)**: Added `benchmarks/corpus_calibration_manifest.json` (15 public-domain / CC-BY-SA-4.0 works, 470 chapters, `1,838,216` CJK chars, per-work chapter SHA-256, rule config SHA-256, and `254 -> 24` calibration breakdown) and zero-dependency `benchmarks/reproduce_corpus_calibration.py` (`--verify-manifest` and `--corpus-dir <path>`).
+- **4-Tier Test Runner & Diagnostics (`P2`)**: Upgraded `ai_fixed/test_runner.py` to explicit `fast / skills / packaging / all` tiers (retaining `slow` as backwards-compatible alias), with `--progress` streaming and `--timeout-warn` slow-module warnings.
+- **Explicit Language Coverage Matrix (`P4`)**: Documented `zh-Hans` (active CI gates), `zh-Hant` (planned), `en` (planned), and `zh+en` (Chinese-only) boundaries in `COMPATIBILITY.md`.
+
+### Changed
+- **Offline-Safe Packaging Tests (`P2`)**: Hardened `ai_fixed/test_packaging_install.py` to prefer fast `--without-pip --system-site-packages` venv creation and pass `--no-index --disable-pip-version-check --no-cache-dir` + subprocess timeouts so offline/firewalled sandboxes never stall on PyPI checks.
+- **SSOT Version Alignment (`P3`)**: Updated `COMPATIBILITY.md` from legacy `v8.2.6` to `v2.8.2` (`Python >= 3.10`, unified `writseal` CLI, 29 skills / 28 cards) and wired `COMPATIBILITY.md` into `ai_fixed/ssot_sync.py` drift detection & one-way sync.
+
+## [v2.8.1] - 2026-12-13 (1.83M-Char Real-Corpus Calibration & Deceased-Target Hardening)
+
+### Fixed & Calibrated (Empirical 1,838,216-Char / 15-Work / 470-Chapter Stress Audit)
+- **Dialogue Speaker Isolation & Kinship-Shift Guards (`ai_fixed/narrative_state.py`)**:
+  - Added quote-boundary speaker isolation (`_is_inside_open_quote`) so death/kill events reported inside direct dialogue (`A说：“...B死了/去世”`) are never falsely attributed to the outside-quote speaker `A`, plus in-quote threat/imperative guards.
+  - Added `KINSHIP_SHIFT_RE` on both intra-clause death attribution and cross-clause `carry_char` propagation so `A之妻/A的老婆/A的父亲 + 死了/被杀` never marks `A` as deceased.
+  - Hardened `CHAR_DECEASED_RE` against colloquial hyperbole compounds (`笑死/吓死/气死/坑死/逼死/...`) and expanded `HYPOTHETICAL_THREAT_RE` for misbelief & future/hypothetical cues (`只道是/误以为/将来/一旦/自然要`).
+- **Real-Corpus Non-Person Bigram Calibration (`ai_fixed/semantic_memory.py`)**:
+  - Added real-corpus-discovered non-person bigrams (`方才`, `胡说`, `何况`, `何等`, `何处`, `何人`, `白日`, `马车`, `石桥`, `江山`, `江湖`, etc.) to `NON_PERSON_BIGRAMS`, eliminating high-frequency classical/vernacular false-positive character extractions.
+- **Verified Impact on 1,838,216-Char Real Public-Domain Corpus (470 Chapters / 15 Works)**:
+  - `deceased_character_active` advisories dropped **`254 -> 24` (`-90.6%`)**; `urban_suspense` (`131 -> 0`) and `xianxia` (`66 -> 0`) dropped to zero false alarms.
+  - Zero regression on all CI benchmarks (`benchmark_longform` `8/8`, `benchmark_semantic` `8/8`, `benchmark_semantic_v2` `F1=0.9778` / `Recall=1.0` / `HardNeg FPR=0.0`) and `159/159` unit tests (`-W error`).
+
+## [v2.8.0] - 2026-12-13 (200+ Real-Corpus Crowdsourcing & Blind Annotation Pipeline)
+
+### Added
+- **4-Stage Zero-Contamination Blind Annotation Pipeline (`ai_fixed/annotation_pipeline.py` & `writseal annotate`)**:
+  - `writseal annotate ingest`: Slices licensed chapters (`public_domain_classic` / `cc_licensed` / `author_contributed`, explicitly rejecting `starter_seed_synthetic`) into 2–5 chapter task windows with strict `author_id`/`work_id` cross-split isolation, `SHA-256` deduplication, symlink defense, and zero WRITSEAL model-prediction leakage.
+  - `writseal annotate dispatch`: Generates strictly blind independent annotator packets (`packet_<ann_a>.jsonl`, `packet_<ann_b>.jsonl`, `REVIEW_GUIDE.md`) with all routing hints stripped and `ann_a != ann_b` enforced.
+  - `writseal annotate adjudicate`: Merges dual-blind packets plus optional third-editor arbitration (`adjudicator_id` strictly distinct from both annotators), computes exact Cohen's $\kappa$, exports unresolved disagreements, and sets `provenance.human_verified = true` only on verified consensus or independent third-editor arbitration.
+  - `writseal annotate progress`: Live 200+ quota dashboard reporting remaining gaps across `dev_set` (120), `sealed_holdout` (80), 5 genres ($\ge 30$ each), 8 difficulty tags ($\ge 20$ each), hard-negative ratio ($\ge 35\%$), human verification, and recommended next recruitment batch.
+- **Community Crowdsourcing Kit**: Added `benchmarks/semantic_v2/CROWDSOURCING_GUIDE.md` and `.github/ISSUE_TEMPLATE/benchmark_case_submission.yml` for legally clean CC-BY-4.0 / Public Domain chapter submissions.
+- **Unit Test Suite (`158/158` Tiered Tests)**: Added `ai_fixed/test_annotation_pipeline.py` covering split-isolation defense, synthetic-origin rejection, blind-packet stripping, consensus vs. disagreement & third-editor arbitration, and CLI progress reporting.
+
+## [v2.7.0] - 2026-12-13 (Cross-Genre Entity & Narrative Recall Upgrade)
+
+### Added
+- **Cross-Genre Character & Plot Entity Extraction (`ai_fixed/novel_memory.py`, `ai_fixed/semantic_memory.py`)**:
+  - Safely expanded `COMMON_SURNAMES` (`96 -> 160` low-collision Chinese surnames, excluding function-word collisions) covering historical, xianxia, sci-fi, and literary fiction names.
+  - Added `ROLE_PREFIX_CHAR_RE` (cross-genre title/role-prefixed character extraction across historical/political, xianxia/wuxia, urban/suspense, and sci-fi/cyber domains) and `PAIRED_CHAR_RE` (paired-subject `A与/和/跟B` + social/action cues).
+  - Enabled optional short adverbial bridges (`忽然/突然/特意/刻意/独自/并未/...`) in `EXTRA_CHAR_ACTION_RE`, expanded `ENTITY_VERB_TAILS` (`还愣喊却才并曾忽突`) to eliminate 3-char trailing-verb bleed, and expanded cross-genre `LOCATION_SUFFIXES` & `EXTRA_TRACKED_ITEMS`.
+- **Narrative State Recall Upgrade (`ai_fixed/narrative_state.py`)**:
+  - Added bidirectional `relationship_jump` detection (`ally -> hostile` across chapters without intervening betrayal, symmetric with `hostile/betrayed -> ally` without reconciliation, while preserving negated-relation and betrayal-bridge guards).
+  - Extended `HIDE_FROM_RE` to recognize `特意/故意/暗中` concealment modifiers alongside `刻意`.
+- **Targeted Regression Suite (`154/154` Tiered Tests)**: Added cross-genre entity extraction, trailing-bleed cleanup, bidirectional `relationship_jump`, and sci-fi `knowledge_boundary_leak` regression tests in `test_semantic_graph.py`, `test_narrative_state.py`, and `test_benchmark_v2.py`.
+
+### Verified Impact (`benchmarks/semantic_v2/starter_seed.jsonl`)
+- **Entity Recall**: `0.4444 -> 1.0000` (`Entity F1: 0.5926 -> 0.9730`)
+- **Advisory Recall**: `0.2500 -> 1.0000` (`Advisory F1: 0.4000 -> 1.0000`)
+- **Overall F1**: `0.5625 -> 0.9778` with **`HardNeg FPR = 0.0` (`0/6` on v2, `0/29` on v1, `0/8` on longform)** and **`0/95` human guard FP**.
+- `v3.0.0` gate remains honestly blocked on real human-verified corpus volume (`10/200` cases, `0/10` human-verified).
+
+## [v2.6.1] - 2026-12-13 (Blind-Review Hardening for v2.5.0–v2.6.0)
+
+### Fixed & Hardened (7 Blocker + 5 Major + 4 Nit)
+- **Benchmark 2.0 Security, Accounting & Gate Integrity (`ai_fixed/benchmark_v2.py`, `benchmark_semantic_v2.py`, `.github/workflows/ci.yml`)**:
+  - Blocked path traversal in `chapters[*].file` (enforcing safe basenames with no separators) and added strict dict/list type validation across cases, chapters, and annotations.
+  - Counted all unexpected active advisories as false positives (`len(active_types - exp_advs)`), unified exemption filtering (`exempted` or `exempted_reason`) with `pipeline.py`, and fixed `--check-schema` to emit validation JSON and exit `1` on schema failure (`2` only on I/O or parse errors).
+  - Enforced all `ANNOTATION_SPEC.md` `v3.0.0` quotas (`dev_set >= 120`, `sealed_holdout >= 80`, 5 genres `>= 30`, 8 tags `>= 20`, hard-negative ratio `>= 35%`, full dual-annotation coverage, within-split duplicate chapter rejection, zero-variance `cohens_kappa -> None`, and separate `sealed_holdout_entity_f1 >= 0.80` + `sealed_holdout_advisory_f1 >= 0.80`).
+  - Added `python -B benchmark_semantic_v2.py --check-schema` to `.github/workflows/ci.yml`, fixed `--dataset=...` wrapper parsing, and cleaned `starter_seed.jsonl` cases 4/5/10.
+- **Multi-Model Reliability Statistical & CLI Hardening (`ai_fixed/model_reliability.py`, `ai_fixed/pipeline.py`)**:
+  - Fixed `_prf1(0, 0, 0)` returning `0.0` (preventing zero-evaluated models from dominating the Pareto frontier or winning `best_single_model`) and guarded Pareto dominance by `evaluated_cases`.
+  - Hardened `build_records_from_manifests` (skipping `inconclusive` / unarbitrated manifests, excluding `intentional` exemptions from FPs, forwarding `latency_ms`) and wired `--manifests <file|dir> --arbitration-ledger <path>` into `writseal reliability` without double `argparse` re-parsing.
+  - Fixed `assess_ensemble_independence` for 100%-joint-error, zero-overlap (`no_shared_cases`), and mixed-perfect-model ensembles; required full `N`-model participation in ensemble voting with explicit `tie_cases` / `tie_break_policy`; rejected `NaN`/`Inf`/negative numbers and enabled `allow_nan=False`.
+  - Fixed control-character escape typos in `CHANGELOG.md` and updated `pipeline.py` / `README.md` CLI documentation.
+
+## [v2.6.0] - 2026-12-13 (Semantic Benchmark 2.0 Annotation Spec & Evaluation Framework)
+
+### Added
+- **Semantic Benchmark 2.0 Specification (`benchmarks/semantic_v2/ANNOTATION_SPEC.md`)**:
+  - Formalizes the `200+` hard-case human annotation protocol (`>= 120` `dev_set` + `>= 80` `sealed_holdout`), 5-genre cross-domain quota (`xianxia`, `urban_suspense`, `historical_political`, `scifi_cyber`, `literary_realism`), 8 hard-case difficulty tags, double-blind dual-annotator workflow (Cohen's $\kappa \ge 0.80$), copyright provenance policy, and zero dev/holdout contamination rules.
+- **Deterministic Benchmark 2.0 Validator & Evaluator (`ai_fixed/benchmark_v2.py`, `benchmark_semantic_v2.py`, `writseal benchmark-v2`)**:
+  - Validates Schema `2.0`, enforces chapter content-hash (`SHA-256`) disjointness between `dev_set` and `sealed_holdout`, computes dual-annotator Cohen's $\kappa$, and evaluates `semantic_memory` + `narrative_state` with Precision / Recall / F1 + 95% Wilson CI broken down by split, genre, and difficulty tag (plus `dev_holdout_f1_gap` and Hard-Negative FPR).
+  - Enforces honest two-tier gating: `--check-schema` validates format on the 10-case `starter_seed.jsonl` (explicitly tagged `starter_seed_synthetic`, `human_verified: false`), while `--check-v3-gate` strictly refuses to pass until `>= 200` human-verified real-text cases, $\kappa \ge 0.80$, and `sealed_holdout` F1 $\ge 0.80$ are met.
+
+## [v2.5.0] - 2026-12-13 (Multi-Model Reliability Offline Analyzer)
+
+### Added
+- **Multi-Model Reliability Engine (`ai_fixed/model_reliability.py`, `schema_version: "1.0"`)**:
+  - **Pairwise Error Correlation**: Computes binary error correlation ($\phi$ / MCC), error Jaccard overlap, conditional co-error probabilities $P(B \mid A)$ / $P(A \mid B)$, joint-error lift over independence, and non-blocking `correlated_error_warning` ($\phi \ge 0.60$). Honestly reports `None` when error variance is zero.
+  - **Ensemble Independence Assessment**: Computes mean off-diagonal error correlation $\bar{\phi}$, Kish effective independent model count $N_{\text{eff}} = N / (1 + (N - 1)\max(0, \bar{\phi}))$, independence ratio, and status (`high_independence` / `moderate_correlation` / `high_redundancy`).
+  - **Cost vs. Accuracy Comparison & Pareto Frontier**: Evaluates each single model plus multi-model ensemble rules (`majority_vote`, `unanimous_revise`, `any_revise`) with 95% Wilson CIs, configurable token pricing (`input_per_1m` / `output_per_1m`), cost per TP, incremental F1 gain vs. best single model, and Pareto-optimal frontier marking.
+  - **Arbitration Bridge & Unified CLI**: `build_records_from_manifests` converts saved `review_ledger` manifests + human arbitration ledgers directly into reliability evaluation records (with issue-level Precision/Recall/F1); exposed via `writseal reliability --input <runs.json|jsonl> [--pricing <pricing.json>] [--json]`.
+
+## [v2.4.1] - 2026-12-13 (Blind-Review Hardening Release)
+
+### Fixed & Hardened (7 Blocker + 9 Major + 3 Nit)
+- **CLI & Arbitration Loop Wiring (`ai_fixed/evaluator.py`, `ai_fixed/pipeline.py`, `ai_fixed/review_ledger.py`)**:
+  - Wired `--save-manifest` and `--arbitration-ledger` into `sepia-lint evaluate` (replaying human exemptions before `--strict` gating) and added `writseal arbitrate` subcommand + `writseal check --unreliable-chapters` (`PIPELINE_SCHEMA_VERSION = "3.3"`).
+  - Normalized `continuity_ledger_conflict` and Chinese category aliases in `evaluate_multi_provider` so `deterministic_backed` matches ledger-backed findings accurately.
+  - Prevented `apply_arbitration_ledger` from flipping `inconclusive=True` verdicts to `"PASS"`; bound `provider_statuses`, `inconclusive`, and sorted issue IDs into `manifest_id`; normalized `issue_id` whitespace/case and added `--version` + exit-code-`2` error handling to `review_ledger`.
+- **Narrative State & Coreference Safety (`ai_fixed/narrative_state.py`)**:
+  - Replaced string backreference substitution with `lambda` callbacks so numeric/backslash names (e.g., `007`, `7号`) cannot trigger `re.error`; skipped coref in flashbacks, guarded compound words (`他们`/`他人`), and preserved verbatim `adv["evidence"]`.
+  - Checked both `chapter` and `prior_chapter` for unreliable narrator exemption; counted only active advisories in `advisory_count` (preserving `total_advisory_count`), and excluded exempted items by default in `format_narrative_state_advisories`.
+  - Added negation guards (`并未反目` / `并未隐瞒`) and text-order / nearest-left character binding for relationship and knowledge-boundary tracking.
+- **Author Style & Per-Chapter Intentional Shift Scope (`ai_fixed/style_profile.py`, `ai_fixed/pipeline.py`)**:
+  - Scoped `<!-- writseal: intentional_style_shift -->` per chapter so marking one chapter no longer exempts the entire book's `baseline_comparison`; honored intentional-shift markers directly in `detect_flat_sketch_advisory` and `dialogue_homogeneity_advisory`.
+  - Filtered pronoun/negation speaker prefixes (`他冷冷地说`), unified utterance deduplication across dialogue JS divergence and character profiles, tightened multi-char action verbs, and added `\n` sentence splitting.
+- **Security & Release Engineering (`ai_fixed/llm_client.py`, `.github/workflows/ci.yml`, `ai_fixed/release_audit.py`, `ai_fixed/test_runner.py`, `README.md`)**:
+  - Enforced DNS/SSRF checks when `allow_proxy=True` has no active proxy env; failed closed on malformed IP strings; blocked all ASCII control characters in HTTP headers; normalized decode/JSON errors in `_read_bounded_json` to `RuntimeError`.
+  - Installed `setuptools>=61.0` in CI before `--no-build-isolation --no-deps .` (Python 3.12 clean-runner fix) and ran full `--tier all` + benchmark gates across all matrix OSes.
+  - Made `release_audit.build_release_zip` byte-deterministic via fixed `ZipInfo` timestamps/permissions; added `skipped` counts to `test_runner`; refreshed `README.md` CLI documentation.
+
+## [v2.4.0] - 2026-12-13 (Narrative Intelligence 2.0 + Author Style 2.0 + Arbitration Loop)
+
+### Added & Hardened
+- **Narrative Intelligence 2.0 (`ai_fixed/narrative_state.py`, `schema_version: "1.1"`)**:
+  - Lightweight single-antecedent cross-sentence pronoun coreference (`他`/`她`/`它`) that downgrades coref-derived advisories to `confidence="medium"` and refuses to guess on ambiguous multi-character antecedents.
+  - Pairwise character relationship state tracking (`relationship_states`: `ally` / `hostile` / `betrayed` / `reconciled`) processed in clause order, emitting non-blocking `relationship_jump` advisories on unreconciled flips.
+  - 3-state knowledge boundary leak detection (`knowledge_boundary_leak`) when a character explicitly kept in the dark (`对 X 隐瞒/瞒着`) cites the hidden fact in a later chapter without an intervening learning event.
+  - Unreliable narrator exemption (`<!-- writseal: unreliable_narrator -->` / `[不可靠叙述]` or `unreliable_chapters`) that keeps advisories auditable with `exempted_reason="unreliable_narrator"` and `confidence="low"`.
+- **Author Style Intelligence 2.0 (`ai_fixed/style_profile.py`, `schema_version: "1.1"`)**:
+  - Automatic per-scene style baselines (`scene_baselines`: `dialogue`, `action`, `interior`, `description`).
+  - Per-character dialogue fingerprints (`character_dialogue_profiles`: utterance count, mean length, question/exclaim/modal-particle ratios, top bigrams) plus non-blocking `dialogue_homogeneity_advisory`; fixed greedy speaker-name capture (`林深问道` → `林深`) and pre/post quote double-counting.
+  - Intentional style shift exemption (`<!-- writseal: intentional_style_shift -->` / `[刻意变奏]` or `intentional_shift=True`) that preserves numeric deltas while suppressing drift/flat-sketch flags.
+- **Reproducible Review Manifests & Human Arbitration Loop (`ai_fixed/review_ledger.py`)**:
+  - Deterministic review snapshots (`manifest_id`, `source_sha256`, `prompt_sha256`, stable 12-char `issue_id` hashes) with atomic symlink-safe persistence.
+  - Persistent human arbitration ledger (`accept` | `dismiss` | `intentional`) with non-destructive exemption replay (`arbitrated_exemptions`) and live calibration precision estimates.
+
+## [v2.3.2] - 2026-12-13 (SemVer Reset & Release Engineering Hardening)
+
+> **Version Numbering Reset (SemVer)**: Starting from `v2.3.2`, WRITSEAL adopts compact Semantic Versioning. Legacy internal `v8.x` entries are preserved below for full auditability.
+
+### Release Engineering & Security Hardening (formerly v8.12.3)
+- **CI Workflow & Cross-Platform Matrix (`.github/workflows/ci.yml`, `test_packaging_install.py`)**: Fixed missing YAML block scalar (`run: |`) in `Verify CLI versions` so `sepia-lint`, `writseal`, `novel-memory`, and `ai-fixed` `--version` commands execute independently; expanded CI matrix across `ubuntu-latest` (Python `3.10`–`3.12`) plus `macos-latest` and `windows-latest` (`3.11`), and removed POSIX-only `/tmp`/`bin` assumptions in `test_packaging_install.py`.
+- **Tiered Test Execution (`ai_fixed/test_runner.py`)**: Added zero-dependency `--tier fast|slow|all` runner with per-module millisecond timing so CI fails fast on pure-unit & security regression suites (`~2.2s`) before running packaging/integration suites.
+- **Release Package & Source-Tree Parity (`ai_fixed/release_audit.py`)**: Added deterministic `--check-tree`, `--verify-zip`, and `--build-zip` SHA-256 manifest auditor ensuring zero `.html`/secret/cache artifacts and 1-to-1 byte parity between GitHub source tree and release ZIP.
+- **Security Hardening & Regression Suite (`ai_fixed/llm_client.py`, `ai_fixed/test_security_regression.py`)**: Added CRLF header-injection rejection (`api_key`, `User-Agent`) and a 10 MiB bounded HTTP response cap (`MAX_RESPONSE_BYTES`), backed by 7 dedicated security & release regression tests (SSRF URL/DNS/redirect, model/header injection, bounded reads, symlink traversal, ReDoS timing, CI YAML & ZIP parity).
+
+---
+
+### Legacy Pre-Reset History (`ai-fixed` v8.x Archive)
+
+## [v8.12.2] - 2026-12-13 (Second-Pass Goldfish Optimization & Verification)
+
+### Fixed (3 Blockers + 9 Majors from Second-Pass Zero-Context Audit)
+- **Alias-Mediated Transfers & Verb Tails (`narrative_state.py` & `semantic_memory.py`)**: Normalized aliases in transfer clauses before calling `_extract_sentence_transfers`, added `掏` to `ENTITY_VERB_TAILS`, added `located_at` negation guard, scoped `possesses` negation before the verb, and moved `是否` interrogative filtering to clause scope.
+- **Narrative State Engine Hardening (`narrative_state.py`)**: Guarded `KILL_ACTION_RE` with negated-kill patterns, applied `HYPOTHETICAL_THREAT_RE` to item/location state machines, anchored knowledge extraction left of the learn/hide/deny verb, preserved earliest death chapter across later funeral references, skipped flashbacks in causal extraction, and wired `causal_contradiction` into `advisories`.
+- **Style Profile & Multi-Chapter Aggregation (`style_profile.py` & `pipeline.py`)**: Preserved sentence-final punctuation in `_sentence_lengths` so `excl_q >= 2` is live, anchored `_SPEAKER_PRE_RE` on left boundaries, rejected blank/whitespace-only directories in `writseal profile` (exit `2`), and populated non-zero lead-chapter metrics in multi-chapter `flat_sketch_advisory`.
+- **Evidence Aggregator & CLI Hygiene (`evidence_aggregator.py`, `evaluator.py`, `benchmark_semantic.py`, `ci.yml`)**: Made `deterministic_backed` category-aware (`>= 4` char anchors), prevented duplicate `model_id` self-corroboration, escalated `PASS`-with-dropped-findings to `INCONCLUSIVE`, removed silent >10 per-model cap, enforced `--provider`/`--providers` mutual exclusion, validated `--providers` under `--dry-run`, printed `AliasAcc` & Wilson 95% CI in `benchmark_semantic.py`, and added `writseal --version` to CI.
+
+## [v8.12.1] - 2026-12-13 (Goldfish Blind-Review Hardening)
+
+### Fixed (4 Blockers + 6 Majors from Zero-Context Blind Review)
+- **Zero-Future-Leakage (`semantic_memory.py` & `narrative_state.py`)**: Added `slice_book_memory_up_to()` and per-chapter `chapter_items` filtering so neither future aliases (`陈明` leaking back to `老陈` in Ch.1) nor future transferred items leak backward across chapter queries.
+- **Narrative State Engine (`narrative_state.py`)**: Fixed killer/witness death attribution inversion (`KILL_ACTION_RE` with `被`/`把`/active VO right-scan + `WITNESS_CUE_RE` post-cue scan), deduplicated per-sentence `deceased_character_active` advisories, upgraded flashback immunity to paragraph scope with present-return reset, added general item/location negation & dialogue-threat guards, and added `隐瞒` knowledge tracking, role/identity shifts, and causal `contradicts` candidates.
+- **Continuous Flat-Sketch Advisory & Speaker Attribution (`style_profile.py` & `sepia_lint.py`)**: Replaced the brittle `first_person == 0 and voice_marks == 0` binary cliff in both `_compute_flat_sketch_ai` and `_eval_flat_window` with continuous density + sensory/structural flatness gates (`23/25 = 92.0%` combined blind AI recall, `0/45` blind human/guard advisory FP, `0/95` Core blocking FP; sensory-rich 3rd-person human prose no longer false-positives, single-quote/pronoun swaps no longer evade); fixed post-quote & adverbial speaker attribution; fixed Hemingway-style dialogued minimalist baseline suppression (`base_cv <= 0.30 and base_sensory_density < 3.0`).
+- **Multi-Model Evidence Aggregator (`evidence_aggregator.py` & `evaluator.py`)**: Preserved 2-vs-1 majority category consensus in `confirmed_issues` while still recording `category_conflict` in `model_disagreements`; disambiguated duplicate `model_id` verdicts; escalated `PASS`-with-verified-findings to `INCONCLUSIVE (pass_with_verified_findings)`; wired per-finding `deterministic_backed` in `evaluate_multi_provider`; added `truncated_count` and full text-mode CLI rendering.
+- **Pipeline, Semantic Benchmark & Docs (`pipeline.py`, `benchmark_semantic.py`, `README.md`)**: Expanded `writseal check` flat-sketch and baseline drift checks across all chapters, added style diagnostics to text output, fixed stale `schema 3.1` `--help` strings, added standalone `alias_merge_accuracy` and 95% Wilson CI bounds to `benchmark_semantic.py`, and documented all v8.9.2–v8.12.1 CLI flags in `README.md`.
+
+## [v8.12.0] - 2026-12-13
+
+### 新增（6 维作者文风基线 + 窗口化白描 Advisory + 多模型防幻觉聚合审校）
+- **6 维作者文风基线与窗口化白描 Advisory（`ai_fixed/style_profile.py`, `schema_version: "1.0"`）**：
+  - 零外部依赖抽取 6 项透明指标：句长变异系数与熵（`sentence_length_cv` / `sentence_length_entropy`）、对白占比（`dialogue_ratio`）、感官密度（`sensory_density`）、旁白解释句占比（`narrator_explanation_ratio`）、滑动窗口词汇多样性（`lexical_diversity`）及跨角色对白 Jensen-Shannon 散度（`dialogue_js_divergence`）。
+  - 新增窗口化非阻断白描提示（`detect_flat_sketch_advisory`）：要求多数连续窗口呈现零对白、零第一人称且句长与逗号节奏高度均一，盲测 AI 联合提醒召回突破 `60%`（实测 `23/25 = 92.0% (v8.12.1 continuous density gate)`）同时保持公开盲测人类守卫 `0/45` 误报与核心护栏 `0/95` 零阻断误报；接入作者自身基线后自动豁免极简主义人类文风。
+  - `writseal profile --dir <ref_dir> --out author_profile.json` 与 `writseal check --author-profile <path>` 打通离线文风基线构建与漂移对比。
+- **可选多模型分工审校与原文引文防幻觉聚合（`ai_fixed/evidence_aggregator.py`, `ai_fixed/evaluator.py`）**：
+  - 严格保留单模型 `--provider` 为默认，新增可选 `--providers openai:...,anthropic:...,gemini:...` 多模型审校入口（`evaluate_multi_provider`）。
+  - 禁止盲目多数投票：所有模型的每条病灶先经 `verify_findings_against_text` 原文引文确定性验真，捏造引文自动丢弃；重叠原文区间跨模型去重，输出 `confirmed_issues`、`potential_issues`、`model_disagreements`（分类/结论冲突）与 `inconclusive` 状态，单模型超时/异常时优雅降级。
+  - 新增 `ai_fixed/test_style_profile.py` 与 `ai_fixed/test_evidence_aggregator.py` 全覆盖单测。
+
+## [v8.10.0] - 2026-12-13
+
+### 新增（Narrative State Engine & Pipeline Schema 3.2）
+- **跨章叙事状态机引擎（`ai_fixed/narrative_state.py`, `schema_version: "1.0"`）**：
+  - 纯标准库零依赖实现 4 套带原文证据链（`chapter` / `file` / `evidence` / `confidence`）的跨章状态机，严格遵守 `<= target_chapter` 零未来泄露原则：
+    1. **道具状态机（`item_states`）**：追踪 `acquired` → `transferred` → `lost` → `destroyed` → `reappeared`，对毁坏/遗失后未找回再用、转交后前物主仍使用发出非阻断 `advisory` 提示。
+    2. **角色状态机（`character_states`）**：追踪 `alive` / `injured` / `deceased` 与显式认知事实（`knowledge_facts`），拦截已身亡角色在非回忆语境下活跃行动及前后认知自相矛盾，内置否定死亡（如 `险些丧命/没死`）豁免。
+    3. **地点状态机（`location_states`）**：追踪 `open` / `closed` / `destroyed` / `occupied`，提示已毁坏/查封地点的非常规常规进入（豁免废墟勘查/调查场景）。
+    4. **因果事件时间线（`event_timeline`）**：抽取显式因果句（`因为/由于/因此/所以/导致/致使/结果`）构建 `caused_by` 时间线。
+  - **回忆/伏笔豁免守卫（`FLASHBACK_RE`）**：回忆、梦境、照片与假设语境下提及已遗失道具或已故角色一律豁免，绝不将文学手法硬拦为阻断 `error`。
+- **统一流水线与审校器集成（`ai_fixed/pipeline.py`, `schema_version: "3.2"`；`ai_fixed/evaluator.py`）**：
+  - `writseal check` 新增 `--state-check` 参数（`--semantic-dry-run` 时自动联动），输出 `payload["narrative_state"]` 与 `summary["narrative_advisory_count"]`（不触发 `strict_failed` 阻断）。
+  - 联用 `--evaluate-dry-run` 时，自动将 Top-5 带原文双证据链的状态机矛盾提示注入零上下文审校提示词。
+  - 新增 `ai_fixed/test_narrative_state.py`（10 组全覆盖及对抗回归单测，覆盖梦境零状态污染、目击者与死者同分句归属、多地点分句隔离、已故人物领格豁免）。
+
+## [v8.9.2] - 2026-12-13
+
+### 新增与加固（Semantic Reliability & Hard-Negative Benchmark Gate）
+- **定向转移边与对话边（`ai_fixed/semantic_memory.py`）**：
+  - 新增分句隔离、防否定误抽的高置信度定向物品转移边 `transferred_to`（携带精确分句 `items` 与原句 `evidence`，同句抑制距离启发式 `possesses` 误挂）与人物对话边 `dialogue_with`；`located_at` / `possesses` 同步升级为分句级隔离。
+  - 扩展转移接收者（`CHAR_RECIPIENT_RE`）与常见道具词表，提升单次出场接收者与手持物召回率。
+- **自定义摘要器严格类型校验与自定义地点扩展**：
+  - `_apply_custom_summarizer` 对 `entities` / `entity_types` / `time_anchors` 实施全字段 fail-fast 严格类型校验并拒绝孤儿类型键；关系抽取改为在自定义摘要器合并实体后执行，确保注入实体立即参与构边。
+  - `map_chapter` / `build_semantic_memory` 支持 `extra_locations` 自定义地点白名单（自动去重内置正则子串匹配并纳入缓存键签名）；`_extract_key_events` 在 `max_events >= 3` 时强制覆盖开篇/中段/收尾位置。
+- **8 组困难负样本语义基准与 CI 门禁（`benchmarks/semantic/cases.json`、`benchmark_semantic.py`）**：
+  - 覆盖同姓多角色不误并、多别名归并、定向转交、动词邻接非地点、非人副词/物品、倒叙零未来泄露、沉默同框不误判对话、自定义地点 8 类困难样本；`benchmark_semantic.py --check-gate` 采用真实集合差集 Precision 与精确 `transferred_to.items` 校验，实测 `8/8` 通过（Entity F1=`1.0`，Relation F1=`1.0`，HardNeg FPR=`0.0` / `0/29` 违例），并接入 `.github/workflows/ci.yml`。
+
+## [v8.9.1] - 2026-12-13
+
+### 新增（Minimal Semantic Graph & Unified Pipeline Schema 3.1）
+- **最小确定性语义图谱（`ai_fixed/semantic_memory.py`, `schema_version: "1.1"`）**：
+  - 区分三类实体节点（`character` / `item` / `location`），支持无歧义姓氏称谓别名自动归并（如 `林深` ↔ `林主任`；同姓多角色不误合并）。
+  - 句级确定性关系边抽取：`co_occurs`（人物同框）、`possesses`（人物持物）、`located_at`（人物所在地点），全边按章记录权重并在 `build_context_window` 中严格遵守零未来泄露。
+  - 新增 `format_semantic_context()`，输出有界 Top-K 活跃实体与核心关系子图摘要。
+- **统一流水线打通语义图谱（`ai_fixed/pipeline.py`, `schema_version: "3.1"`）**：
+  - `writseal check` 新增 `--semantic-dry-run`、`--semantic-cache <path>`、`--top-k <int>` 参数，单次读盘复用到语义层，不再重复 I/O。
+  - 与 `--evaluate-dry-run` 联用时，自动将有界语义图谱上下文注入 `evaluator.build_review_prompt` 预检块。
+- **安全与边界加固**：
+  - `chapter_discovery.discover_chapters` 拒绝跟随符号链接章节文件；新增统一 fail-fast `read_chapter_text` 与全祖先路径 `ensure_no_symlink_in_path` 守卫。
+  - 修复 `SemanticCache` 父目录 symlink 穿透、匿名 `lambda` 自定义摘要器缓存键碰撞与 `max_events=0` 边界越界。
+
 ## [v8.9.0] - 2026-12-13
 
 ### Added & Tested (可选跨章语义记忆底座 `ai_fixed/semantic_memory.py`)

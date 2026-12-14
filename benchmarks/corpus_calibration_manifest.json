@@ -1,0 +1,316 @@
+{
+  "manifest_schema_version": "1.0",
+  "generated_date": "2026-12-13",
+  "engine_version": "2.21.0",
+  "lint_config_sha256": "b38c873087e4a6795d70db31a2f3b5f778949ae2548ecfb07202540955ec0e32",
+  "environment": {
+    "python_version": "3.11.2",
+    "platform": "Linux",
+    "external_dependencies": 0
+  },
+  "totals": {
+    "works": 15,
+    "chapters": 470,
+    "cjk_chars": 1838216,
+    "elapsed_sec": 8.989,
+    "throughput_chars_per_sec": 204493
+  },
+  "core_lint_summary": {
+    "review_recommended_chapters": 0,
+    "review_recommended_rate": 0.0,
+    "raw_hits": 537,
+    "hits_per_10k_chars": 2.921
+  },
+  "calibration_delta": {
+    "metric": "deceased_character_active",
+    "v2_8_0_before": 254,
+    "reduction_pct": 91.3,
+    "after_by_genre": {
+      "historical_political": 13,
+      "literary_realism": 0,
+      "scifi_cyber": 9,
+      "urban_suspense": 0,
+      "xianxia": 0
+    },
+    "changes_applied": [
+      "semantic_memory.NON_PERSON_BIGRAMS expanded (eliminated 方才/胡说 false-positive person nodes)",
+      "narrative_state._is_inside_open_quote quote-speaker isolation",
+      "narrative_state.KINSHIP_SHIFT_RE intra-clause & cross-clause guard",
+      "narrative_state.CHAR_DECEASED_RE colloquial hyperbole exclusion",
+      "narrative_state.HYPOTHETICAL_THREAT_RE misbelief/future-threat guard",
+      "semantic_v3.is_figurative_expression wired into narrative_state.py (eliminated remaining 2 literary_realism figurative FPs in 儒林外史: 24 -> 22)"
+    ],
+    "calibrated_after": 22,
+    "script_scope_note": "Both traditional-script (zh-Hant) Wikisource works (`xinshitouji_wujianren`, 40 ch, 9 residual hits; `maochengji_laoshe`, 9 ch, 0 residual hits) are out-of-scope robustness stress checks excluded from the in-scope zh-Hans v3 blind pool (`v3_pool_manifest.json`). In-scope zh-Hans residual deceased hits = 13.",
+    "in_scope_zh_hans_calibrated_after": 13,
+    "out_of_scope_zh_hant_calibrated_after": 9
+  },
+  "blind_pool_status": {
+    "total_tasks": 209,
+    "dev_set": 114,
+    "sealed_holdout": 95,
+    "works_ingested": 13,
+    "excluded_out_of_scope_zh_hant": [
+      "xinshitouji_wujianren",
+      "maochengji_laoshe"
+    ],
+    "human_verified": 0,
+    "source_model_counts": {
+      "human": 209
+    },
+    "status": "human_only_seed_pool_awaiting_cross_model_ai_ingest",
+    "manifest_ref": "benchmarks/semantic_v2/v3_pool_manifest.json"
+  },
+  "reproduction_commands": {
+    "verify_manifest_and_bundled_corpus": "python3 -B benchmarks/reproduce_corpus_calibration.py --verify-manifest",
+    "reproduce_full_1_83m_corpus": "python3 -B benchmarks/reproduce_corpus_calibration.py --corpus-dir <path/to/chapters_dir>"
+  },
+  "works": [
+    {
+      "work_id": "nahan_luxun",
+      "title": "呐喊",
+      "author": "鲁迅",
+      "genre": "literary_realism",
+      "source": "Project Gutenberg #27166",
+      "source_url": "https://www.gutenberg.org/ebooks/27166",
+      "license": "Public Domain",
+      "chapters": 6,
+      "cjk_chars": 17944,
+      "chapters_sha256": "6109fed4b7ff9649d67e08fa496518b8833475ccf0ed2a63435abce8b8757ba3",
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 9,
+      "deceased_character_active_after": 0
+    },
+    {
+      "work_id": "laocan_liue",
+      "title": "老残游记",
+      "author": "刘鹗",
+      "genre": "literary_realism",
+      "source": "Project Gutenberg #25124",
+      "source_url": "https://www.gutenberg.org/ebooks/25124",
+      "license": "Public Domain",
+      "chapters": 20,
+      "cjk_chars": 89443,
+      "chapters_sha256": "6cd57e267d4e1195c8226daef6207dd14de8ea007bba0058e108aa57f13b2abd",
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 21,
+      "deceased_character_active_after": 0
+    },
+    {
+      "work_id": "rulin_wujingzi",
+      "title": "儒林外史",
+      "author": "吴敬梓",
+      "genre": "literary_realism",
+      "source": "Project Gutenberg #24032",
+      "source_url": "https://www.gutenberg.org/ebooks/24032",
+      "license": "Public Domain",
+      "chapters": 40,
+      "cjk_chars": 190544,
+      "chapters_sha256": "1839a4c4cd06665e75566fab2ecda6e34ad1887103f7113fbf7b29b57cff15d5",
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 20,
+      "deceased_character_active_after": 0
+    },
+    {
+      "work_id": "guanchang_liboyuan",
+      "title": "官场现形记",
+      "author": "李宝嘉",
+      "genre": "literary_realism",
+      "source": "Project Gutenberg #54756",
+      "source_url": "https://www.gutenberg.org/ebooks/54756",
+      "license": "Public Domain",
+      "chapters": 50,
+      "cjk_chars": 256679,
+      "chapters_sha256": "d7948263d1cdfb1107ad2b43ec1373a9674f944973645744568c24bb05ffcc6d",
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 132,
+      "deceased_character_active_after": 0
+    },
+    {
+      "work_id": "sanguo_luoguanzhong",
+      "title": "三国志演义",
+      "author": "罗贯中",
+      "genre": "historical_political",
+      "source": "Project Gutenberg #23950",
+      "source_url": "https://www.gutenberg.org/ebooks/23950",
+      "license": "Public Domain",
+      "chapters": 40,
+      "cjk_chars": 158442,
+      "chapters_sha256": "0c05d557852623cf2eafec4b4230b76bffc17fc6d19275e2f3e1f8ff5fae439e",
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 21,
+      "deceased_character_active_after": 0
+    },
+    {
+      "work_id": "dongzhou_fengmenglong",
+      "title": "东周列国志",
+      "author": "冯梦龙",
+      "genre": "historical_political",
+      "source": "Project Gutenberg #25349",
+      "source_url": "https://www.gutenberg.org/ebooks/25349",
+      "license": "Public Domain",
+      "chapters": 28,
+      "cjk_chars": 120067,
+      "chapters_sha256": "d99fc14f1b8022f3eb9db663eff141d6669ab00743597fd1c58b10abd2f81180",
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 13,
+      "deceased_character_active_after": 0
+    },
+    {
+      "work_id": "suitang_churenhu",
+      "title": "隋唐演义",
+      "author": "褚人获",
+      "genre": "historical_political",
+      "source": "Project Gutenberg #23835",
+      "source_url": "https://www.gutenberg.org/ebooks/23835",
+      "license": "Public Domain",
+      "chapters": 40,
+      "cjk_chars": 188390,
+      "chapters_sha256": "3077198fce18eab868c5ec9eaa0d5cf4cf288dae984d17134e355e01433536e0",
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 53,
+      "deceased_character_active_after": 13
+    },
+    {
+      "work_id": "fengshen_luxixing",
+      "title": "封神演义",
+      "author": "许仲琳/陆西星",
+      "genre": "xianxia",
+      "source": "Project Gutenberg #23910",
+      "source_url": "https://www.gutenberg.org/ebooks/23910",
+      "license": "Public Domain",
+      "chapters": 7,
+      "cjk_chars": 30756,
+      "chapters_sha256": "1446db6ab072e852fbcf2dafca9a55d46f2f130668c302781dc083f112c7ee33",
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 9,
+      "deceased_character_active_after": 0
+    },
+    {
+      "work_id": "xiyou_wuchengen",
+      "title": "西游记",
+      "author": "吴承恩",
+      "genre": "xianxia",
+      "source": "Project Gutenberg #23962",
+      "source_url": "https://www.gutenberg.org/ebooks/23962",
+      "license": "Public Domain",
+      "chapters": 40,
+      "cjk_chars": 186885,
+      "chapters_sha256": "6b3355aac3c9186d8ba0cb44811d7b84d067f8da6b08a941fe5921f5aa68b35d",
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 35,
+      "deceased_character_active_after": 0
+    },
+    {
+      "work_id": "jinghuayuan_liruzhen",
+      "title": "镜花缘",
+      "author": "李汝珍",
+      "genre": "xianxia",
+      "source": "Project Gutenberg #25377",
+      "source_url": "https://www.gutenberg.org/ebooks/25377",
+      "license": "Public Domain",
+      "chapters": 50,
+      "cjk_chars": 163200,
+      "chapters_sha256": "8241b2ec56edbf67c169b5bc5f0c31be31c0f695a05c5d60fd8b89616cd7de44",
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 51,
+      "deceased_character_active_after": 0
+    },
+    {
+      "work_id": "jiuming_wujianren",
+      "title": "九命奇冤",
+      "author": "吴趼人",
+      "genre": "urban_suspense",
+      "source": "Project Gutenberg #25402",
+      "source_url": "https://www.gutenberg.org/ebooks/25402",
+      "license": "Public Domain",
+      "chapters": 36,
+      "cjk_chars": 102267,
+      "chapters_sha256": "e0f2a11c55bd0e1d51b08fe01a7e7ca8d44c5de93796ceff35867b4833a0706d",
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 44,
+      "deceased_character_active_after": 0
+    },
+    {
+      "work_id": "penggongan_tanmeng",
+      "title": "彭公案",
+      "author": "贪梦道人",
+      "genre": "urban_suspense",
+      "source": "Project Gutenberg #26970",
+      "source_url": "https://www.gutenberg.org/ebooks/26970",
+      "license": "Public Domain",
+      "chapters": 50,
+      "cjk_chars": 119784,
+      "chapters_sha256": "e0a0ee9cd68338bc3150e656d139e6037628610714dbbfa555d9dd03dd332661",
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 34,
+      "deceased_character_active_after": 0
+    },
+    {
+      "work_id": "xinshitouji_wujianren",
+      "title": "新石頭記",
+      "author": "吴趼人",
+      "genre": "scifi_cyber",
+      "source": "Chinese Wikisource",
+      "source_url": "https://zh.wikisource.org/wiki/新石頭記",
+      "license": "Public Domain / CC-BY-SA-4.0",
+      "chapters": 40,
+      "cjk_chars": 129589,
+      "chapters_sha256": "882bfed8241a240e35929481f6ad16ba25c0b1e60e509f8c99a8fce7cf8d9fb4",
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 55,
+      "deceased_character_active_after": 9
+    },
+    {
+      "work_id": "yuejielvxing_luxun",
+      "title": "月界旅行",
+      "author": "儒勒·凡尔纳 (鲁迅译)",
+      "genre": "scifi_cyber",
+      "source": "Chinese Wikisource",
+      "source_url": "https://zh.wikisource.org/wiki/月界旅行",
+      "license": "Public Domain / CC-BY-SA-4.0",
+      "chapters": 14,
+      "cjk_chars": 38618,
+      "chapters_sha256": "28cefc206f680f1146332873bc3a13131fe427d12858a37530e2eeb4beb2dd5a",
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 21,
+      "deceased_character_active_after": 0
+    },
+    {
+      "work_id": "maochengji_laoshe",
+      "title": "貓城記",
+      "author": "老舍",
+      "genre": "scifi_cyber",
+      "source": "Chinese Wikisource",
+      "source_url": "https://zh.wikisource.org/wiki/貓城記",
+      "license": "Public Domain / CC-BY-SA-4.0",
+      "chapters": 9,
+      "cjk_chars": 45608,
+      "chapters_sha256": "aedb26851924447a20bb58655d15b2e6d829ffae9908812ba5fdb2f80a118c2f",
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 19,
+      "deceased_character_active_after": 0
+    }
+  ],
+  "scope_breakdown": {
+    "in_scope_zh_hans": {
+      "works": 13,
+      "chapters": 421,
+      "cjk_chars": 1663019,
+      "core_lint_review_recommended": 0,
+      "core_lint_raw_hits": 463,
+      "note": "Classical/early-vernacular public-domain zh-Hans lower-bound FP stress test; not an in-domain modern web-novel FPR guarantee."
+    },
+    "out_of_scope_zh_hant_stress_test": {
+      "works": 2,
+      "work_ids": [
+        "xinshitouji_wujianren",
+        "maochengji_laoshe"
+      ],
+      "chapters": 49,
+      "cjk_chars": 175197,
+      "core_lint_review_recommended": 0,
+      "note": "Traditional Chinese (zh-Hant) works excluded from zh-Hans rule scope; retained separately for encoding/parser robustness stress checks."
+    }
+  }
+}

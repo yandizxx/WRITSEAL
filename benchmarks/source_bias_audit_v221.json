@@ -1,0 +1,287 @@
+{
+  "audit_version": "2.21.0",
+  "source_label_correlation_train": {
+    "cramers_v": 0.7746,
+    "nmi": 0.2308,
+    "chi2": 24246.3
+  },
+  "source_label_correlation_paired_subset": {
+    "cramers_v": 0.0188,
+    "nmi": 0.0001,
+    "chi2": 5.68
+  },
+  "source_label_correlation_test": {
+    "cramers_v": 0.5573,
+    "nmi": 0.1327,
+    "chi2": 5392.37
+  },
+  "source_purity_warning": "IMPROVED (PARTIALLY PAIRED): Combined train Cramér's V dropped from 1.0000 to 0.7746 (paired 6-domain DetectRL-X subset Cramér's V == 0.0188, 50/50 Human-vs-AI per domain). Legacy AnxForever sources remain single-label, so LOMO/LOSO and sealed blindtest remain mandatory.",
+  "source_purity_table": {
+    "C2": {
+      "count": 712,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "C3": {
+      "count": 708,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "C4": {
+      "count": 717,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "Human": {
+      "count": 804,
+      "ai_rate": 0.0,
+      "pure_label_shortcut": true
+    },
+    "auto_custom": {
+      "count": 555,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "auto_deepseek": {
+      "count": 557,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "auto_qwen": {
+      "count": 66,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "hc3_chatgpt": {
+      "count": 3972,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "hc3_human": {
+      "count": 6023,
+      "ai_rate": 0.0,
+      "pure_label_shortcut": true
+    },
+    "paired_detectrlx_Academic": {
+      "count": 2720,
+      "ai_rate": 0.5,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_News": {
+      "count": 2583,
+      "ai_rate": 0.5265,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_Novel": {
+      "count": 2715,
+      "ai_rate": 0.5009,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_SEO": {
+      "count": 2710,
+      "ai_rate": 0.5018,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_Webtext": {
+      "count": 2717,
+      "ai_rate": 0.5006,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_Wiki": {
+      "count": 2711,
+      "ai_rate": 0.5017,
+      "pure_label_shortcut": false
+    },
+    "parallel_Kimi-K2": {
+      "count": 613,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_claude-4-sonnet": {
+      "count": 42,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_claude-4.5-sonnet": {
+      "count": 49,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_claude-haiku-4-5-20251001": {
+      "count": 612,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_claude-sonnet-4-5": {
+      "count": 505,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_claude-sonnet-4-5-20250929": {
+      "count": 62,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_cursor2-gpt-5": {
+      "count": 618,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_deepseek-v3.2": {
+      "count": 623,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_deepseek-v3.2-chat": {
+      "count": 512,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_gemini-2.5-flash": {
+      "count": 603,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_gpt-4.1-mini": {
+      "count": 619,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "parallel_qwen-max-latest": {
+      "count": 450,
+      "ai_rate": 1.0,
+      "pure_label_shortcut": true
+    },
+    "pd_penggongan_tanmeng": {
+      "count": 50,
+      "ai_rate": 0.0,
+      "pure_label_shortcut": true
+    },
+    "pd_suitang_churenhu": {
+      "count": 40,
+      "ai_rate": 0.0,
+      "pure_label_shortcut": true
+    },
+    "thucnews": {
+      "count": 3739,
+      "ai_rate": 0.0,
+      "pure_label_shortcut": true
+    },
+    "webnovel_chinese": {
+      "count": 1000,
+      "ai_rate": 0.0,
+      "pure_label_shortcut": true
+    }
+  },
+  "blindtest_author_work_overlap": {
+    "blindtest_exact_sha256_overlap_in_train": 0,
+    "excluded_overlapping_public_domain_works": "All works/authors present in blindtest/human and blindtest/human_chapters_20 are excluded from training; only disjoint penggongan_tanmeng & suitang_churenhu are used."
+  },
+  "train_test_duplication_audit": {
+    "exact_sha256_train_test_overlap": 0,
+    "near_dup_sample_size": 1200,
+    "near_dup_jaccard_threshold": 0.4,
+    "near_dup_matches": 0,
+    "near_dup_rate": 0.0
+  },
+  "shortcut_vocabulary_audit": {
+    "audited_top_ngrams": 240,
+    "single_source_shortcut_count": 4,
+    "top_shortcuts": [
+      {
+        "ngram": "无忧",
+        "weight": 4.2139,
+        "dominant_source": "paired_detectrlx_SEO",
+        "concentration": 0.7081,
+        "doc_freq": 603
+      },
+      {
+        "ngram": "见表",
+        "weight": -4.0738,
+        "dominant_source": "paired_detectrlx_Academic",
+        "concentration": 0.7982,
+        "doc_freq": 218
+      },
+      {
+        "ngram": "若是",
+        "weight": -4.0437,
+        "dominant_source": "webnovel_chinese",
+        "concentration": 0.7575,
+        "doc_freq": 829
+      },
+      {
+        "ngram": "来的研",
+        "weight": 3.5713,
+        "dominant_source": "paired_detectrlx_Academic",
+        "concentration": 0.7878,
+        "doc_freq": 641
+      }
+    ]
+  },
+  "domain_shift_evaluation": {
+    "lomo_unseen_model_families": {
+      "unseen_claude_family": {
+        "val_threshold": 0.8,
+        "unseen_ai_samples": 197,
+        "flagged": 191,
+        "unseen_recall": 0.9695,
+        "wilson_95_ci": [
+          0.9352,
+          0.986
+        ]
+      },
+      "unseen_gpt_family": {
+        "val_threshold": 0.62,
+        "unseen_ai_samples": 1639,
+        "flagged": 296,
+        "unseen_recall": 0.1806,
+        "wilson_95_ci": [
+          0.1627,
+          0.2
+        ]
+      },
+      "unseen_deepseek_family": {
+        "val_threshold": 0.8,
+        "unseen_ai_samples": 279,
+        "flagged": 262,
+        "unseen_recall": 0.9391,
+        "wilson_95_ci": [
+          0.9046,
+          0.9616
+        ]
+      },
+      "unseen_gemini_family": {
+        "val_threshold": 0.76,
+        "unseen_ai_samples": 101,
+        "flagged": 86,
+        "unseen_recall": 0.8515,
+        "wilson_95_ci": [
+          0.7693,
+          0.9079
+        ]
+      }
+    },
+    "loso_unseen_human_genres": {
+      "unseen_genre_thucnews": {
+        "val_threshold": 0.92,
+        "unseen_human_samples": 929,
+        "fp": 6,
+        "unseen_fpr": 0.0065,
+        "wilson_95_ci": [
+          0.003,
+          0.014
+        ]
+      },
+      "unseen_genre_webnovel": {
+        "val_threshold": 0.79,
+        "unseen_human_samples": 150,
+        "fp": 3,
+        "unseen_fpr": 0.02,
+        "wilson_95_ci": [
+          0.0068,
+          0.0571
+        ]
+      }
+    }
+  }
+}

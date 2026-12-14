@@ -1,21 +1,17 @@
-# 多模型适配与实测状态表（COMPATIBILITY · v8.2.6）
+# 多模型适配、语言边界与实测状态表（COMPATIBILITY · v2.21.0）
 
-本文件记录大师 Skills `v8.2.6`（20 位作家技法包 + 8 套故事底层工具 + 2 个独立轻量 CLI（`sepia_lint.py` 套话定位器 + 可选 `novel_memory.py` 跨章查吃书））在 **Claude / GPT / Gemini** 三大平台上的加载方式、工具调用映射、已知行为差异与实测验证状态。
+本文件记录 **WRITSEAL (`v2.21.0`)**（**29 套 `SKILL.md` 作家技法包 + 28 张即用指令卡** + 零依赖确定性引擎统一 CLI：`writseal` / `sepia-lint` / `novel-memory` / `ai-fixed`）在 **Claude / GPT / Gemini / Ollama** 等平台上的加载方式、工具调用映射、语言覆盖边界与实测验证状态。
 
 > **诚实声明**：本仓库绝不用模拟数据冒充实测。凡当前离线沙盒未配置外部 API 密钥的平台，一律标明 **`未验证`**，并附上 1 分钟可复制本地实跑命令与对照表模板。
-
----
 
 ## 1. 平台适配矩阵（SKILL.md 触发与工具映射）
 
 | 维度 | Gemini（Gems / Agent Skills） | Claude（Claude Code / Projects） | GPT（Custom GPT / Projects / Codex） |
 | --- | --- | --- | --- |
 | **SKILL.md 触发机制** | 识别 YAML frontmatter 的 `name` 与 `description`，按触发词加载 `SKILL.md` | Claude Code 自动扫描 `.claude/skills/*/SKILL.md`；网页版通过 Projects 知识库手动附带 | Custom GPT / Projects 上传 `SKILL.md` 或 `01-小白复制即用指令卡/`，在系统指令中显式引用 |
-| **本地 CLI 执行工具** | `execute_bash` / 本地终端运行 `python3 -B ai_fixed/*.py` | `Bash` 工具 / 本地终端运行 `python3 -B ai_fixed/*.py` | Code Interpreter（需上传 `cli/` 与稿件）或本地终端运行 `python3 -B ai_fixed/*.py` |
-| **零依赖 CLI 兼容性** | Python 3.9+ 标准库直跑（无需 `pip install`） | Python 3.9+ 标准库直跑（无需 `pip install`） | Python 3.9+ 标准库直跑（无需 `pip install`） |
-| **已知文风漂移特征** | 未约束时容易堆砌氛围描写与柔和收尾；需用 `sepia_lint.py score` 卡住语言维 `<= 30` | 未约束时倾向文艺化总结与心理独白；建议在 `05_polish` 阶段强制跑四维检测 | 未约束时高频出现排比句、破折号解释与「终于明白」式升华；建议开启 `scan` 逐句删改 |
-
----
+| **本地 CLI 执行工具** | `execute_bash` / 本地终端运行 `writseal` 或 `python3 -B -m ai_fixed.pipeline` | `Bash` 工具 / 本地终端运行 `writseal` 或 `python3 -B -m ai_fixed.pipeline` | Code Interpreter（离线容器可直跑标准库）或本地终端运行 `writseal` |
+| **零依赖运行环境** | Python 3.10+ 标准库直跑（`dependencies = []`） | Python 3.10+ 标准库直跑（`dependencies = []`） | Python 3.10+ 标准库直跑（`dependencies = []`） |
+| **已知文风漂移特征** | 未约束时容易堆砌氛围描写与柔和收尾；建议结合 `sepia-lint score` 复核 | 未约束时倾向文艺化总结与心理独白；建议在润色阶段跑四维与文风基线检查 | 未约束时高频出现排比句、破折号解释与「终于明白」式升华；建议开启 `scan` 逐句复核 |
 
 ## 2. 三平台实测状态与预期对照表模板（同一 107 字原稿 × 20 位主样本 + 8 配方）
 
@@ -25,9 +21,18 @@
 | **Claude**（外部 API） | **未验证** | — | — | — | — | 离线环境无 `ANTHROPIC_API_KEY`，拒造模拟分；见下方本地实跑命令 |
 | **GPT**（外部 API） | **未验证** | — | — | — | — | 离线环境无 `OPENAI_API_KEY`，拒造模拟分；见下方本地实跑命令 |
 
----
+## 3. 语言覆盖边界（Language Scope Policy）
 
-## 3. 可复制本地实跑指南（20 位主样本 + 8 配方一键跑出三平台对照）
+WRITSEAL 绝不虚报多语种覆盖率。各语言/字形支持状态明确界定如下：
+
+| 语言 / 字形 | 当前状态 | 规则与基准覆盖说明 |
+| --- | --- | --- |
+| **简体中文（`zh-Hans`）** | **核心支持（已建 CI 门禁）** | 22 条核心套话/句式规则、1 条 advisory 规则、长篇叙事状态机与语义图谱均面向简体中文设计与测试。 |
+| **繁体中文（`zh-Hant`）** | **规划中（未纳入内置规则覆盖）** | 仅支持 UTF-8 无崩溃读取与基础标点切分；词表与称谓规则尚未做繁简映射，后续将建独立测试集。 |
+| **英文（`en`）** | **规划中（未纳入内置规则覆盖）** | 0 命中不会触发误报；英文文学套话与叙事实体需独立规则集与评测基准。 |
+| **中英混合（`zh+en`）** | **部分支持（仅中文片段生效）** | 中文句子按 `zh-Hans` 规则检查，英文词段默认静默放行，不保证跨语种指代消解。 |
+
+## 4. 可复制本地实跑指南（20 位主样本 + 8 配方一键跑出三平台对照）
 
 ```bash
 # 查看本地运行指南与模板
@@ -45,7 +50,7 @@ GEMINI_API_KEY=AIza... python3 -B ab_eval.py --provider gemini
 
 运行完成后将自动生成 `examples_<provider>/` 逐字稿件与 `cross_model_<provider>.json`（含每位作家与每套配方的 `ai_score`、`overall_craft` 与 `drift` 漂移标注），可直接回填上表提交社区对比。
 
-## v8.2.6 本地 A/B 对照实跑命令（无 Key 时静态对照，绝不伪造在线分数）
+## `v2.21.0` 本地 A/B 对照实跑命令（无 Key 时静态对照，绝不伪造在线分数）
 
 ```bash
 python3 -B ab_eval.py

@@ -1,0 +1,42 @@
+{
+  "schema_version": "2.0",
+  "engine_version": "2.19.0",
+  "total_tasks": 209,
+  "split_counts": {
+    "dev_set": 114,
+    "sealed_holdout": 95
+  },
+  "genre_counts": {
+    "historical_political": 54,
+    "literary_realism": 57,
+    "scifi_cyber": 7,
+    "urban_suspense": 43,
+    "xianxia": 48
+  },
+  "source_model_counts": {
+    "human": 209
+  },
+  "human_verified": 0,
+  "v3_quota_targets": {
+    "total_cases": 200,
+    "dev_set": 120,
+    "sealed_holdout": 80,
+    "per_genre_min": 30,
+    "per_tag_min": 20,
+    "cohens_kappa_min": 0.8
+  },
+  "remaining_cross_model_slots": [
+    "gpt-4o",
+    "claude-3.7-sonnet",
+    "gemini-2.5-pro",
+    "deepseek-r1",
+    "qwen-2.5"
+  ],
+  "pool_sha256": "aa2e476427e07d1015b053c3b578303f05eb4fbe112573a03744a8c50a39b6ca",
+  "status": "human_only_seed_pool_awaiting_cross_model_ai_ingest",
+  "works_ingested": 13,
+  "excluded_out_of_scope_zh_hant": [
+    "xinshitouji_wujianren",
+    "maochengji_laoshe"
+  ]
+}

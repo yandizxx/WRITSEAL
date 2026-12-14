@@ -1,0 +1,1422 @@
+{
+  "protocol": {
+    "seed": 42,
+    "max_val_fpr": 0.01,
+    "train_rows": 25190,
+    "train_cjk_chars": 15602799,
+    "val_rows": 6000,
+    "test_rows": 5797,
+    "blindtest_rows": 140,
+    "threshold_tuned_on_test": false
+  },
+  "models": {
+    "A_char_ngram_only": {
+      "val_calibration": {
+        "threshold": 0.82,
+        "n": 6000,
+        "tp": 2538,
+        "fp": 26,
+        "fn": 600,
+        "tn": 2836,
+        "precision": 0.9899,
+        "precision_ci": [
+          0.9852,
+          0.9931
+        ],
+        "recall": 0.8088,
+        "recall_ci": [
+          0.7947,
+          0.8222
+        ],
+        "f1": 0.8902,
+        "fpr": 0.0091,
+        "fpr_ci": [
+          0.0062,
+          0.0133
+        ]
+      },
+      "model_name": "A_char_ngram_only",
+      "public_test_overall": {
+        "n": 5797,
+        "tp": 2566,
+        "fp": 27,
+        "fn": 526,
+        "tn": 2678,
+        "precision": 0.9896,
+        "precision_ci": [
+          0.9849,
+          0.9928
+        ],
+        "recall": 0.8299,
+        "recall_ci": [
+          0.8162,
+          0.8427
+        ],
+        "f1": 0.9027,
+        "fpr": 0.01,
+        "fpr_ci": [
+          0.0069,
+          0.0145
+        ]
+      },
+      "public_test_by_source": {
+        "human:Human": {
+          "count": 150,
+          "flagged": 2,
+          "rate": 0.0133,
+          "wilson_95_ci": [
+            0.0037,
+            0.0473
+          ]
+        },
+        "human:hc3_human": {
+          "count": 1510,
+          "flagged": 23,
+          "rate": 0.0152,
+          "wilson_95_ci": [
+            0.0102,
+            0.0228
+          ]
+        },
+        "human:thucnews": {
+          "count": 1045,
+          "flagged": 2,
+          "rate": 0.0019,
+          "wilson_95_ci": [
+            0.0005,
+            0.007
+          ]
+        },
+        "ai:C2": {
+          "count": 211,
+          "flagged": 93,
+          "rate": 0.4408,
+          "wilson_95_ci": [
+            0.3754,
+            0.5082
+          ]
+        },
+        "ai:C3": {
+          "count": 166,
+          "flagged": 148,
+          "rate": 0.8916,
+          "wilson_95_ci": [
+            0.8351,
+            0.9303
+          ]
+        },
+        "ai:C4": {
+          "count": 227,
+          "flagged": 185,
+          "rate": 0.815,
+          "wilson_95_ci": [
+            0.7594,
+            0.8601
+          ]
+        },
+        "ai:auto_custom": {
+          "count": 85,
+          "flagged": 82,
+          "rate": 0.9647,
+          "wilson_95_ci": [
+            0.9013,
+            0.9879
+          ]
+        },
+        "ai:auto_deepseek": {
+          "count": 87,
+          "flagged": 83,
+          "rate": 0.954,
+          "wilson_95_ci": [
+            0.8877,
+            0.982
+          ]
+        },
+        "ai:hc3_chatgpt": {
+          "count": 1365,
+          "flagged": 1042,
+          "rate": 0.7634,
+          "wilson_95_ci": [
+            0.7401,
+            0.7852
+          ]
+        },
+        "ai:parallel_Kimi-K2": {
+          "count": 107,
+          "flagged": 105,
+          "rate": 0.9813,
+          "wilson_95_ci": [
+            0.9344,
+            0.9949
+          ]
+        },
+        "ai:parallel_claude-haiku-4-5-20251001": {
+          "count": 112,
+          "flagged": 112,
+          "rate": 1.0,
+          "wilson_95_ci": [
+            0.9668,
+            1.0
+          ]
+        },
+        "ai:parallel_claude-sonnet-4-5": {
+          "count": 62,
+          "flagged": 62,
+          "rate": 1.0,
+          "wilson_95_ci": [
+            0.9417,
+            1.0
+          ]
+        },
+        "ai:parallel_cursor2-gpt-5": {
+          "count": 74,
+          "flagged": 74,
+          "rate": 1.0,
+          "wilson_95_ci": [
+            0.9507,
+            1.0
+          ]
+        },
+        "ai:parallel_deepseek-v3.2": {
+          "count": 129,
+          "flagged": 125,
+          "rate": 0.969,
+          "wilson_95_ci": [
+            0.923,
+            0.9879
+          ]
+        },
+        "ai:parallel_deepseek-v3.2-chat": {
+          "count": 63,
+          "flagged": 63,
+          "rate": 1.0,
+          "wilson_95_ci": [
+            0.9425,
+            1.0
+          ]
+        },
+        "ai:parallel_gemini-2.5-flash": {
+          "count": 101,
+          "flagged": 91,
+          "rate": 0.901,
+          "wilson_95_ci": [
+            0.8273,
+            0.9453
+          ]
+        },
+        "ai:parallel_gpt-4.1-mini": {
+          "count": 200,
+          "flagged": 198,
+          "rate": 0.99,
+          "wilson_95_ci": [
+            0.9643,
+            0.9973
+          ]
+        },
+        "ai:parallel_qwen-max-latest": {
+          "count": 68,
+          "flagged": 68,
+          "rate": 1.0,
+          "wilson_95_ci": [
+            0.9465,
+            1.0
+          ]
+        }
+      },
+      "public_test_by_length": {
+        "80-299": {
+          "n": 2976,
+          "tp": 1043,
+          "fp": 22,
+          "fn": 377,
+          "tn": 1534,
+          "precision": 0.9793,
+          "precision_ci": [
+            0.9689,
+            0.9863
+          ],
+          "recall": 0.7345,
+          "recall_ci": [
+            0.7109,
+            0.7568
+          ],
+          "f1": 0.8394,
+          "fpr": 0.0141,
+          "fpr_ci": [
+            0.0094,
+            0.0213
+          ]
+        },
+        "300-799": {
+          "n": 1502,
+          "tp": 617,
+          "fp": 4,
+          "fn": 131,
+          "tn": 750,
+          "precision": 0.9936,
+          "precision_ci": [
+            0.9836,
+            0.9975
+          ],
+          "recall": 0.8249,
+          "recall_ci": [
+            0.796,
+            0.8504
+          ],
+          "f1": 0.9014,
+          "fpr": 0.0053,
+          "fpr_ci": [
+            0.0021,
+            0.0136
+          ]
+        },
+        "800-1499": {
+          "n": 966,
+          "tp": 641,
+          "fp": 0,
+          "fn": 18,
+          "tn": 307,
+          "precision": 1.0,
+          "precision_ci": [
+            0.994,
+            1.0
+          ],
+          "recall": 0.9727,
+          "recall_ci": [
+            0.9572,
+            0.9827
+          ],
+          "f1": 0.9862,
+          "fpr": 0.0,
+          "fpr_ci": [
+            0.0,
+            0.0124
+          ]
+        },
+        "1500+": {
+          "n": 353,
+          "tp": 265,
+          "fp": 1,
+          "fn": 0,
+          "tn": 87,
+          "precision": 0.9962,
+          "precision_ci": [
+            0.979,
+            0.9993
+          ],
+          "recall": 1.0,
+          "recall_ci": [
+            0.9857,
+            1.0
+          ],
+          "f1": 0.9981,
+          "fpr": 0.0114,
+          "fpr_ci": [
+            0.002,
+            0.0616
+          ]
+        }
+      },
+      "webnovel_heldout_fpr": {
+        "samples": 150,
+        "fp": 0,
+        "fpr": 0.0,
+        "wilson_95_ci": [
+          0.0,
+          0.025
+        ]
+      },
+      "sealed_blindtest": {
+        "n": 140,
+        "tp": 8,
+        "fp": 3,
+        "fn": 17,
+        "tn": 112,
+        "precision": 0.7273,
+        "precision_ci": [
+          0.4344,
+          0.9025
+        ],
+        "recall": 0.32,
+        "recall_ci": [
+          0.1721,
+          0.5159
+        ],
+        "f1": 0.4444,
+        "fpr": 0.0261,
+        "fpr_ci": [
+          0.0089,
+          0.0739
+        ],
+        "per_subfolder": {
+          "ai": "8/25",
+          "guard_business": "1/10",
+          "guard_v800/hemingway_minimalist": "1/10",
+          "guard_v800/manual_bio": "0/10",
+          "guard_v800/news_report": "0/10",
+          "guard_v800/objective_scene": "1/10",
+          "guard_v800/wuxia": "0/10",
+          "guard_webnovel": "0/10",
+          "human": "0/25",
+          "human_chapters_20": "0/20"
+        }
+      }
+    },
+    "B_stylo_19_only": {
+      "val_calibration": {
+        "threshold": 0.94,
+        "n": 6000,
+        "tp": 87,
+        "fp": 28,
+        "fn": 3051,
+        "tn": 2834,
+        "precision": 0.7565,
+        "precision_ci": [
+          0.6706,
+          0.8258
+        ],
+        "recall": 0.0277,
+        "recall_ci": [
+          0.0225,
+          0.0341
+        ],
+        "f1": 0.0535,
+        "fpr": 0.0098,
+        "fpr_ci": [
+          0.0068,
+          0.0141
+        ]
+      },
+      "model_name": "B_stylo_19_only",
+      "public_test_overall": {
+        "n": 5797,
+        "tp": 65,
+        "fp": 21,
+        "fn": 3027,
+        "tn": 2684,
+        "precision": 0.7558,
+        "precision_ci": [
+          0.6554,
+          0.8344
+        ],
+        "recall": 0.021,
+        "recall_ci": [
+          0.0165,
+          0.0267
+        ],
+        "f1": 0.0409,
+        "fpr": 0.0078,
+        "fpr_ci": [
+          0.0051,
+          0.0118
+        ]
+      },
+      "public_test_by_source": {
+        "human:Human": {
+          "count": 150,
+          "flagged": 1,
+          "rate": 0.0067,
+          "wilson_95_ci": [
+            0.0012,
+            0.0368
+          ]
+        },
+        "human:hc3_human": {
+          "count": 1510,
+          "flagged": 3,
+          "rate": 0.002,
+          "wilson_95_ci": [
+            0.0007,
+            0.0058
+          ]
+        },
+        "human:thucnews": {
+          "count": 1045,
+          "flagged": 17,
+          "rate": 0.0163,
+          "wilson_95_ci": [
+            0.0102,
+            0.0259
+          ]
+        },
+        "ai:C2": {
+          "count": 211,
+          "flagged": 2,
+          "rate": 0.0095,
+          "wilson_95_ci": [
+            0.0026,
+            0.0339
+          ]
+        },
+        "ai:C3": {
+          "count": 166,
+          "flagged": 4,
+          "rate": 0.0241,
+          "wilson_95_ci": [
+            0.0094,
+            0.0603
+          ]
+        },
+        "ai:C4": {
+          "count": 227,
+          "flagged": 4,
+          "rate": 0.0176,
+          "wilson_95_ci": [
+            0.0069,
+            0.0444
+          ]
+        },
+        "ai:auto_custom": {
+          "count": 85,
+          "flagged": 6,
+          "rate": 0.0706,
+          "wilson_95_ci": [
+            0.0328,
+            0.1456
+          ]
+        },
+        "ai:auto_deepseek": {
+          "count": 87,
+          "flagged": 1,
+          "rate": 0.0115,
+          "wilson_95_ci": [
+            0.002,
+            0.0623
+          ]
+        },
+        "ai:hc3_chatgpt": {
+          "count": 1365,
+          "flagged": 29,
+          "rate": 0.0212,
+          "wilson_95_ci": [
+            0.0148,
+            0.0303
+          ]
+        },
+        "ai:parallel_Kimi-K2": {
+          "count": 107,
+          "flagged": 1,
+          "rate": 0.0093,
+          "wilson_95_ci": [
+            0.0017,
+            0.051
+          ]
+        },
+        "ai:parallel_claude-haiku-4-5-20251001": {
+          "count": 112,
+          "flagged": 9,
+          "rate": 0.0804,
+          "wilson_95_ci": [
+            0.0429,
+            0.1457
+          ]
+        },
+        "ai:parallel_claude-sonnet-4-5": {
+          "count": 62,
+          "flagged": 2,
+          "rate": 0.0323,
+          "wilson_95_ci": [
+            0.0089,
+            0.1102
+          ]
+        },
+        "ai:parallel_cursor2-gpt-5": {
+          "count": 74,
+          "flagged": 1,
+          "rate": 0.0135,
+          "wilson_95_ci": [
+            0.0024,
+            0.0727
+          ]
+        },
+        "ai:parallel_deepseek-v3.2": {
+          "count": 129,
+          "flagged": 1,
+          "rate": 0.0078,
+          "wilson_95_ci": [
+            0.0014,
+            0.0426
+          ]
+        },
+        "ai:parallel_deepseek-v3.2-chat": {
+          "count": 63,
+          "flagged": 1,
+          "rate": 0.0159,
+          "wilson_95_ci": [
+            0.0028,
+            0.0846
+          ]
+        },
+        "ai:parallel_gemini-2.5-flash": {
+          "count": 101,
+          "flagged": 0,
+          "rate": 0.0,
+          "wilson_95_ci": [
+            0.0,
+            0.0366
+          ]
+        },
+        "ai:parallel_gpt-4.1-mini": {
+          "count": 200,
+          "flagged": 2,
+          "rate": 0.01,
+          "wilson_95_ci": [
+            0.0027,
+            0.0357
+          ]
+        },
+        "ai:parallel_qwen-max-latest": {
+          "count": 68,
+          "flagged": 0,
+          "rate": 0.0,
+          "wilson_95_ci": [
+            0.0,
+            0.0535
+          ]
+        }
+      },
+      "public_test_by_length": {
+        "80-299": {
+          "n": 2976,
+          "tp": 27,
+          "fp": 4,
+          "fn": 1393,
+          "tn": 1552,
+          "precision": 0.871,
+          "precision_ci": [
+            0.7115,
+            0.9487
+          ],
+          "recall": 0.019,
+          "recall_ci": [
+            0.0131,
+            0.0275
+          ],
+          "f1": 0.0372,
+          "fpr": 0.0026,
+          "fpr_ci": [
+            0.001,
+            0.0066
+          ]
+        },
+        "300-799": {
+          "n": 1502,
+          "tp": 17,
+          "fp": 5,
+          "fn": 731,
+          "tn": 749,
+          "precision": 0.7727,
+          "precision_ci": [
+            0.5656,
+            0.8988
+          ],
+          "recall": 0.0227,
+          "recall_ci": [
+            0.0142,
+            0.0361
+          ],
+          "f1": 0.0442,
+          "fpr": 0.0066,
+          "fpr_ci": [
+            0.0028,
+            0.0154
+          ]
+        },
+        "800-1499": {
+          "n": 966,
+          "tp": 12,
+          "fp": 8,
+          "fn": 647,
+          "tn": 299,
+          "precision": 0.6,
+          "precision_ci": [
+            0.3866,
+            0.7812
+          ],
+          "recall": 0.0182,
+          "recall_ci": [
+            0.0104,
+            0.0316
+          ],
+          "f1": 0.0353,
+          "fpr": 0.0261,
+          "fpr_ci": [
+            0.0133,
+            0.0506
+          ]
+        },
+        "1500+": {
+          "n": 353,
+          "tp": 9,
+          "fp": 4,
+          "fn": 256,
+          "tn": 84,
+          "precision": 0.6923,
+          "precision_ci": [
+            0.4237,
+            0.8732
+          ],
+          "recall": 0.034,
+          "recall_ci": [
+            0.018,
+            0.0633
+          ],
+          "f1": 0.0647,
+          "fpr": 0.0455,
+          "fpr_ci": [
+            0.0178,
+            0.1111
+          ]
+        }
+      },
+      "webnovel_heldout_fpr": {
+        "samples": 150,
+        "fp": 0,
+        "fpr": 0.0,
+        "wilson_95_ci": [
+          0.0,
+          0.025
+        ]
+      },
+      "sealed_blindtest": {
+        "n": 140,
+        "tp": 0,
+        "fp": 2,
+        "fn": 25,
+        "tn": 113,
+        "precision": 0.0,
+        "precision_ci": [
+          0.0,
+          0.6576
+        ],
+        "recall": 0.0,
+        "recall_ci": [
+          0.0,
+          0.1332
+        ],
+        "f1": 0.0,
+        "fpr": 0.0174,
+        "fpr_ci": [
+          0.0048,
+          0.0612
+        ],
+        "per_subfolder": {
+          "ai": "0/25",
+          "guard_business": "0/10",
+          "guard_v800/hemingway_minimalist": "1/10",
+          "guard_v800/manual_bio": "0/10",
+          "guard_v800/news_report": "0/10",
+          "guard_v800/objective_scene": "0/10",
+          "guard_v800/wuxia": "1/10",
+          "guard_webnovel": "0/10",
+          "human": "0/25",
+          "human_chapters_20": "0/20"
+        }
+      }
+    },
+    "C_ngram_plus_stylo_19": {
+      "val_calibration": {
+        "threshold": 0.8,
+        "n": 6000,
+        "tp": 2647,
+        "fp": 22,
+        "fn": 491,
+        "tn": 2840,
+        "precision": 0.9918,
+        "precision_ci": [
+          0.9876,
+          0.9946
+        ],
+        "recall": 0.8435,
+        "recall_ci": [
+          0.8304,
+          0.8558
+        ],
+        "f1": 0.9117,
+        "fpr": 0.0077,
+        "fpr_ci": [
+          0.0051,
+          0.0116
+        ]
+      },
+      "model_name": "C_ngram_plus_stylo_19",
+      "public_test_overall": {
+        "n": 5797,
+        "tp": 2664,
+        "fp": 26,
+        "fn": 428,
+        "tn": 2679,
+        "precision": 0.9903,
+        "precision_ci": [
+          0.9859,
+          0.9934
+        ],
+        "recall": 0.8616,
+        "recall_ci": [
+          0.849,
+          0.8733
+        ],
+        "f1": 0.9215,
+        "fpr": 0.0096,
+        "fpr_ci": [
+          0.0066,
+          0.014
+        ]
+      },
+      "public_test_by_source": {
+        "human:Human": {
+          "count": 150,
+          "flagged": 2,
+          "rate": 0.0133,
+          "wilson_95_ci": [
+            0.0037,
+            0.0473
+          ]
+        },
+        "human:hc3_human": {
+          "count": 1510,
+          "flagged": 20,
+          "rate": 0.0132,
+          "wilson_95_ci": [
+            0.0086,
+            0.0204
+          ]
+        },
+        "human:thucnews": {
+          "count": 1045,
+          "flagged": 4,
+          "rate": 0.0038,
+          "wilson_95_ci": [
+            0.0015,
+            0.0098
+          ]
+        },
+        "ai:C2": {
+          "count": 211,
+          "flagged": 102,
+          "rate": 0.4834,
+          "wilson_95_ci": [
+            0.4169,
+            0.5505
+          ]
+        },
+        "ai:C3": {
+          "count": 166,
+          "flagged": 155,
+          "rate": 0.9337,
+          "wilson_95_ci": [
+            0.8853,
+            0.9626
+          ]
+        },
+        "ai:C4": {
+          "count": 227,
+          "flagged": 187,
+          "rate": 0.8238,
+          "wilson_95_ci": [
+            0.769,
+            0.8678
+          ]
+        },
+        "ai:auto_custom": {
+          "count": 85,
+          "flagged": 83,
+          "rate": 0.9765,
+          "wilson_95_ci": [
+            0.9182,
+            0.9935
+          ]
+        },
+        "ai:auto_deepseek": {
+          "count": 87,
+          "flagged": 86,
+          "rate": 0.9885,
+          "wilson_95_ci": [
+            0.9377,
+            0.998
+          ]
+        },
+        "ai:hc3_chatgpt": {
+          "count": 1365,
+          "flagged": 1119,
+          "rate": 0.8198,
+          "wilson_95_ci": [
+            0.7985,
+            0.8393
+          ]
+        },
+        "ai:parallel_Kimi-K2": {
+          "count": 107,
+          "flagged": 106,
+          "rate": 0.9907,
+          "wilson_95_ci": [
+            0.949,
+            0.9983
+          ]
+        },
+        "ai:parallel_claude-haiku-4-5-20251001": {
+          "count": 112,
+          "flagged": 112,
+          "rate": 1.0,
+          "wilson_95_ci": [
+            0.9668,
+            1.0
+          ]
+        },
+        "ai:parallel_claude-sonnet-4-5": {
+          "count": 62,
+          "flagged": 62,
+          "rate": 1.0,
+          "wilson_95_ci": [
+            0.9417,
+            1.0
+          ]
+        },
+        "ai:parallel_cursor2-gpt-5": {
+          "count": 74,
+          "flagged": 74,
+          "rate": 1.0,
+          "wilson_95_ci": [
+            0.9507,
+            1.0
+          ]
+        },
+        "ai:parallel_deepseek-v3.2": {
+          "count": 129,
+          "flagged": 125,
+          "rate": 0.969,
+          "wilson_95_ci": [
+            0.923,
+            0.9879
+          ]
+        },
+        "ai:parallel_deepseek-v3.2-chat": {
+          "count": 63,
+          "flagged": 63,
+          "rate": 1.0,
+          "wilson_95_ci": [
+            0.9425,
+            1.0
+          ]
+        },
+        "ai:parallel_gemini-2.5-flash": {
+          "count": 101,
+          "flagged": 89,
+          "rate": 0.8812,
+          "wilson_95_ci": [
+            0.8037,
+            0.9307
+          ]
+        },
+        "ai:parallel_gpt-4.1-mini": {
+          "count": 200,
+          "flagged": 198,
+          "rate": 0.99,
+          "wilson_95_ci": [
+            0.9643,
+            0.9973
+          ]
+        },
+        "ai:parallel_qwen-max-latest": {
+          "count": 68,
+          "flagged": 68,
+          "rate": 1.0,
+          "wilson_95_ci": [
+            0.9465,
+            1.0
+          ]
+        }
+      },
+      "public_test_by_length": {
+        "80-299": {
+          "n": 2976,
+          "tp": 1112,
+          "fp": 19,
+          "fn": 308,
+          "tn": 1537,
+          "precision": 0.9832,
+          "precision_ci": [
+            0.9739,
+            0.9892
+          ],
+          "recall": 0.7831,
+          "recall_ci": [
+            0.7609,
+            0.8038
+          ],
+          "f1": 0.8718,
+          "fpr": 0.0122,
+          "fpr_ci": [
+            0.0078,
+            0.019
+          ]
+        },
+        "300-799": {
+          "n": 1502,
+          "tp": 641,
+          "fp": 5,
+          "fn": 107,
+          "tn": 749,
+          "precision": 0.9923,
+          "precision_ci": [
+            0.982,
+            0.9967
+          ],
+          "recall": 0.857,
+          "recall_ci": [
+            0.83,
+            0.8802
+          ],
+          "f1": 0.9197,
+          "fpr": 0.0066,
+          "fpr_ci": [
+            0.0028,
+            0.0154
+          ]
+        },
+        "800-1499": {
+          "n": 966,
+          "tp": 646,
+          "fp": 1,
+          "fn": 13,
+          "tn": 306,
+          "precision": 0.9985,
+          "precision_ci": [
+            0.9913,
+            0.9997
+          ],
+          "recall": 0.9803,
+          "recall_ci": [
+            0.9665,
+            0.9884
+          ],
+          "f1": 0.9893,
+          "fpr": 0.0033,
+          "fpr_ci": [
+            0.0006,
+            0.0182
+          ]
+        },
+        "1500+": {
+          "n": 353,
+          "tp": 265,
+          "fp": 1,
+          "fn": 0,
+          "tn": 87,
+          "precision": 0.9962,
+          "precision_ci": [
+            0.979,
+            0.9993
+          ],
+          "recall": 1.0,
+          "recall_ci": [
+            0.9857,
+            1.0
+          ],
+          "f1": 0.9981,
+          "fpr": 0.0114,
+          "fpr_ci": [
+            0.002,
+            0.0616
+          ]
+        }
+      },
+      "webnovel_heldout_fpr": {
+        "samples": 150,
+        "fp": 0,
+        "fpr": 0.0,
+        "wilson_95_ci": [
+          0.0,
+          0.025
+        ]
+      },
+      "sealed_blindtest": {
+        "n": 140,
+        "tp": 17,
+        "fp": 11,
+        "fn": 8,
+        "tn": 104,
+        "precision": 0.6071,
+        "precision_ci": [
+          0.4241,
+          0.7643
+        ],
+        "recall": 0.68,
+        "recall_ci": [
+          0.4841,
+          0.8279
+        ],
+        "f1": 0.6415,
+        "fpr": 0.0957,
+        "fpr_ci": [
+          0.0543,
+          0.1632
+        ],
+        "per_subfolder": {
+          "ai": "17/25",
+          "guard_business": "1/10",
+          "guard_v800/hemingway_minimalist": "4/10",
+          "guard_v800/manual_bio": "3/10",
+          "guard_v800/news_report": "0/10",
+          "guard_v800/objective_scene": "3/10",
+          "guard_v800/wuxia": "0/10",
+          "guard_webnovel": "0/10",
+          "human": "0/25",
+          "human_chapters_20": "0/20"
+        }
+      }
+    },
+    "D_ngram_stylo_19_plus_literary_rules": {
+      "val_calibration": {
+        "threshold": 0.8,
+        "n": 6000,
+        "tp": 2647,
+        "fp": 22,
+        "fn": 491,
+        "tn": 2840,
+        "precision": 0.9918,
+        "precision_ci": [
+          0.9876,
+          0.9946
+        ],
+        "recall": 0.8435,
+        "recall_ci": [
+          0.8304,
+          0.8558
+        ],
+        "f1": 0.9117,
+        "fpr": 0.0077,
+        "fpr_ci": [
+          0.0051,
+          0.0116
+        ]
+      },
+      "model_name": "D_ngram_stylo_19_plus_literary_rules",
+      "public_test_overall": {
+        "n": 5797,
+        "tp": 2678,
+        "fp": 132,
+        "fn": 414,
+        "tn": 2573,
+        "precision": 0.953,
+        "precision_ci": [
+          0.9446,
+          0.9602
+        ],
+        "recall": 0.8661,
+        "recall_ci": [
+          0.8536,
+          0.8777
+        ],
+        "f1": 0.9075,
+        "fpr": 0.0488,
+        "fpr_ci": [
+          0.0413,
+          0.0576
+        ]
+      },
+      "public_test_by_source": {
+        "human:Human": {
+          "count": 150,
+          "flagged": 18,
+          "rate": 0.12,
+          "wilson_95_ci": [
+            0.0773,
+            0.1817
+          ]
+        },
+        "human:hc3_human": {
+          "count": 1510,
+          "flagged": 84,
+          "rate": 0.0556,
+          "wilson_95_ci": [
+            0.0452,
+            0.0684
+          ]
+        },
+        "human:thucnews": {
+          "count": 1045,
+          "flagged": 30,
+          "rate": 0.0287,
+          "wilson_95_ci": [
+            0.0202,
+            0.0407
+          ]
+        },
+        "ai:C2": {
+          "count": 211,
+          "flagged": 107,
+          "rate": 0.5071,
+          "wilson_95_ci": [
+            0.4401,
+            0.5738
+          ]
+        },
+        "ai:C3": {
+          "count": 166,
+          "flagged": 155,
+          "rate": 0.9337,
+          "wilson_95_ci": [
+            0.8853,
+            0.9626
+          ]
+        },
+        "ai:C4": {
+          "count": 227,
+          "flagged": 189,
+          "rate": 0.8326,
+          "wilson_95_ci": [
+            0.7786,
+            0.8755
+          ]
+        },
+        "ai:auto_custom": {
+          "count": 85,
+          "flagged": 83,
+          "rate": 0.9765,
+          "wilson_95_ci": [
+            0.9182,
+            0.9935
+          ]
+        },
+        "ai:auto_deepseek": {
+          "count": 87,
+          "flagged": 86,
+          "rate": 0.9885,
+          "wilson_95_ci": [
+            0.9377,
+            0.998
+          ]
+        },
+        "ai:hc3_chatgpt": {
+          "count": 1365,
+          "flagged": 1125,
+          "rate": 0.8242,
+          "wilson_95_ci": [
+            0.8031,
+            0.8435
+          ]
+        },
+        "ai:parallel_Kimi-K2": {
+          "count": 107,
+          "flagged": 106,
+          "rate": 0.9907,
+          "wilson_95_ci": [
+            0.949,
+            0.9983
+          ]
+        },
+        "ai:parallel_claude-haiku-4-5-20251001": {
+          "count": 112,
+          "flagged": 112,
+          "rate": 1.0,
+          "wilson_95_ci": [
+            0.9668,
+            1.0
+          ]
+        },
+        "ai:parallel_claude-sonnet-4-5": {
+          "count": 62,
+          "flagged": 62,
+          "rate": 1.0,
+          "wilson_95_ci": [
+            0.9417,
+            1.0
+          ]
+        },
+        "ai:parallel_cursor2-gpt-5": {
+          "count": 74,
+          "flagged": 74,
+          "rate": 1.0,
+          "wilson_95_ci": [
+            0.9507,
+            1.0
+          ]
+        },
+        "ai:parallel_deepseek-v3.2": {
+          "count": 129,
+          "flagged": 125,
+          "rate": 0.969,
+          "wilson_95_ci": [
+            0.923,
+            0.9879
+          ]
+        },
+        "ai:parallel_deepseek-v3.2-chat": {
+          "count": 63,
+          "flagged": 63,
+          "rate": 1.0,
+          "wilson_95_ci": [
+            0.9425,
+            1.0
+          ]
+        },
+        "ai:parallel_gemini-2.5-flash": {
+          "count": 101,
+          "flagged": 90,
+          "rate": 0.8911,
+          "wilson_95_ci": [
+            0.8154,
+            0.9381
+          ]
+        },
+        "ai:parallel_gpt-4.1-mini": {
+          "count": 200,
+          "flagged": 198,
+          "rate": 0.99,
+          "wilson_95_ci": [
+            0.9643,
+            0.9973
+          ]
+        },
+        "ai:parallel_qwen-max-latest": {
+          "count": 68,
+          "flagged": 68,
+          "rate": 1.0,
+          "wilson_95_ci": [
+            0.9465,
+            1.0
+          ]
+        }
+      },
+      "public_test_by_length": {
+        "80-299": {
+          "n": 2976,
+          "tp": 1119,
+          "fp": 70,
+          "fn": 301,
+          "tn": 1486,
+          "precision": 0.9411,
+          "precision_ci": [
+            0.9263,
+            0.9531
+          ],
+          "recall": 0.788,
+          "recall_ci": [
+            0.766,
+            0.8085
+          ],
+          "f1": 0.8578,
+          "fpr": 0.045,
+          "fpr_ci": [
+            0.0358,
+            0.0565
+          ]
+        },
+        "300-799": {
+          "n": 1502,
+          "tp": 648,
+          "fp": 51,
+          "fn": 100,
+          "tn": 703,
+          "precision": 0.927,
+          "precision_ci": [
+            0.9053,
+            0.9441
+          ],
+          "recall": 0.8663,
+          "recall_ci": [
+            0.84,
+            0.8888
+          ],
+          "f1": 0.8956,
+          "fpr": 0.0676,
+          "fpr_ci": [
+            0.0518,
+            0.0878
+          ]
+        },
+        "800-1499": {
+          "n": 966,
+          "tp": 646,
+          "fp": 9,
+          "fn": 13,
+          "tn": 298,
+          "precision": 0.9863,
+          "precision_ci": [
+            0.9741,
+            0.9928
+          ],
+          "recall": 0.9803,
+          "recall_ci": [
+            0.9665,
+            0.9884
+          ],
+          "f1": 0.9833,
+          "fpr": 0.0293,
+          "fpr_ci": [
+            0.0155,
+            0.0548
+          ]
+        },
+        "1500+": {
+          "n": 353,
+          "tp": 265,
+          "fp": 2,
+          "fn": 0,
+          "tn": 86,
+          "precision": 0.9925,
+          "precision_ci": [
+            0.9731,
+            0.9979
+          ],
+          "recall": 1.0,
+          "recall_ci": [
+            0.9857,
+            1.0
+          ],
+          "f1": 0.9962,
+          "fpr": 0.0227,
+          "fpr_ci": [
+            0.0063,
+            0.0791
+          ]
+        }
+      },
+      "webnovel_heldout_fpr": {
+        "samples": 150,
+        "fp": 26,
+        "fpr": 0.1733,
+        "wilson_95_ci": [
+          0.1211,
+          0.2419
+        ]
+      },
+      "sealed_blindtest": {
+        "n": 140,
+        "tp": 17,
+        "fp": 11,
+        "fn": 8,
+        "tn": 104,
+        "precision": 0.6071,
+        "precision_ci": [
+          0.4241,
+          0.7643
+        ],
+        "recall": 0.68,
+        "recall_ci": [
+          0.4841,
+          0.8279
+        ],
+        "f1": 0.6415,
+        "fpr": 0.0957,
+        "fpr_ci": [
+          0.0543,
+          0.1632
+        ],
+        "per_subfolder": {
+          "ai": "17/25",
+          "guard_business": "1/10",
+          "guard_v800/hemingway_minimalist": "4/10",
+          "guard_v800/manual_bio": "3/10",
+          "guard_v800/news_report": "0/10",
+          "guard_v800/objective_scene": "3/10",
+          "guard_v800/wuxia": "0/10",
+          "guard_webnovel": "0/10",
+          "human": "0/25",
+          "human_chapters_20": "0/20"
+        }
+      }
+    }
+  }
+}

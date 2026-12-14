@@ -81,7 +81,7 @@ class TestSSOTSyncAndDriftGuard(unittest.TestCase):
             (fake_root / "config/lint_config.json").write_text('{"drifted": true}\n', encoding="utf-8")
             (fake_root / "config/authors_config.json").write_text('{"drifted": true}\n', encoding="utf-8")
             (fake_root / "BASELINE.txt").write_text("rules_count: 20\n", encoding="utf-8")
-            rm_drifted = (fake_root / "README.md").read_text(encoding="utf-8").replace("v8.9.0", "v8.0.0", 1)
+            rm_drifted = (fake_root / "README.md").read_text(encoding="utf-8").replace(f"v{ssot_sync.collect_ssot_metrics(fake_root)['version']}", "v8.0.0", 1)
             (fake_root / "README.md").write_text(rm_drifted, encoding="utf-8")
 
             before = ssot_sync.check_repo(str(fake_root))
@@ -170,6 +170,40 @@ class TestSSOTSyncAndDriftGuard(unittest.TestCase):
             with self.assertRaises(ValueError):
                 semantic_memory.build_semantic_memory(ch_dir, cache_path=dangling)
 
+
+    def test_06_v282_compatibility_ssot_4tier_and_manifest(self):
+        """v2.8.2 regressions: COMPATIBILITY.md SSOT sync, 4-tier test runner, and corpus calibration manifest."""
+        from ai_fixed import ssot_sync, test_runner
+
+        # 1. COMPATIBILITY.md must stay aligned with SSOT version and declare zh-Hans scope
+        compat_txt = (Path(ROOT) / "COMPATIBILITY.md").read_text(encoding="utf-8")
+        ver = ssot_sync.collect_ssot_metrics(ROOT)["version"]
+        self.assertIn(f"v{ver}", compat_txt)
+        self.assertIn("zh-Hans", compat_txt)
+        self.assertNotIn("v8.2.6", compat_txt)
+
+        # 2. 4-tier discovery partitions modules cleanly without overlap
+        fast_mods = set(test_runner.discover_test_modules("fast"))
+        skills_mods = set(test_runner.discover_test_modules("skills"))
+        pkg_mods = set(test_runner.discover_test_modules("packaging"))
+        all_mods = set(test_runner.discover_test_modules("all"))
+        self.assertEqual(fast_mods & skills_mods, set())
+        self.assertEqual(fast_mods & pkg_mods, set())
+        self.assertEqual(skills_mods & pkg_mods, set())
+        self.assertEqual(fast_mods | skills_mods | pkg_mods, all_mods)
+        self.assertEqual(set(test_runner.discover_test_modules("slow")), skills_mods | pkg_mods)
+
+        # 3. Corpus calibration manifest verifier passes live
+        r_man = subprocess.run(
+            [sys.executable, "-B", "benchmarks/reproduce_corpus_calibration.py", "--verify-manifest", "--json"],
+            cwd=ROOT, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(r_man.returncode, 0, msg=r_man.stderr + r_man.stdout)
+        payload = json.loads(r_man.stdout)
+        self.assertTrue(payload["ok"])
+        self.assertEqual(payload["works_count"], 15)
+        self.assertEqual(payload["chapters"], 470)
+        self.assertEqual(payload["cjk_chars"], 1838216)
 
 if __name__ == "__main__":
     unittest.main()

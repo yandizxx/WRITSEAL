@@ -586,7 +586,7 @@ def _compute_flat_sketch_ai(
     config: Optional[LintConfig] = None,
 ) -> float:
     """Detect restrained/flat AI prose strictly via generalized structural defects (v8.1.0, zero sample overfitting):
-    - Requires flat baseline (zh>=100, sents>=4, no first-person, no dialogue/voice punctuation, no emotion labels, cv<=0.30).
+    - Requires flat baseline (zh>=100, sents>=4, continuous fp_per_100<=0.8, dlg_ratio<=0.08, excl_q<2, emotion_count==0, cv<=0.30).
     - Counts ONLY genuine structural defects: sentence-opening repetition, sentence_structure rule hits (6 classes),
       or absence of concrete physical objects/sensory anchors.
     - Single structural defect strictly capped at FLAT_SKETCH_MAX_SCORE (15.0), unable to cross >30 alone.
@@ -597,9 +597,11 @@ def _compute_flat_sketch_ai(
     sent_count = int(st["sentence_count"])
     if zh_chars < 100 or sent_count < 4:
         return 0.0
-    voice_marks = len(VOICE_PUNCT_RE.findall(text))
-    first_person = len(_FIRST_P_RE.findall(text))
-    if not (first_person == 0 and voice_marks == 0 and emotion_count == 0 and cv <= 0.30):
+    fp_per_100 = (len(_FIRST_P_RE.findall(text)) / max(1, zh_chars)) * 100.0
+    excl_q = text.count("！") + text.count("!") + text.count("？") + text.count("?")
+    quote_zh = sum(len(_ZH_CHAR_RE.findall(m.group(0))) for m in re.finditer(r"“[^”]{1,400}”|「[^」]{1,400}」|\"[^\"]{1,400}\"", text))
+    dlg_ratio = quote_zh / float(max(1, zh_chars))
+    if not (fp_per_100 <= 0.8 and dlg_ratio <= 0.08 and excl_q < 2 and emotion_count == 0 and cv <= 0.30):
         return 0.0
 
     sensory_per_100 = (len(SENSORY_DETAIL_RE.findall(text)) / max(1, zh_chars)) * 100.0

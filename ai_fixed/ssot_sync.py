@@ -236,6 +236,42 @@ def render_readme(readme_text: str, metrics: Dict[str, Any]) -> str:
     return out
 
 
+
+def render_compatibility(compat_text: str, metrics: Dict[str, Any]) -> str:
+    """Sync version & skill/card asset counts in COMPATIBILITY.md from SSOT."""
+    ver = metrics["version"]
+    out = _sub_required(
+        r"^# 多模型适配、语言边界与实测状态表（COMPATIBILITY · v[^）]+）",
+        f"# 多模型适配、语言边界与实测状态表（COMPATIBILITY · v{ver}）",
+        compat_text,
+        "compat_title_version",
+        count=1,
+        flags=re.MULTILINE,
+    )
+    out = _sub_required(
+        r"\*\*WRITSEAL \(`v[^`]+`\)\*\*（\*\*\d+ 套 `SKILL\.md` 作家技法包 \+ \d+ 张即用指令卡\*\*",
+        f"**WRITSEAL (`v{ver}`)**（**{metrics['skill_count']} 套 `SKILL.md` 作家技法包 + {metrics['card_count']} 张即用指令卡**",
+        out,
+        "compat_intro_version_assets",
+        count=1,
+    )
+    out = _sub_required(
+        r"\d+ 条核心套话/句式规则、\d+ 条 advisory 规则",
+        f"{metrics['rules_count']} 条核心套话/句式规则、{metrics['advisory_rules_count']} 条 advisory 规则",
+        out,
+        "compat_rule_counts",
+        count=1,
+    )
+    out = _sub_required(
+        r"^## `v[^`]+` 本地 A/B 对照实跑命令",
+        f"## `v{ver}` 本地 A/B 对照实跑命令",
+        out,
+        "compat_ab_version",
+        count=1,
+        flags=re.MULTILINE,
+    )
+    return out
+
 def check_repo(repo_root: str) -> Dict[str, Any]:
     """Check whether config/*.json, authors_config version, CHANGELOG date, BASELINE.txt, and README.md match SSOT."""
     root = Path(repo_root).resolve()
@@ -276,6 +312,15 @@ def check_repo(repo_root: str) -> Dict[str, Any]:
         except ValueError as exc:
             drifts.append({"target": "README.md", "reason": str(exc)})
 
+    compat_path = root / "COMPATIBILITY.md"
+    if compat_path.is_file():
+        cur_compat = compat_path.read_text(encoding="utf-8")
+        try:
+            if render_compatibility(cur_compat, metrics) != cur_compat:
+                drifts.append({"target": "COMPATIBILITY.md", "reason": "compatibility_ssot_drift"})
+        except ValueError as exc:
+            drifts.append({"target": "COMPATIBILITY.md", "reason": str(exc)})
+
     return {"ok": len(drifts) == 0, "metrics": metrics, "drifts": drifts}
 
 
@@ -307,6 +352,14 @@ def sync_repo(repo_root: str) -> Dict[str, Any]:
         if new_rm != cur_rm:
             rm_path.write_text(new_rm, encoding="utf-8")
             updated.append("README.md")
+
+    compat_path = root / "COMPATIBILITY.md"
+    if compat_path.is_file():
+        cur_compat = compat_path.read_text(encoding="utf-8")
+        new_compat = render_compatibility(cur_compat, metrics)
+        if new_compat != cur_compat:
+            compat_path.write_text(new_compat, encoding="utf-8")
+            updated.append("COMPATIBILITY.md")
 
     return {"ok": True, "updated": updated, "metrics": metrics}
 

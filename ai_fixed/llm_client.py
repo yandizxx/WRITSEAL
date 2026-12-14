@@ -23,6 +23,7 @@ LOCAL_HTTP_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 _MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9._:/-]{1,128}$")
 _GEMINI_MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 _NONSTD_IPV4_RE = re.compile(r"^(?:0x[0-9a-f]+|\d+)(?:\.(?:0x[0-9a-f]+|\d+)){0,3}$")
+MAX_RESPONSE_BYTES = 10 * 1024 * 1024  # 10 MiB hard cap on LLM HTTP responses
 
 DEFAULT_ENDPOINTS: Dict[str, Tuple[str, str]] = {
     "openai": ("https://api.openai.com/v1/chat/completions", "OPENAI_API_KEY"),
@@ -88,10 +89,39 @@ def check_resolved_host_ips(url: str) -> None:
         addr = info[4][0].split("%", 1)[0]
         try:
             ip = ipaddress.ip_address(addr)
-        except ValueError:
-            continue
+        except ValueError as exc:
+            raise ValueError(f"域名解析返回无法识别的地址（fail-closed 防 SSRF）: {addr!r}") from exc
         if _is_blocked_ip(ip, allow_loopback=False):
             raise ValueError(f"域名解析命中非公网/环回/云元数据 IP（{addr}），拒绝请求: {url}")
+
+
+def _validate_header_value(value: str, field_name: str) -> str:
+    """Reject control characters and non-latin-1 values to prevent HTTP header injection."""
+    s = str(value)
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in s):
+        raise ValueError(f"非法 HTTP 请求头字段 {field_name}（禁止包含控制字符/换行符）")
+    try:
+        s.encode("latin-1")
+    except UnicodeEncodeError as exc:
+        raise ValueError(f"非法 HTTP 请求头字段 {field_name}（含非 Latin-1 字符）") from exc
+    return s
+
+
+def _has_active_proxy(url: str) -> bool:
+    scheme = (urllib.parse.urlparse(url).scheme or "").lower()
+    proxies = urllib.request.getproxies()
+    return bool(proxies.get(scheme) or proxies.get("all"))
+
+
+def _read_bounded_json(resp: Any, max_bytes: int = MAX_RESPONSE_BYTES) -> Any:
+    """Read HTTP response with a strict upper bound and normalized decode/JSON error handling."""
+    raw = resp.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise RuntimeError(f"LLM 响应体超过安全上限（>{max_bytes} 字节），已中止读取")
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"LLM 响应体非合法 UTF-8 JSON: {exc}") from exc
 
 
 def validate_model_name(model: str, provider: Optional[str] = None) -> str:
@@ -151,7 +181,8 @@ def _build_request_spec(
         raise ValueError(f"不支持的 provider: `{provider}`（可选 openai / deepseek / openai_compatible / anthropic / gemini）")
     safe_model = validate_model_name(model, provider=prov)
     default_url, env_var = DEFAULT_ENDPOINTS[prov]
-    key = (api_key if api_key is not None else os.environ.get(env_var, "")).strip()
+    raw_key = api_key if api_key is not None else os.environ.get(env_var, "")
+    key = _validate_header_value(raw_key, "api_key").strip()
     if not key and prov != "openai_compatible":
         raise RuntimeError(f"缺少环境变量 {env_var}")
 
@@ -159,7 +190,7 @@ def _build_request_spec(
     url = validate_url(raw_url)
     headers: Dict[str, str] = {"Content-Type": "application/json"}
     if user_agent:
-        headers["User-Agent"] = user_agent
+        headers["User-Agent"] = _validate_header_value(user_agent, "User-Agent")
 
     if prov in {"openai", "deepseek", "openai_compatible"}:
         messages = []
@@ -201,6 +232,9 @@ def post_json_with_retry(
 ) -> Any:
     """POST JSON payload with SSRF URL+DNS check, no-redirect opener, proxy guard, and retry."""
     validate_url(url)
+    for hk, hv in headers.items():
+        _validate_header_value(hk, "header_name")
+        _validate_header_value(hv, hk)
     req = urllib.request.Request(
         url,
         data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
@@ -213,11 +247,11 @@ def post_json_with_retry(
     opener = urllib.request.build_opener(*handlers)
     attempts = max(1, int(retries) + 1)
     for attempt in range(attempts):
-        if not allow_proxy:
+        if not (allow_proxy and _has_active_proxy(url)):
             check_resolved_host_ips(url)
         try:
             with opener.open(req, timeout=timeout) as resp:
-                return json.loads(resp.read().decode("utf-8"))
+                return _read_bounded_json(resp)
         except urllib.error.HTTPError as exc:
             if attempt < attempts - 1 and exc.code in (429, 500, 502, 503, 504):
                 time.sleep(1.0 * (2 ** attempt))

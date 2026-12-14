@@ -18,11 +18,13 @@ from typing import Any, Dict, List, Optional, Tuple
 if __package__:
     from . import llm_client
     from . import novel_memory
+    from . import review_ledger
     from . import sepia_lint
     from .config_loader import ConfigValidationError, get_package_version
 else:
     import llm_client  # type: ignore
     import novel_memory  # type: ignore
+    import review_ledger  # type: ignore
     import sepia_lint  # type: ignore
     from config_loader import ConfigValidationError, get_package_version  # type: ignore
 
@@ -214,6 +216,12 @@ def build_review_prompt(
     if mem_issues:
         brief = "；".join(str(i.get("detail", "")) for i in mem_issues[:5])
         lines.append(f"【本地跨章台账异常参考】：{brief}")
+    sem_ctx = _safe_str(preflight.get("semantic_context"))
+    if sem_ctx:
+        lines.append(f"【本地跨章语义图谱与活跃实体参考】：\n{sem_ctx}")
+    state_adv = _safe_str(preflight.get("narrative_state_advisories"))
+    if state_adv:
+        lines.append(f"【本地跨章叙事状态与潜在矛盾提示（仅供参考，需结合正文核实）】：\n{state_adv}")
     lines.extend([
         f"请严格只输出一段合法 JSON（不要 Markdown 代码块或多余文字），字段格式：{OUTPUT_SCHEMA_HINT}",
         "注意：quote 字段必须原样摘抄正文中的连续片段（8-80字，建议15-30字；短对白可整行原样摘抄），未在原文出现的引文会被系统直接丢弃。",
@@ -339,22 +347,194 @@ def evaluate_manuscript(
     }
 
 
+
+
+def _parse_provider_specs(raw_specs: Any) -> List[Tuple[str, str]]:
+    items = raw_specs.split(",") if isinstance(raw_specs, str) else list(raw_specs)
+    parsed: List[Tuple[str, str]] = []
+    for raw in items:
+        s = str(raw).strip()
+        if not s:
+            continue
+        if ":" not in s:
+            raise ValueError(f"--providers 项格式必须为 provider:model，实际为: {s!r}")
+        prov, mod = s.split(":", 1)
+        prov, mod = prov.strip().lower(), mod.strip()
+        if prov not in {"openai", "anthropic", "gemini"} or not mod:
+            raise ValueError(f"不支持的 provider:model 组合: {s!r}")
+        parsed.append((prov, mod))
+    if not parsed:
+        raise ValueError("--providers 至少需要一个有效的 provider:model 项")
+    return parsed
+
+
+def evaluate_multi_provider(
+    text: str,
+    providers: Any,
+    source_label: str = "<inline-text>",
+    style: Optional[str] = None,
+    memory_path: Optional[str] = None,
+    config_override: Optional[str] = None,
+    base_url: Optional[str] = None,
+    config: Optional[Any] = None,
+    allow_proxy: bool = False,
+) -> Dict[str, Any]:
+    """Run optional multi-provider review with deterministic verbatim quote verification & disagreement report."""
+    if __package__:
+        from . import evidence_aggregator
+    else:
+        import evidence_aggregator  # type: ignore
+
+    specs = _parse_provider_specs(providers)
+    if base_url and len({p for p, _ in specs}) > 1:
+        raise ValueError("异构多供应商模式不支持共用单一 --base-url，请仅对同构供应商使用 --base-url。")
+    cfg = config if config is not None else sepia_lint.load_runtime_config(config_override)
+    style_guidance = sepia_lint.resolve_style_guidance(style, config=cfg)
+    hits = sepia_lint.scan_text(text, config=cfg)
+    advisory = {"brand_density": sepia_lint.scan_lifestyle_brand_advisory(text, config=cfg)}
+    memory_issues = _load_memory_issues(memory_path)
+    preflight = {
+        "core_hit_count": len(hits),
+        "advisory": advisory,
+        "memory_issues": memory_issues,
+    }
+    review_prompt = build_review_prompt(text, preflight, style_guidance=style_guidance)
+
+    core_anchors = [str(h.get("matched", "")).strip() for h in hits if len(str(h.get("matched", "")).strip()) >= 4]
+    mem_anchors = [str(m.get("detail", "")).strip() for m in memory_issues if len(str(m.get("detail", "")).strip()) >= 4]
+    core_cats = {"intrusive_narration", "cliche", "ai_cliche"}
+    mem_cats = {"continuity_ledger_conflict", "continuity_error", "logic_contradiction", "timeline_conflict", "setting_contradiction"}
+    model_results: List[Dict[str, Any]] = []
+    for prov, mod in specs:
+        model_id = f"{prov}:{mod}"
+        try:
+            raw_reply = _call_provider_api(prov, mod, review_prompt, base_url=base_url, allow_proxy=allow_proxy)
+            parsed = _extract_json_block(raw_reply)
+            raw_verdict, _, raw_findings, summary = _validate_eval_schema(parsed)
+            enriched: List[Any] = []
+            for rf in raw_findings:
+                if isinstance(rf, dict):
+                    q_txt = str(rf.get("quote", "")).strip()
+                    cat_l = _normalize_category(str(rf.get("category", ""))) or str(rf.get("category", "")).strip().lower()
+                    backed = False
+                    if q_txt and cat_l in core_cats:
+                        backed = any(a in q_txt for a in core_anchors)
+                    elif q_txt and cat_l in mem_cats:
+                        backed = any(a in q_txt or q_txt in a for a in mem_anchors)
+                    enriched.append({**rf, "deterministic_backed": backed})
+                else:
+                    enriched.append(rf)
+            model_results.append({
+                "model_id": model_id,
+                "status": "ok",
+                "verdict": raw_verdict,
+                "summary": summary,
+                "findings": enriched,
+            })
+        except Exception as exc:
+            model_results.append({
+                "model_id": model_id,
+                "status": "error",
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+
+    agg = evidence_aggregator.aggregate_reviews(text, model_results)
+    return {
+        "version": APP_VERSION,
+        "mode": "multi_live",
+        "source": source_label,
+        "providers": [f"{p}:{m}" for p, m in specs],
+        "deterministic_preflight": preflight,
+        **({"style_guidance": style_guidance} if style_guidance is not None else {}),
+        **agg,
+    }
+
+
+def _apply_ledger_and_manifest(
+    text: str,
+    result: Dict[str, Any],
+    ledger_path: Optional[str],
+    manifest_path: Optional[str],
+) -> Dict[str, Any]:
+    out = dict(result)
+    mode = out.get("mode")
+    if ledger_path and mode in {"live", "multi_live"}:
+        ledger = review_ledger.load_arbitration_ledger(ledger_path)
+        if mode == "multi_live":
+            out = review_ledger.apply_arbitration_ledger(out, ledger)
+        else:
+            wrapped = {
+                **out,
+                "confirmed_issues": list(out.get("verified_findings") or []),
+                "potential_issues": [],
+            }
+            applied = review_ledger.apply_arbitration_ledger(wrapped, ledger)
+            out["verified_findings"] = applied["confirmed_issues"]
+            out["arbitrated_exemptions"] = applied["arbitrated_exemptions"]
+            out["exempted_count"] = applied["exempted_count"]
+            out["calibration_stats"] = applied["calibration_stats"]
+            out["verdict"] = applied["verdict"]
+            out["verdict_adjusted_by_arbitration"] = applied["verdict_adjusted_by_arbitration"]
+    if manifest_path:
+        manifest_in = (
+            out
+            if mode == "multi_live"
+            else {**out, "confirmed_issues": list(out.get("verified_findings") or []), "potential_issues": []}
+        )
+        manifest = review_ledger.build_review_manifest(
+            source_text=text,
+            aggregated_report=manifest_in,
+            prompt_text=str(out.get("review_prompt", "")),
+            metadata={"mode": mode, "source": out.get("source", "")},
+        )
+        review_ledger.save_review_manifest(manifest, manifest_path)
+        out["manifest_id"] = manifest["manifest_id"]
+        out["manifest_path"] = manifest_path
+    return out
+
+
 def cmd_evaluate(args: argparse.Namespace) -> int:
-    is_dry = bool(getattr(args, "dry_run", False)) or not bool(getattr(args, "provider", None))
+    providers_spec = getattr(args, "providers", None)
+    single_prov = getattr(args, "provider", None)
+    is_dry = bool(getattr(args, "dry_run", False)) or (not bool(single_prov) and not bool(providers_spec))
     try:
+        if single_prov and providers_spec:
+            raise ValueError("--provider 与 --providers 互斥，请仅指定其中一项。")
+        parsed_multi = _parse_provider_specs(providers_spec) if providers_spec else None
         text, source_label = sepia_lint._resolve_input_text(args)
-        result = evaluate_manuscript(
+        if providers_spec and not bool(getattr(args, "dry_run", False)):
+            result = evaluate_multi_provider(
+                text=text,
+                providers=providers_spec,
+                source_label=source_label,
+                style=getattr(args, "style", None),
+                memory_path=getattr(args, "memory", None),
+                config_override=getattr(args, "config", None),
+                base_url=getattr(args, "base_url", None),
+                config=getattr(args, "_runtime_config", None),
+                allow_proxy=bool(getattr(args, "allow_proxy", False)),
+            )
+        else:
+            result = evaluate_manuscript(
+                text=text,
+                source_label=source_label,
+                style=getattr(args, "style", None),
+                memory_path=getattr(args, "memory", None),
+                config_override=getattr(args, "config", None),
+                dry_run=is_dry,
+                provider=getattr(args, "provider", None),
+                model=getattr(args, "model", None),
+                base_url=getattr(args, "base_url", None),
+                config=getattr(args, "_runtime_config", None),
+                allow_proxy=bool(getattr(args, "allow_proxy", False)),
+            )
+            if parsed_multi:
+                result["providers"] = [f"{p}:{m}" for p, m in parsed_multi]
+        result = _apply_ledger_and_manifest(
             text=text,
-            source_label=source_label,
-            style=getattr(args, "style", None),
-            memory_path=getattr(args, "memory", None),
-            config_override=getattr(args, "config", None),
-            dry_run=is_dry,
-            provider=getattr(args, "provider", None),
-            model=getattr(args, "model", None),
-            base_url=getattr(args, "base_url", None),
-            config=getattr(args, "_runtime_config", None),
-            allow_proxy=bool(getattr(args, "allow_proxy", False)),
+            result=result,
+            ledger_path=getattr(args, "arbitration_ledger", None),
+            manifest_path=getattr(args, "save_manifest", None),
         )
     except (ValueError, RuntimeError, OSError, urllib.error.URLError, json.JSONDecodeError, ConfigValidationError, KeyError, TypeError) as exc:
         print(f"审校错误：{exc}", file=sys.stderr)
@@ -363,8 +543,8 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     strict = bool(getattr(args, "strict", False))
     should_fail = (
         strict
-        and result.get("mode") == "live"
-        and result.get("verdict") in {"REVISE", "EVAL_INCONCLUSIVE"}
+        and result.get("mode") in {"live", "multi_live"}
+        and result.get("verdict") in {"REVISE", "EVAL_INCONCLUSIVE", "INCONCLUSIVE"}
     )
     if getattr(args, "json", False):
         sepia_lint._emit_json(result)
@@ -378,6 +558,22 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
         print(result["review_prompt"])
         return 0
 
+    if result.get("mode") == "multi_live":
+        reason_part = f" ({result['inconclusive_reason']})" if result.get("inconclusive_reason") else ""
+        print(
+            f"多模型聚合结论: {result['verdict']}{reason_part} | 成功={result['succeeded_count']}/{result['provider_count']} | "
+            f"确认病灶={len(result['confirmed_issues'])} | 潜在病灶={len(result['potential_issues'])} | "
+            f"分歧={len(result['model_disagreements'])} | 丢弃幻觉={result['dropped_count']}"
+        )
+        for idx, item in enumerate(result.get("confirmed_issues", []), 1):
+            print(f"[CONFIRMED-{idx}] 【{item['category']}】({','.join(item['supported_by'])}) 「{item['quote']}」")
+            print(f"    诊断: {item['diagnosis']} | 建议: {item['fix']}")
+        for idx, item in enumerate(result.get("potential_issues", []), 1):
+            print(f"[POTENTIAL-{idx}] 【{item['category']}】({','.join(item['supported_by'])}) 「{item['quote']}」")
+            print(f"    诊断: {item['diagnosis']} | 建议: {item['fix']}")
+        for idx, dis in enumerate(result.get("model_disagreements", []), 1):
+            print(f"[DISAGREEMENT-{idx}] {dis.get('type')}: {dis.get('models') or dis.get('verdicts')}")
+        return 1 if should_fail else 0
     print(f"结论: {result['verdict']} | 过渡章: {result['is_transition_chapter']} | 有效病灶: {len(result['verified_findings'])} | 丢弃幻觉/无效项: {len(result['hallucinated_dropped'])}")
     if result.get("summary"):
         print(f"总评: {result['summary']}")
@@ -397,10 +593,13 @@ def register_evaluate_subparser(sub: Any, handler: Any) -> None:
     p_ev.add_argument("--memory", help="Optional path to novel-memory JSON for ledger context.")
     p_ev.add_argument("--style", help="Optional style track or author name (subtraction|structural|<author>).")
     p_ev.add_argument("--dry-run", action="store_true", help="Offline mode: emit zero-context review bundle without calling any API.")
-    p_ev.add_argument("--provider", choices=["openai", "anthropic", "gemini"], help="Optional BYOK LLM provider for stateless live evaluation.")
+    p_ev.add_argument("--provider", choices=["openai", "anthropic", "gemini"], help="Optional BYOK LLM provider for stateless live evaluation (single-model default).")
+    p_ev.add_argument("--providers", help="Optional comma-separated provider:model list for multi-model evidence-aggregated review (e.g. openai:gpt-4o,anthropic:claude-3-5-sonnet,gemini:gemini-2.5-pro).")
     p_ev.add_argument("--model", help="Model name when using --provider.")
     p_ev.add_argument("--base-url", help="Optional custom HTTPS or loopback API endpoint URL.")
     p_ev.add_argument("--allow-proxy", action="store_true", help="Explicitly allow HTTP_PROXY/HTTPS_PROXY (disabled by default for SSRF safety).")
-    p_ev.add_argument("--strict", action="store_true", help="Exit 1 when live evaluation returns REVISE or EVAL_INCONCLUSIVE.")
+    p_ev.add_argument("--save-manifest", default=None, help="Optional path to save a reproducible review manifest JSON.")
+    p_ev.add_argument("--arbitration-ledger", default=None, help="Optional path to human arbitration ledger JSON to replay exemptions before --strict gating.")
+    p_ev.add_argument("--strict", action="store_true", help="Exit 1 when live/multi-live evaluation returns REVISE, EVAL_INCONCLUSIVE, or INCONCLUSIVE.")
     p_ev.add_argument("--json", action="store_true", help="Emit JSON output.")
     p_ev.set_defaults(func=handler)
