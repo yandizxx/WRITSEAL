@@ -576,6 +576,7 @@ class TestV2221OptionAHardening(unittest.TestCase):
         import os
         import subprocess
         import sys
+        import sys
 
         env = dict(os.environ)
         env["PYTHONIOENCODING"] = "cp1252"
@@ -799,13 +800,263 @@ class TestV2260Batch2StructureAndGenreAuthors(unittest.TestCase):
 
         rep = author_registry_check.run_author_check(check_examples=True)
         self.assertTrue(rep["ok"], f"author-check failed: {rep['errors']}")
-        self.assertEqual(rep["author_count"], 32)
-        self.assertEqual(rep["public_domain_count"], 17)
-        self.assertEqual(rep["in_copyright_count"], 15)
+        self.assertGreaterEqual(rep["author_count"], 32)
+        self.assertGreaterEqual(rep["public_domain_count"], 17)
+        self.assertGreaterEqual(rep["in_copyright_count"], 15)
 
         pd = style_profile.load_pd_author_baselines()
         self.assertIn("萧红", pd["chinese_pd_authors"])
         self.assertGreater(pd["chinese_pd_authors"]["萧红"]["style_profile_6d"]["sensory_density"], 0.10)
+
+
+class TestV2270Batch3AndRoutingCalibration(unittest.TestCase):
+    """v2.27.0: Verify 36-author finale (Batch 3) + 3 routing calibration fixes."""
+
+    def test_batch3_36_authors_woolf_exemption_and_qian_redline(self) -> None:
+        from ai_fixed import author_registry_check, config_loader
+
+        cfg = config_loader.load_authors_config()
+        for nm, cp, mode in [
+            ("菲茨杰拉德", "public_domain", "pd_original"),
+            ("弗吉尼亚·伍尔夫", "public_domain", "pd_original"),
+            ("王小波", "in_copyright", "technique_only"),
+            ("钱钟书", "in_copyright", "technique_only"),
+        ]:
+            self.assertIn(nm, cfg["author_profiles"])
+            self.assertEqual(cfg["author_metadata"][nm]["copyright_status"], cp)
+            self.assertEqual(cfg["author_metadata"][nm]["corpus_mode"], mode)
+
+        self.assertIn("长句", cfg["author_exemptions"]["弗吉尼亚·伍尔夫"]["exempt_layer"])
+        self.assertIn("禁无结构炫学", cfg["author_traits"]["钱钟书"]["ban"])
+
+        rep = author_registry_check.run_author_check(check_examples=True)
+        self.assertTrue(rep["ok"], f"author-check failed: {rep['errors']}")
+        self.assertEqual(rep["author_count"], 36)
+        self.assertEqual(rep["public_domain_count"], 19)
+        self.assertEqual(rep["in_copyright_count"], 17)
+
+    def test_routing_calibration_fixes_all_three_overlaps(self) -> None:
+        from ai_fixed import outline_recommender
+
+        r_rom = outline_recommender.analyze_outline(
+            "都市言情中篇，旗袍洋房里的相亲与婚约试探，男女表面暧昧实则各自打着小算盘，冷峻颓废留白。"
+        )
+        self.assertEqual(r_rom["top_authors"][0]["author"], "张爱玲")
+
+        r_mys = outline_recommender.analyze_outline(
+            "悬疑推理中篇，暴风雪封闭庄园发生密室命案，五名继承人在客厅轮番盘问，各自藏着秘密与假口供，多线对话驱动。"
+        )
+        self.assertEqual(r_mys["top_authors"][0]["author"], "阿加莎·克里斯蒂")
+
+        r_hb = outline_recommender.analyze_outline(
+            "都市悬疑中篇，落魄私家侦探在雨夜查一起富豪失踪黑幕，保镖、支票与街头冷幽默交锋，对话驱动快节奏。"
+        )
+        self.assertEqual(r_hb["top_authors"][0]["author"], "雷蒙德·钱德勒")
+
+        r_fam = outline_recommender.analyze_outline(
+            "家庭温情短篇，年夜饭桌上父亲与兄妹围绕老家屋檐与家常菜达成含蓄体恤，温润散淡日常留白。"
+        )
+        self.assertNotEqual(r_fam["top_authors"][0]["author"], "曹雪芹")
+
+
+class TestV2280BlindEvalSuite(unittest.TestCase):
+    """v2.28.0: Verify anonymous blind-pack & 6-axis human blind-score CLI suite."""
+
+    def test_blind_pack_anonymity_and_blind_score_math(self) -> None:
+        import sys
+        import csv
+        import json
+        import subprocess
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            csv_p = td_p / "sheet.csv"
+            md_p = td_p / "packet.md"
+            key_p = td_p / "key.json"
+            r1_p = td_p / "r1.csv"
+            r2_p = td_p / "r2.csv"
+
+            p1 = subprocess.run(
+                [
+                    sys.executable, "-B", "-m", "ai_fixed.pipeline", "blind-pack",
+                    "--use-builtin-demo",
+                    "--out-csv", str(csv_p),
+                    "--out-md", str(md_p),
+                    "--key-out", str(key_p),
+                    "--seed", "42",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(p1.returncode, 0, p1.stderr)
+            md_txt = md_p.read_text(encoding="utf-8")
+            self.assertNotIn("writseal", md_txt.lower())
+            self.assertNotIn("llm_baseline", md_txt.lower())
+
+            key = json.loads(key_p.read_text(encoding="utf-8"))
+            self.assertEqual(key["sample_count"], 10)
+
+            with csv_p.open("r", encoding="utf-8", newline="") as f:
+                rows = list(csv.DictReader(f))
+            # Populate two synthetic test reviewer CSVs in temp dir only (never committed)
+            for rev_path in (r1_p, r2_p):
+                with rev_path.open("w", encoding="utf-8", newline="") as wf:
+                    w = csv.DictWriter(wf, fieldnames=list(rows[0].keys()))
+                    w.writeheader()
+                    for row in rows:
+                        sys_nm = key["mapping"][row["sample_id"]]["system"]
+                        val = "5" if "writseal" in sys_nm else "2"
+                        for d in ("literary_quality", "consistency", "naturalness_zh", "style_control", "defect_detection", "engineering_stability"):
+                            row[d] = val
+                        w.writerow(row)
+
+            p2 = subprocess.run(
+                [
+                    sys.executable, "-B", "-m", "ai_fixed.pipeline", "blind-score",
+                    "--key", str(key_p),
+                    "--scores", str(r1_p), str(r2_p),
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(p2.returncode, 0, p2.stderr)
+            rep = json.loads(p2.stdout)
+            self.assertTrue(rep["human_blind_review_completed"])
+            self.assertEqual(rep["reviewers_submitted"], 2)
+            self.assertEqual(rep["inter_rater_kappa_w"], 1.0)
+            self.assertEqual(rep["pairwise_win_tie_loss"]["writseal_v2280"]["llm_baseline"]["win"], 5)
+
+    def test_blind_eval_edge_cases_3_reviewers_duplicates_and_cwe1236(self) -> None:
+        import csv
+        import tempfile
+        from pathlib import Path
+        from ai_fixed import blind_eval
+
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            # Empty tasks and duplicate task_id must fail fast
+            with self.assertRaises(ValueError):
+                blind_eval.generate_blind_pack([], out_csv=td_p / "e.csv", out_md=None, key_out=td_p / "ek.json")
+            dup_tasks = [
+                {"task_id": "T1", "genre": "g", "prompt": "p", "candidates": {"a": "x", "b": "y"}},
+                {"task_id": "T1", "genre": "g", "prompt": "p2", "candidates": {"a": "x2", "b": "y2"}},
+            ]
+            with self.assertRaises(ValueError):
+                blind_eval.generate_blind_pack(dup_tasks, out_csv=td_p / "d.csv", out_md=None, key_out=td_p / "dk.json")
+
+            # CWE-1236 formula neutralization
+            self.assertEqual(blind_eval._sanitize_csv_cell("=CMD()"), "'=CMD()")
+            self.assertEqual(blind_eval._sanitize_csv_cell(" +1"), "' +1")
+            self.assertEqual(blind_eval._sanitize_csv_cell("@SUM"), "'@SUM")
+
+            # 3 reviewers with disagreement -> Light's kappa < 1.0; out-of-range & duplicate sample_id rejected
+            tasks = blind_eval.build_builtin_demo_tasks()
+            out_csv = td_p / "b.csv"
+            key_p = td_p / "k.json"
+            blind_eval.generate_blind_pack(tasks, out_csv=out_csv, out_md=None, key_out=key_p, seed=7)
+            with out_csv.open("r", encoding="utf-8", newline="") as f:
+                rows = list(csv.DictReader(f))
+
+            def write_rev(path: Path, scores_fn) -> None:
+                with path.open("w", encoding="utf-8", newline="") as wf:
+                    w = csv.DictWriter(wf, fieldnames=list(rows[0].keys()))
+                    w.writeheader()
+                    for idx, row in enumerate(rows):
+                        r = dict(row)
+                        val = str(scores_fn(idx))
+                        for d in blind_eval.SCORE_DIMS:
+                            r[d] = val
+                        w.writerow(r)
+
+            r1, r2, r3, bad_range, bad_dup = (
+                td_p / "r1.csv", td_p / "r2.csv", td_p / "r3.csv", td_p / "bad_range.csv", td_p / "bad_dup.csv"
+            )
+            write_rev(r1, lambda i: 5 if i % 2 == 0 else 2)
+            write_rev(r2, lambda i: 5 if i % 2 == 0 else 2)
+            write_rev(r3, lambda i: 3)  # 3rd reviewer disagrees -> Light's kappa must drop below 1.0
+            rep = blind_eval.score_blind_submissions(key_p, [r1, r2, r3])
+            self.assertEqual(rep["reviewers_submitted"], 3)
+            self.assertIsNotNone(rep["inter_rater_kappa_w"])
+            self.assertLess(rep["inter_rater_kappa_w"], 1.0)
+
+            write_rev(bad_range, lambda i: 6)
+            with self.assertRaises(ValueError):
+                blind_eval.score_blind_submissions(key_p, [bad_range])
+
+            with bad_dup.open("w", encoding="utf-8", newline="") as wf:
+                w = csv.DictWriter(wf, fieldnames=list(rows[0].keys()))
+                w.writeheader()
+                for row in rows + [rows[0]]:
+                    r = dict(row)
+                    for d in blind_eval.SCORE_DIMS:
+                        r[d] = "4"
+                    w.writerow(r)
+            with self.assertRaises(ValueError):
+                blind_eval.score_blind_submissions(key_p, [bad_dup])
+
+
+class TestV2290Longform30ChBenchmark(unittest.TestCase):
+    """v2.29.0: Verify 30-chapter cross-chapter conflict-injection benchmark & sliding-window baseline."""
+
+    def test_30ch_clean_zero_fp_and_injected_beats_sliding_window(self) -> None:
+        import json
+        import subprocess
+        import sys
+
+        proc = subprocess.run(
+            [sys.executable, "-B", "-m", "ai_fixed.pipeline", "longform-bench", "--check-gate"],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        rep = json.loads(proc.stdout)
+        self.assertTrue(rep["ok"])
+        self.assertEqual(rep["clean_30ch"]["chapter_count"], 30)
+        self.assertEqual(rep["clean_30ch"]["total_alerts"], 0)
+        self.assertEqual(rep["clean_30ch"]["fpr_per_chapter"], 0.0)
+        self.assertEqual(rep["injected_30ch"]["writseal_full_book"]["recall"], 1.0)
+        self.assertLess(rep["injected_30ch"]["sliding_window_baseline"]["recall"], 1.0)
+        self.assertGreater(rep["injected_30ch"]["recall_advantage"], 0.5)
+
+
+class TestV300ArchitectureConsolidation(unittest.TestCase):
+    """v3.0.0: Verify unified Novel State Core & unified Quality Report CLI schema."""
+
+    def test_novel_state_core_and_unified_quality_report(self) -> None:
+        import json
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        from ai_fixed import longform_conflict_bench, novel_state_core, quality_report
+
+        clean_ch = longform_conflict_bench.build_clean_30ch_corpus()
+        u_clean = novel_state_core.audit_chapters_unified(clean_ch[:3], include_v1_state=True)
+        self.assertEqual(u_clean["schema_version"], "3.0")
+        self.assertEqual(u_clean["total_continuity_alerts"], 0)
+        self.assertIn("legacy_state_summary", u_clean)
+
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            draft_p = td_p / "ch01.txt"
+            draft_p.write_text(
+                "第1章：2024年5月1日，风吹过青石阶，沈砚推开旧木门，门环轻响了一声。",
+                encoding="utf-8",
+            )
+            rep = quality_report.build_unified_quality_report(chapters_dir=td_p, style="鲁迅")
+            self.assertEqual(rep["schema_version"], "writseal.quality_report.v3")
+            for k in ("deterministic_errors", "continuity_issues", "style_deviations", "ai_risk_advisory", "review_adjudication"):
+                self.assertIn(k, rep)
+            self.assertTrue(rep["ai_risk_advisory"]["advisory_only"])
+            self.assertFalse(rep["ai_risk_advisory"]["blocking"])
+            self.assertEqual(rep["style_deviations"]["style"], "鲁迅")
+
+            proc = subprocess.run(
+                [sys.executable, "-B", "-m", "ai_fixed.pipeline", "quality-report", "--input", str(draft_p), "--style", "鲁迅"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+            cli_rep = json.loads(proc.stdout)
+            self.assertEqual(cli_rep["schema_version"], "writseal.quality_report.v3")
 
 if __name__ == "__main__":
     unittest.main()

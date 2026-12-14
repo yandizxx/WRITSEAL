@@ -1,5 +1,5 @@
 {
-  "_schema_version": "2.26.0",
+  "_schema_version": "3.0.0",
   "_comment": "Single-Source-of-Truth 作家注册表：提示词分级、风格路由画像、大纲特质、风格豁免、资产与版权元数据及 8 套黄金混合配方配置。",
   "author_prompt_tier": {
     "海明威": {
@@ -192,6 +192,30 @@
       "tier": "语感意象型",
       "prompt_weight": "中度（附童年仰视白描+防矫情田园牧歌禁区）",
       "skill_path": "03-进阶Skills完整版/sepia-xiao-hong/SKILL.md",
+      "style_track": "subtraction"
+    },
+    "菲茨杰拉德": {
+      "tier": "语感意象型",
+      "prompt_weight": "中度（附流光质感+防空洞纸醉金迷堆砌禁区）",
+      "skill_path": "03-进阶Skills完整版/sepia-f-scott-fitzgerald/SKILL.md",
+      "style_track": "subtraction"
+    },
+    "弗吉尼亚·伍尔夫": {
+      "tier": "语感意象型",
+      "prompt_weight": "中度（附长句意识流豁免+防无锚点呓语禁区）",
+      "skill_path": "03-进阶Skills完整版/sepia-virginia-woolf/SKILL.md",
+      "style_track": "subtraction"
+    },
+    "王小波": {
+      "tier": "语感意象型",
+      "prompt_weight": "中度（附理性荒诞幽默+防低俗油腻段子禁区）",
+      "skill_path": "03-进阶Skills完整版/sepia-wang-xiaobo/SKILL.md",
+      "style_track": "subtraction"
+    },
+    "钱钟书": {
+      "tier": "语感意象型",
+      "prompt_weight": "中度（附精准反讽妙喻+禁无结构炫学强红线）",
+      "skill_path": "03-进阶Skills完整版/sepia-qian-zhongshu/SKILL.md",
       "style_track": "subtraction"
     }
   },
@@ -706,6 +730,50 @@
       "pref_dlg": "low",
       "pref_len": "short",
       "tag": "质朴童年视角与黑土白描"
+    },
+    "菲茨杰拉德": {
+      "genres": [
+        "urban_workplace",
+        "cold_bleak",
+        "warm_slice"
+      ],
+      "pref_emo": "mid",
+      "pref_dlg": "mid",
+      "pref_len": "mid",
+      "tag": "浮华幻灭与怀旧凝视"
+    },
+    "弗吉尼亚·伍尔夫": {
+      "genres": [
+        "psychological",
+        "warm_slice",
+        "urban_workplace"
+      ],
+      "pref_emo": "mid",
+      "pref_dlg": "low",
+      "pref_len": "long",
+      "tag": "意识流长句与感官闪回"
+    },
+    "王小波": {
+      "genres": [
+        "cold_bleak",
+        "urban_workplace",
+        "historical"
+      ],
+      "pref_emo": "low",
+      "pref_dlg": "mid",
+      "pref_len": "short",
+      "tag": "理性荒诞与率真黑幽默"
+    },
+    "钱钟书": {
+      "genres": [
+        "urban_workplace",
+        "cold_bleak",
+        "historical"
+      ],
+      "pref_emo": "low",
+      "pref_dlg": "high",
+      "pref_len": "mid",
+      "tag": "连珠妙喻与知识分子拆台"
     }
   },
   "recipe_profiles": [
@@ -1709,7 +1777,6 @@
       "genres": [
         "心理",
         "都市",
-        "言情",
         "荒诞"
       ],
       "moods": [
@@ -1861,7 +1928,6 @@
       "genres": [
         "科幻",
         "魔幻",
-        "乡土",
         "家庭"
       ],
       "moods": [
@@ -1960,6 +2026,155 @@
       "strength": "天真质朴的童年低机位白描、极高物候感官密度与不控诉却更刺痛的散文化悲悯",
       "ban": "禁止居高临下的苦难说教、精致小资田园滤镜与廉价煽情哭诉",
       "check": "检查是否用孩子/平视低机位直白写出物候与生死，不加大人式的悲天悯人议论"
+    },
+    "菲茨杰拉德": {
+      "temp": "warm",
+      "era": "modern",
+      "origin": "foreign",
+      "focus": "tone",
+      "roles": [
+        "flesh",
+        "flavor"
+      ],
+      "genres": [
+        "言情",
+        "都市",
+        "心理"
+      ],
+      "moods": [
+        "颓废",
+        "温润",
+        "哲思"
+      ],
+      "structures": [
+        "倒叙",
+        "留白"
+      ],
+      "rels": [
+        "情感",
+        "权力",
+        "命运"
+      ],
+      "pacings": [
+        "中篇",
+        "慢热"
+      ],
+      "strength": "流光溢彩的阶层宴席质感、克制旁观者视角与理想幻灭后的优雅余烬",
+      "ban": "禁止廉价霸总炫富报品牌名、直白批判拜金主义与圆满爱情救赎",
+      "check": "检查繁华场面是否同时埋入散场后的碎玻璃、残酒或阶层疏离感"
+    },
+    "弗吉尼亚·伍尔夫": {
+      "temp": "warm",
+      "era": "modern",
+      "origin": "foreign",
+      "focus": "tone",
+      "roles": [
+        "flesh",
+        "flavor"
+      ],
+      "genres": [
+        "心理",
+        "言情",
+        "家庭",
+        "都市"
+      ],
+      "moods": [
+        "温润",
+        "哲思",
+        "颓废"
+      ],
+      "structures": [
+        "倒叙",
+        "多线",
+        "留白"
+      ],
+      "rels": [
+        "情感",
+        "家庭",
+        "命运"
+      ],
+      "pacings": [
+        "慢热",
+        "中篇"
+      ],
+      "strength": "以街头钟声、花香与光线触发的意识流动长句、无痕视角滑移与一小时切开半生的主观时间",
+      "ban": "禁止脱离具体感官锚点的抽象哲学呓语、刻意标点全删炫技与直白心理诊断结论",
+      "check": "检查每次意识闪回是否由现实中的具体感官触发（门轴声、花香、报时钟声），且长句末尾必落回当下动作"
+    },
+    "王小波": {
+      "temp": "warm",
+      "era": "modern",
+      "origin": "cn",
+      "focus": "tone",
+      "roles": [
+        "flesh",
+        "flavor"
+      ],
+      "genres": [
+        "荒诞",
+        "历史",
+        "都市",
+        "心理"
+      ],
+      "moods": [
+        "幽默",
+        "哲思",
+        "冷峻"
+      ],
+      "structures": [
+        "倒叙",
+        "伪考证",
+        "留白"
+      ],
+      "rels": [
+        "权力",
+        "情感",
+        "命运"
+      ],
+      "pacings": [
+        "中篇",
+        "短篇"
+      ],
+      "strength": "用极度认真的工科/常识逻辑推演荒诞规矩、率真不端架子的黑色幽默与反严肃拆台",
+      "ban": "禁止廉价低俗荤段子、网络抖机灵热梗与苦大仇深控诉式悲情",
+      "check": "检查荒诞感是否来自主角用平实常识去认真执行荒唐规矩，且绝不板起脸说教"
+    },
+    "钱钟书": {
+      "temp": "cold",
+      "era": "modern",
+      "origin": "cn",
+      "focus": "tone",
+      "roles": [
+        "flesh",
+        "flavor"
+      ],
+      "genres": [
+        "都市",
+        "家庭",
+        "言情",
+        "荒诞"
+      ],
+      "moods": [
+        "幽默",
+        "冷峻"
+      ],
+      "structures": [
+        "对话驱动",
+        "线性",
+        "留白"
+      ],
+      "rels": [
+        "权力",
+        "情感",
+        "家庭"
+      ],
+      "pacings": [
+        "长篇章节",
+        "中篇"
+      ],
+      "strength": "一针见血的世俗妙喻、体面知识分子的虚荣拆台与夹枪带棒的客厅/饭局喜剧",
+      "ban": "【强红线：禁无结构炫学】严禁脱离人物虚荣与情节推进去硬插拉丁文/古诗典故/冷僻书袋；禁止刻薄骂街与说教总结",
+      "check": "检查每一个妙喻是否直接刺破某位角色的虚荣或窘迫，删除所有只为显摆学问而与人物算盘无关的引经据典"
     }
   },
   "author_exemptions": {
@@ -2122,6 +2337,26 @@
       "exempt_layer": "质朴复沓层（童年口吻的自然重复、散文化闲笔与东北乡土物候词）",
       "reason": "《呼兰河传》式童年回忆与乡土白描允许带点稚气的直白复沓与散文式慢镜头，以天真反衬严寒与生老病死",
       "non_exempt": "底线层不可豁免（禁 AI 套话、禁主题解释说教、禁强行和解闭环）"
+    },
+    "菲茨杰拉德": {
+      "exempt_layer": "流光修辞层（色彩光影、香槟宴席与怀旧抒情尾句）",
+      "reason": "爵士时代浮华幻灭叙事允许精致而克制的光影色彩与事后回望句式，用以反衬美梦易碎",
+      "non_exempt": "底线层不可豁免（禁 AI 套话、禁主题解释说教、禁强行和解闭环）"
+    },
+    "弗吉尼亚·伍尔夫": {
+      "exempt_layer": "句法长句层（意识流动复句、括号插叙与极高句长方差）",
+      "reason": "伍尔夫式意识流以极长流动复句与极短感官顿挫交织模拟主观时间（《达洛维夫人》全书实测句长变异系数高达 1.145），明确豁免长句上限约束，但每次流动必须锚定具体感官物象",
+      "non_exempt": "底线层不可豁免（禁 AI 套话、禁主题解释说教、禁强行和解闭环）"
+    },
+    "王小波": {
+      "exempt_layer": "率真口语反讽层（平实大白话、重复句尾与一本正经的荒诞推理）",
+      "reason": "王小波式知性荒诞幽默允许看似散漫的大白话长短句与一本正经的常识推演，以轻快理性消解沉重体制",
+      "non_exempt": "底线层不可豁免（禁 AI 套话、禁主题解释说教、禁强行和解闭环）"
+    },
+    "钱钟书": {
+      "exempt_layer": "讽刺比喻层（精准世俗连珠妙喻与文人机智反语）",
+      "reason": "《围城》式讽刺喜剧允许高密度的精巧世俗比喻与书卷反讽，但严格受「禁无结构炫学」红线约束",
+      "non_exempt": "底线层不可豁免（禁无结构炫学、禁 AI 套话、禁主题解释说教、禁强行和解闭环）"
     }
   },
   "author_metadata": {
@@ -2348,6 +2583,34 @@
       "copyright_status": "public_domain",
       "origin_lang": "zh",
       "corpus_mode": "pd_original"
+    },
+    "菲茨杰拉德": {
+      "skill_dir": "sepia-f-scott-fitzgerald",
+      "card_file": "01-小白复制即用指令卡/新增11位大师单人指令卡/33_f_scott_fitzgerald_菲茨杰拉德指令卡.md",
+      "copyright_status": "public_domain",
+      "origin_lang": "en",
+      "corpus_mode": "pd_original"
+    },
+    "弗吉尼亚·伍尔夫": {
+      "skill_dir": "sepia-virginia-woolf",
+      "card_file": "01-小白复制即用指令卡/新增11位大师单人指令卡/34_virginia_woolf_弗吉尼亚·伍尔夫指令卡.md",
+      "copyright_status": "public_domain",
+      "origin_lang": "en",
+      "corpus_mode": "pd_original"
+    },
+    "王小波": {
+      "skill_dir": "sepia-wang-xiaobo",
+      "card_file": "01-小白复制即用指令卡/新增11位大师单人指令卡/35_wang_xiaobo_王小波指令卡.md",
+      "copyright_status": "in_copyright",
+      "origin_lang": "zh",
+      "corpus_mode": "technique_only"
+    },
+    "钱钟书": {
+      "skill_dir": "sepia-qian-zhongshu",
+      "card_file": "01-小白复制即用指令卡/新增11位大师单人指令卡/36_qian_zhongshu_钱钟书指令卡.md",
+      "copyright_status": "in_copyright",
+      "origin_lang": "zh",
+      "corpus_mode": "technique_only"
     }
   }
 }

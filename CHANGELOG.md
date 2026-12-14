@@ -2,6 +2,49 @@
 
 仅记录已实装并交付的真实变更，不包含未落地的规划项。
 
+## [v3.0.0] - 2026-12-14
+
+### Architecture Consolidation (4-Layer Core & Unified Interfaces)
+- **Unified Novel State Core (`ai_fixed/novel_state_core.py`)**: Single canonical orchestrator consolidating `novel_memory`, `narrative_state`, `narrative_state_v2`, `semantic_memory`, `semantic_v3`, and `brief_compiler` behind `audit_chapters_unified()` and `compile_state_brief()`, while preserving 100% backward-compatible module imports. `longform_conflict_bench.py` now delegates directly to `novel_state_core`.
+- **Unified Quality Report (`ai_fixed/quality_report.py` & `writseal quality-report`)**: Single structured `writseal.quality_report.v3` schema unifying all 5 quality dimensions (`deterministic_errors`, `continuity_issues`, `style_deviations`, non-blocking `ai_risk_advisory`, and `review_adjudication`).
+- **Regression-Locked Release**: Verified under the 30-chapter conflict-injection benchmark (`longform-bench --check-gate`), 5 independent benchmark suites, and `261` unit tests.
+
+## [v2.29.0] - 2026-12-14
+
+### Added (30-Chapter Cross-Chapter Conflict-Injection Benchmark Lock)
+- `ai_fixed/longform_conflict_bench.py` & `writseal longform-bench` CLI subcommand:
+  - 30-chapter clean chronological control (`clean_30ch`) verifying `0` false-positive alerts across `novel_memory`, `narrative_state_v2`, and `semantic_v3`.
+  - 30-chapter cross-chapter conflict-injection suite (`injected_30ch`) planting 4 long-range conflicts across Ch01–Ch29 (`name_variant`, `store_ledger_regression`, `store_status_conflict`, `timeline_conflict`), comparing full-book WRITSEAL memory gate against a sliding-window baseline (`--window-size`, default `5`).
+  - Optional `--chapters-dir` support to audit external multi-chapter manuscripts.
+- `TestV2290Longform30ChBenchmark`: enforces `clean_fpr == 0.0`, `writseal_recall == 1.0`, and `recall_advantage > 0.5` over sliding-window baseline as regression lock for `v3.0` Novel State Core consolidation.
+
+## [v2.28.1] - 2026-12-14
+
+### Fixed (`blind-pack` / `blind-score` Hardening)
+- `score_blind_submissions`: compute pairwise Light's Kappa across all reviewer pairs (`len(reviewers) >= 2`) instead of only the first two reviewers.
+- `generate_blind_pack` & `_parse_reviewer_csv`: reject empty `tasks`, duplicate `task_id`, and duplicate `sample_id` rows fast.
+- `add_blind_eval_subparsers`: enforce mutually exclusive `--input` vs `--use-builtin-demo` group in CLI.
+- `TestV2280BlindEvalSuite`: add 3-reviewer disagreement `kappa_w`, duplicate/out-of-range rejection, and CWE-1236 formula neutralization tests.
+
+## [v2.28.0] - 2026-12-14
+
+### 竞品实证路线 Phase 1：匿名真人双盲评测出卷与 6 维计分套件（`writseal blind-pack` / `blind-score`）
+- **新增 `ai_fixed/blind_eval.py` 并接入统一 CLI `pipeline.py`**：
+  - `writseal blind-pack`：按任务随机打乱候选稿件顺序（支持 `--seed` 复现与内置 5 题材干净演示集 `--use-builtin-demo`），剥离系统名/作者名生成匿名阅读卷（`.md`）与防公式注入（CWE-1236）的评审表（`.csv`），并输出隔离的密钥映射 `key.json`。
+  - `writseal blind-score`：读取 1 份以上真人提交的评审 CSV，按竞品实验 6 维权重（文学质量 25% / 一致性 20% / 中文自然度 20% / 风格控制 15% / 检测能力 10% / 工程稳定性 10%）汇总加权均分、两两胜平负矩阵及多人评分者间信度（Quadratic Weighted Cohen's Kappa `kappa_w`）；未提交真实评分或存在空缺打分时严格拒绝汇总，绝不伪造人工标注。
+
+## [v2.27.0] - 2026-12-14
+
+### Phase 5 路由三项精准校准 + 第三批 4 位大师收官接入（32 -> 36 位作家）
+- **三项跨题材路由回归校准（`authors_config.json`, `outline_recommender.py`）**：
+  - 收窄非核心标签：移除 `太宰治` 的 `言情` 标签（归位给 `张爱玲`）、移除 `雷·布拉德伯里` 的 `乡土` 标签（归位给 `萧红`/`沈从文`）。
+  - 新增 `_apply_era_and_mystery_calibration()`：现代家庭场景无古风信号时降低古典作家 `曹雪芹` 权重；密室/庄园/口供类古典推理倾斜 `阿加莎·克里斯蒂`、雨夜/私家侦探类硬汉悬疑倾斜 `雷蒙德·钱德勒`，阻止无荒诞信号的 `卡夫卡` 越位抢占 Top 1。
+- **第三批 4 位大师收官接入（全仓扩至 36 位作家 / 45 技能 / 44 卡片；中文作家增至 10 位）**：
+  - **菲茨杰拉德（`sepia-f-scott-fitzgerald`）**：爵士时代浮华宴席与幻灭余烬（全球公版，Gutenberg `#64317` 《了不起的盖茨比》3 段原著 + 节奏基线；技法层基于译本）。
+  - **弗吉尼亚·伍尔夫（`sepia-virginia-woolf`）**：意识流动长句与感官触发记忆闪回（全球公版，Gutenberg `#71865` 《达洛维夫人》3 段原著 + 全书实测句长变异系数 `1.145`；已登记长句句法豁免；技法层基于译本）。
+  - **王小波（`sepia-wang-xiaobo`）**：理性荒诞反讽与率真黑色幽默（版权至 2047，`technique_only`）。
+  - **钱钟书（`sepia-qian-zhongshu`）**：连珠妙喻与知识分子体面拆台（版权至 2048，`technique_only`；已内置「禁无结构炫学」强红线）。
+
 ## [v2.26.0] - 2026-12-14
 
 ### Phase 4 第二批 6 位结构与类型深度大师批量接入（26 -> 32 位作家）

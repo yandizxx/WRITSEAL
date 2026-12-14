@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "2.26.0",
+  "version": "3.0.0",
   "copyright_compliance": "100% verified Public Domain works from zh.wikisource.org and Project Gutenberg; 0 copyrighted authors scraped; 0 blindtest overlap.",
   "chinese_pd_authors": {
     "鲁迅": {
@@ -804,6 +804,30 @@
       "chars": 14471,
       "excerpt_avg_sentence_chars": 29.2,
       "excerpt_dialogue_ratio": 0.0
+    },
+    "菲茨杰拉德": {
+      "slug": "f_scott_fitzgerald",
+      "language": "en_pd_original",
+      "work": "The Great Gatsby (Gutenberg #64317)",
+      "source_url": "https://www.gutenberg.org/ebooks/64317",
+      "chars": 269946,
+      "avg_sentence_words": 14.64,
+      "sentence_length_cv": 0.7602,
+      "dialogue_char_ratio": 0.2542,
+      "avg_paragraph_words": 33.24,
+      "lexical_ttr_1k": 0.484
+    },
+    "弗吉尼亚·伍尔夫": {
+      "slug": "virginia_woolf",
+      "language": "en_pd_original",
+      "work": "Mrs. Dalloway (Gutenberg #71865)",
+      "source_url": "https://www.gutenberg.org/ebooks/71865",
+      "chars": 360869,
+      "avg_sentence_words": 17.52,
+      "sentence_length_cv": 1.145,
+      "dialogue_char_ratio": 0.0335,
+      "avg_paragraph_words": 84.25,
+      "lexical_ttr_1k": 0.49
     }
   },
   "copyrighted_authors_excluded": [
@@ -881,6 +905,16 @@
       "author": "伊塔洛·卡尔维诺",
       "status": "excluded_in_copyright",
       "reason": "1985 年逝世，欧盟 70 年保护期至 2055-12-31（严格零抓取，仅保留技法指纹）"
+    },
+    {
+      "author": "王小波",
+      "status": "excluded_in_copyright",
+      "reason": "1997 年逝世，中国著作权保护至 2047-12-31（严格零抓取，仅保留技法指纹）"
+    },
+    {
+      "author": "钱钟书",
+      "status": "excluded_in_copyright",
+      "reason": "1998 年逝世，中国著作权保护至 2048-12-31（严格零抓取，仅保留技法指纹与禁无结构炫学红线）"
     }
   ]
 }

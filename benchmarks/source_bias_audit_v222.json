@@ -2,7 +2,7 @@
   "audit_version": "2.23.0",
   "training_mode": "pure_same_domain_paired",
   "model_audited": "flat_sketch_model.json",
-  "shipped_model_sha256": "ace2c6f2b9b5c702",
+  "shipped_model_sha256": "15e4943400bc2e92",
   "fold_config": {
     "max_val_fpr": 0.0025,
     "fold_train_cap": 3000,

@@ -19,7 +19,7 @@ import sys
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 if __package__:
-    from . import ai_detector, annotation_pipeline, author_registry_check, brief_compiler
+    from . import ai_detector, annotation_pipeline, author_registry_check, blind_eval, brief_compiler, longform_conflict_bench, quality_report
     from . import benchmark_v2
     from . import evaluator
     from . import model_reliability
@@ -32,7 +32,7 @@ if __package__:
     from .chapter_discovery import count_visible_chars, discover_chapters, read_chapter_text
     from .config_loader import ConfigValidationError, get_package_version
 else:
-    import annotation_pipeline  # type: ignore
+    import annotation_pipeline, blind_eval, longform_conflict_bench, quality_report  # type: ignore
     import ai_detector  # type: ignore
     import brief_compiler  # type: ignore
     import benchmark_v2  # type: ignore
@@ -624,6 +624,9 @@ def build_parser() -> argparse.ArgumentParser:
     brief_compiler.add_brief_subparser(sub)
     ai_detector.add_detect_subparser(sub)
     author_registry_check.add_author_check_subparser(sub)
+    blind_eval.add_blind_eval_subparsers(sub)
+    longform_conflict_bench.add_longform_bench_subparser(sub)
+    quality_report.add_quality_report_subparser(sub)
     return parser
 
 

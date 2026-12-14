@@ -416,6 +416,35 @@ def _apply_social_and_register_calibration(
             adj += 7.0
         if is_campus and author in ("欧·亨利", "王尔德"):
             adj -= 10.0
+    adj += _apply_era_and_mystery_calibration(author, features, text)
+    return adj
+
+
+def _apply_era_and_mystery_calibration(
+    author: str,
+    features: Dict[str, List[Dict[str, object]]],
+    text: str,
+) -> float:
+    """v2.27.0: Prevent classic/bureaucracy authors from hijacking modern family or classical/hardboiled mystery."""
+    adj = 0.0
+    hit_genres = {str(x["label"]) for x in features.get("genre", [])}
+    classic_cues = ("古言", "宅斗", "侯府", "世家", "嫡庶", "大观园", "府邸", "古代", "朝廷", "闺阁")
+    if author == "曹雪芹" and not (hit_genres & {"古言", "历史"}) and not any(k in text for k in classic_cues):
+        adj -= 14.0
+    mystery_cues = ("密室", "庄园", "继承人", "盘问", "口供", "推理", "侦探", "凶手", "不在场证明")
+    hardboiled_cues = ("私家侦探", "雨夜", "保镖", "支票", "威士忌", "霓虹", "黑幕")
+    has_mystery = any(k in text for k in mystery_cues)
+    has_hardboiled = any(k in text for k in hardboiled_cues)
+    if has_mystery and "荒诞" not in hit_genres:
+        if author == "阿加莎·克里斯蒂":
+            adj += 12.0
+        elif author == "卡夫卡":
+            adj -= 12.0
+    if has_hardboiled:
+        if author == "雷蒙德·钱德勒":
+            adj += 15.0
+        elif author == "卡夫卡" and "荒诞" not in hit_genres:
+            adj -= 8.0
     return adj
 
 

@@ -702,6 +702,90 @@
           "words": 356
         }
       ]
+    },
+    {
+      "slug": "33_f_scott_fitzgerald",
+      "skill": "sepia-f-scott-fitzgerald",
+      "author": "菲茨杰拉德",
+      "work": "《了不起的盖茨比》《夜色温柔》",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "英文原著（F. Scott Fitzgerald, 1925, Project Gutenberg #64317）",
+      "excerpts": [
+        {
+          "file": "corpus/33_f_scott_fitzgerald/ex01.txt",
+          "chapter": "The Great Gatsby, Ch. 1",
+          "source_url": "https://www.gutenberg.org/ebooks/64317",
+          "chars": 1201,
+          "words": 210
+        },
+        {
+          "file": "corpus/33_f_scott_fitzgerald/ex02.txt",
+          "chapter": "The Great Gatsby, Ch. 3",
+          "source_url": "https://www.gutenberg.org/ebooks/64317",
+          "chars": 1336,
+          "words": 234
+        },
+        {
+          "file": "corpus/33_f_scott_fitzgerald/ex03.txt",
+          "chapter": "The Great Gatsby, Ch. 9",
+          "source_url": "https://www.gutenberg.org/ebooks/64317",
+          "chars": 295,
+          "words": 52
+        }
+      ]
+    },
+    {
+      "slug": "34_virginia_woolf",
+      "skill": "sepia-virginia-woolf",
+      "author": "弗吉尼亚·伍尔夫",
+      "work": "《达洛维夫人》《到灯塔去》",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "英文原著（Virginia Woolf, 1925, Project Gutenberg #71865）",
+      "excerpts": [
+        {
+          "file": "corpus/34_virginia_woolf/ex01.txt",
+          "chapter": "Mrs. Dalloway (Opening)",
+          "source_url": "https://www.gutenberg.org/ebooks/71865",
+          "chars": 1426,
+          "words": 256
+        },
+        {
+          "file": "corpus/34_virginia_woolf/ex02.txt",
+          "chapter": "Mrs. Dalloway (Westminster / Big Ben)",
+          "source_url": "https://www.gutenberg.org/ebooks/71865",
+          "chars": 1253,
+          "words": 214
+        },
+        {
+          "file": "corpus/34_virginia_woolf/ex03.txt",
+          "chapter": "Mrs. Dalloway (Bond Street)",
+          "source_url": "https://www.gutenberg.org/ebooks/71865",
+          "chars": 1374,
+          "words": 238
+        }
+      ]
+    },
+    {
+      "slug": "35_wang_xiaobo",
+      "skill": "sepia-wang-xiaobo",
+      "author": "王小波",
+      "work": "《黄金时代》《万寿寺》",
+      "status": "in_copyright_technique_only",
+      "language": "zh",
+      "translator": "版权期内，仅技法指纹（无原著节选）",
+      "excerpts": []
+    },
+    {
+      "slug": "36_qian_zhongshu",
+      "skill": "sepia-qian-zhongshu",
+      "author": "钱钟书",
+      "work": "《围城》《人·兽·鬼》",
+      "status": "in_copyright_technique_only",
+      "language": "zh",
+      "translator": "版权期内，仅技法指纹（无原著节选）",
+      "excerpts": []
     }
   ]
 }

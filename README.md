@@ -1,10 +1,10 @@
-# WRITSEAL (`v2.26.0`) — Model-Agnostic Fiction Quality Assurance Engine
+# WRITSEAL (`v3.0.0`) — Model-Agnostic Fiction Quality Assurance Engine
 
 > *Every unverified LLM draft is Schrödinger's cat. Only a deterministic operator collapses it.*
 >
 > **Zero external dependencies · Local-first · Remind-only by default · MIT License**
 
-**中文定位**：**WRITSEAL（墨契）**的核心是一套**确定性结构与连贯性门禁（Deterministic Core Gate）**＋**41 套 `SKILL.md` 作家技法包 + 40 张即用指令卡**，并附带一层**可选、永不阻断的统计辅助探针（Layer 1.5 Non-Blocking Statistical Probe）**——纯 Python `>= 3.10` 标准库零依赖运行、零上传、默认只提醒不拦截（退出码 `0`）。
+**中文定位**：**WRITSEAL（墨契）**的核心是一套**确定性结构与连贯性门禁（Deterministic Core Gate）**＋**45 套 `SKILL.md` 作家技法包 + 44 张即用指令卡**，并附带一层**可选、永不阻断的统计辅助探针（Layer 1.5 Non-Blocking Statistical Probe）**——纯 Python `>= 3.10` 标准库零依赖运行、零上传、默认只提醒不拦截（退出码 `0`）。
 
 ## 一、三层质量保障架构
 
@@ -42,10 +42,10 @@
 
 ## 三、核心创作资产（与磁盘 1:1 实时对齐）
 
-- **41 套 `SKILL.md` 进阶技法包**（[`03-进阶Skills完整版/`](03-进阶Skills完整版/)）：
+- **45 套 `SKILL.md` 进阶技法包**（[`03-进阶Skills完整版/`](03-进阶Skills完整版/)）：
   - **20 位已故经典作家技法包（零在世，明标语料边界）**：12 位公版作家（鲁迅、简·奥斯汀、艾米莉·勃朗特、夏洛蒂·勃朗特、欧·亨利、王尔德、狄更斯、卡夫卡、托尔斯泰、陀思妥耶夫斯基、马克·吐温、契诃夫）+ 8 位版权期作家（仅保留公开叙事技法描述，严禁抓取原文：加缪、马尔克斯、海明威、汪曾祺、沈从文、金庸、阿西莫夫、博尔赫斯；依据见 [`corpus/COPYRIGHT_AUDIT.md`](corpus/COPYRIGHT_AUDIT.md)）。
   - **9 套故事与语言底层工具**：总纲内功 [`story-chinese-ai-logic`](03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md) + 8 套专项工具（`story-blueprint`、`story-continuity`、`story-dialogue-voice`、`story-fresh-editor`、`story-opening-hook`、`story-review`、`story-scene-polish`、`story-short-write`）。
-- **40 张小白复制即用指令卡**（[`01-小白复制即用指令卡/`](01-小白复制即用指令卡/)）：
+- **44 张小白复制即用指令卡**（[`01-小白复制即用指令卡/`](01-小白复制即用指令卡/)）：
   - **9 张通用与审校卡**（`01`–`09`，含 [`09-独立无上下文审校卡.md`](01-小白复制即用指令卡/09-独立无上下文审校卡.md)）
   - **8 张黄金混合配方卡**（[`8大黄金混合配方卡/`](01-小白复制即用指令卡/8大黄金混合配方卡/)）
   - **11 张经典作家单人指令卡**（[`新增11位大师单人指令卡/`](01-小白复制即用指令卡/新增11位大师单人指令卡/)）
@@ -80,7 +80,7 @@ python3 -B -m ai_fixed.semantic_memory --dir ./chapters --cache .writseal_cache.
 ```yaml
 repos:
   - repo: https://github.com/yandizxx/WRITSEAL
-    rev: v2.26.0
+    rev: v3.0.0
     hooks:
       - id: sepia-lint
 ```

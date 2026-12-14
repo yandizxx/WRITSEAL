@@ -1,9 +1,9 @@
 {
-  "version": "v2.26.0",
-  "total_authors": 32,
-  "verified_pd_count": 17,
-  "unimplemented_non_pd_count": 15,
-  "total_verified_excerpts": 51,
+  "version": "v3.0.0",
+  "total_authors": 36,
+  "verified_pd_count": 19,
+  "unimplemented_non_pd_count": 17,
+  "total_verified_excerpts": 57,
   "authors": [
     {
       "slug": "01_camus",
@@ -1273,6 +1273,158 @@
           "overall_craft": 83.8
         }
       ]
+    },
+    {
+      "slug": "33_f_scott_fitzgerald",
+      "skill": "sepia-f-scott-fitzgerald",
+      "author": "菲茨杰拉德",
+      "work": "《了不起的盖茨比》《夜色温柔》",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "英文原著（F. Scott Fitzgerald, 1925, Project Gutenberg #64317）",
+      "empirical": {
+        "unit": "词/句",
+        "sentence_count": 16,
+        "sent_mean": 31.1,
+        "sent_std": 11.2,
+        "sent_max": 56,
+        "dialogue_ratio_pct": 4.4,
+        "pov_signal": "第一人称主导（第一人称=16次，第三人称=13次）",
+        "semi_dash_per_100": 1.01,
+        "excl_quest_per_100": 0.0
+      },
+      "avg_lang_ai": null,
+      "avg_overall_craft": null,
+      "excerpts": [
+        {
+          "slug": "33_f_scott_fitzgerald",
+          "author": "菲茨杰拉德",
+          "file": "corpus/33_f_scott_fitzgerald/ex01.txt",
+          "chapter": "The Great Gatsby, Ch. 1",
+          "source_url": "https://www.gutenberg.org/ebooks/64317",
+          "language": "en",
+          "chars": 1202,
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
+        },
+        {
+          "slug": "33_f_scott_fitzgerald",
+          "author": "菲茨杰拉德",
+          "file": "corpus/33_f_scott_fitzgerald/ex02.txt",
+          "chapter": "The Great Gatsby, Ch. 3",
+          "source_url": "https://www.gutenberg.org/ebooks/64317",
+          "language": "en",
+          "chars": 1337,
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
+        },
+        {
+          "slug": "33_f_scott_fitzgerald",
+          "author": "菲茨杰拉德",
+          "file": "corpus/33_f_scott_fitzgerald/ex03.txt",
+          "chapter": "The Great Gatsby, Ch. 9",
+          "source_url": "https://www.gutenberg.org/ebooks/64317",
+          "language": "en",
+          "chars": 296,
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
+        }
+      ]
+    },
+    {
+      "slug": "34_virginia_woolf",
+      "skill": "sepia-virginia-woolf",
+      "author": "弗吉尼亚·伍尔夫",
+      "work": "《达洛维夫人》《到灯塔去》",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "英文原著（Virginia Woolf, 1925, Project Gutenberg #71865）",
+      "empirical": {
+        "unit": "词/句",
+        "sentence_count": 33,
+        "sent_mean": 21.5,
+        "sent_std": 21.0,
+        "sent_max": 88,
+        "dialogue_ratio_pct": 1.3,
+        "pov_signal": "第三人称主导（第一人称=1次，第三人称=37次）",
+        "semi_dash_per_100": 5.37,
+        "excl_quest_per_100": 1.13
+      },
+      "avg_lang_ai": null,
+      "avg_overall_craft": null,
+      "excerpts": [
+        {
+          "slug": "34_virginia_woolf",
+          "author": "弗吉尼亚·伍尔夫",
+          "file": "corpus/34_virginia_woolf/ex01.txt",
+          "chapter": "Mrs. Dalloway (Opening)",
+          "source_url": "https://www.gutenberg.org/ebooks/71865",
+          "language": "en",
+          "chars": 1427,
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
+        },
+        {
+          "slug": "34_virginia_woolf",
+          "author": "弗吉尼亚·伍尔夫",
+          "file": "corpus/34_virginia_woolf/ex02.txt",
+          "chapter": "Mrs. Dalloway (Westminster / Big Ben)",
+          "source_url": "https://www.gutenberg.org/ebooks/71865",
+          "language": "en",
+          "chars": 1254,
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
+        },
+        {
+          "slug": "34_virginia_woolf",
+          "author": "弗吉尼亚·伍尔夫",
+          "file": "corpus/34_virginia_woolf/ex03.txt",
+          "chapter": "Mrs. Dalloway (Bond Street)",
+          "source_url": "https://www.gutenberg.org/ebooks/71865",
+          "language": "en",
+          "chars": 1375,
+          "lang_ai": null,
+          "character": null,
+          "plot": null,
+          "narrative": null,
+          "overall_craft": null,
+          "score_note": "N/A (非中文语料，不适用中文规则打分)"
+        }
+      ]
+    },
+    {
+      "slug": "35_wang_xiaobo",
+      "author": "王小波",
+      "work": "《黄金时代》《万寿寺》",
+      "status": "unimplemented_non_pd",
+      "reason": "非公版"
+    },
+    {
+      "slug": "36_qian_zhongshu",
+      "author": "钱钟书",
+      "work": "《围城》《人·兽·鬼》",
+      "status": "unimplemented_non_pd",
+      "reason": "非公版"
     }
   ],
   "excerpts": [
@@ -2031,6 +2183,96 @@
       "plot": 54.2,
       "narrative": 97.5,
       "overall_craft": 83.8
+    },
+    {
+      "slug": "33_f_scott_fitzgerald",
+      "author": "菲茨杰拉德",
+      "file": "corpus/33_f_scott_fitzgerald/ex01.txt",
+      "chapter": "The Great Gatsby, Ch. 1",
+      "source_url": "https://www.gutenberg.org/ebooks/64317",
+      "language": "en",
+      "chars": 1202,
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
+    },
+    {
+      "slug": "33_f_scott_fitzgerald",
+      "author": "菲茨杰拉德",
+      "file": "corpus/33_f_scott_fitzgerald/ex02.txt",
+      "chapter": "The Great Gatsby, Ch. 3",
+      "source_url": "https://www.gutenberg.org/ebooks/64317",
+      "language": "en",
+      "chars": 1337,
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
+    },
+    {
+      "slug": "33_f_scott_fitzgerald",
+      "author": "菲茨杰拉德",
+      "file": "corpus/33_f_scott_fitzgerald/ex03.txt",
+      "chapter": "The Great Gatsby, Ch. 9",
+      "source_url": "https://www.gutenberg.org/ebooks/64317",
+      "language": "en",
+      "chars": 296,
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
+    },
+    {
+      "slug": "34_virginia_woolf",
+      "author": "弗吉尼亚·伍尔夫",
+      "file": "corpus/34_virginia_woolf/ex01.txt",
+      "chapter": "Mrs. Dalloway (Opening)",
+      "source_url": "https://www.gutenberg.org/ebooks/71865",
+      "language": "en",
+      "chars": 1427,
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
+    },
+    {
+      "slug": "34_virginia_woolf",
+      "author": "弗吉尼亚·伍尔夫",
+      "file": "corpus/34_virginia_woolf/ex02.txt",
+      "chapter": "Mrs. Dalloway (Westminster / Big Ben)",
+      "source_url": "https://www.gutenberg.org/ebooks/71865",
+      "language": "en",
+      "chars": 1254,
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
+    },
+    {
+      "slug": "34_virginia_woolf",
+      "author": "弗吉尼亚·伍尔夫",
+      "file": "corpus/34_virginia_woolf/ex03.txt",
+      "chapter": "Mrs. Dalloway (Bond Street)",
+      "source_url": "https://www.gutenberg.org/ebooks/71865",
+      "language": "en",
+      "chars": 1375,
+      "lang_ai": null,
+      "character": null,
+      "plot": null,
+      "narrative": null,
+      "overall_craft": null,
+      "score_note": "N/A (非中文语料，不适用中文规则打分)"
     }
   ],
   "low_score_anomalies": []
