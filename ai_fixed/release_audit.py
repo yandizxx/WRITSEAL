@@ -37,8 +37,7 @@ EXCLUDED_FILE_PATTERNS = (
     "Thumbs.db",
     "*.swp",
     "*.swo",
-    ".env",
-    ".env.*",
+    # Note: .env* intentionally NOT excluded here so audit_source_tree catches leaked secrets
     "ab_live_results.json",
     "ab_live_summary.md",
     "blind_review_key.json",
@@ -100,7 +99,7 @@ def audit_source_tree(root: Path) -> Dict[str, Any]:
         name = rel.rsplit("/", 1)[-1].lower()
         if any(low.endswith(ext) for ext in FORBIDDEN_EXTS):
             html_files.append(rel)
-        if name in SECRET_FILENAMES or name.endswith(".pem") or name.endswith(".key"):
+        if name in SECRET_FILENAMES or name.startswith(".env.") or name.endswith(".pem") or name.endswith(".key"):
             secret_files.append(rel)
     ok = not html_files and not secret_files and len(manifest) > 0
     return {
@@ -118,19 +117,23 @@ def verify_release_zip(root: Path, zip_path: Path, prefix: str = "WRITSEAL") -> 
     zip_manifest: Dict[str, str] = {}
     prefix_slash = f"{prefix.rstrip('/')}/" if prefix else ""
 
+    bad_prefix: List[str] = []
     with zipfile.ZipFile(zip_path, "r") as zf:
         for info in zf.infolist():
             if info.is_dir():
                 continue
             name = info.filename
-            if prefix_slash and name.startswith(prefix_slash):
+            if prefix_slash:
+                if not name.startswith(prefix_slash):
+                    bad_prefix.append(name)
+                    continue
                 rel = name[len(prefix_slash):]
             else:
                 rel = name
             zip_manifest[rel] = _sha256_bytes(zf.read(info.filename))
 
     missing = sorted(set(tree_manifest) - set(zip_manifest))
-    extra = sorted(set(zip_manifest) - set(tree_manifest))
+    extra = sorted((set(zip_manifest) - set(tree_manifest)) | set(bad_prefix))
     mismatched = sorted(
         k for k in (set(tree_manifest) & set(zip_manifest)) if tree_manifest[k] != zip_manifest[k]
     )

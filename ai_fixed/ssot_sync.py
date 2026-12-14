@@ -378,6 +378,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    if __package__:
+        from .chapter_discovery import configure_utf8_stdio as _cfg_utf8
+    else:
+        from chapter_discovery import configure_utf8_stdio as _cfg_utf8
+    _cfg_utf8()
     args = build_parser().parse_args(argv)
     try:
         result = sync_repo(args.root) if args.write else check_repo(args.root)

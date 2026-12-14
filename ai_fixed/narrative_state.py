@@ -12,6 +12,8 @@ All advisories are non-blocking (`severity="advisory"`) and carry verbatim sourc
 
 from __future__ import annotations
 
+import functools
+from types import MappingProxyType
 import re
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
@@ -90,17 +92,42 @@ def _clip(text: str, limit: int = 80) -> str:
     return s if len(s) <= limit else s[: limit - 1] + "…"
 
 
+_WHERE_QUERY_RE = re.compile(r"(?:哪里|哪儿|在哪)")
+_CAUSAL_NEG_RE = re.compile(r"(?:并未|没有|从未|根本没)")
+_CAUSAL_STRIP_RE = re.compile(r"(?:并未|没有|从未|根本没|已经|早就)")
+_PARA_BREAK_RE = re.compile(r"\n+")
+
+
+@functools.lru_cache(maxsize=64)
+def _compile_mention_matcher(
+    names_key: Tuple[str, ...],
+    alias_items: Tuple[Tuple[str, str], ...],
+) -> Tuple[Optional[re.Pattern[str]], MappingProxyType]:
+    tok_to_canon: Dict[str, str] = {}
+    alias_dict = dict(alias_items)
+    names_set = {n for n in names_key if n}
+    canon_set = {alias_dict.get(n, n) for n in names_set}
+    for name in names_key:
+        if name:
+            tok_to_canon.setdefault(name, alias_dict.get(name, name))
+    for alias, canon in alias_items:
+        if alias and (canon in canon_set or canon in names_set):
+            tok_to_canon.setdefault(alias, canon)
+    if not tok_to_canon:
+        return None, MappingProxyType(tok_to_canon)
+    ordered = sorted(tok_to_canon.keys(), key=len, reverse=True)
+    return re.compile("|".join(re.escape(t) for t in ordered)), MappingProxyType(tok_to_canon)
+
+
 def _canonical_mentions(text: str, names: Sequence[str], alias_map: Dict[str, str]) -> List[str]:
+    pat, tok_to_canon = _compile_mention_matcher(tuple(sorted(set(names))), tuple(sorted(alias_map.items())))
+    if pat is None:
+        return []
     found: List[str] = []
     seen: Set[str] = set()
-    for name in names:
-        if name in text:
-            canon = alias_map.get(name, name)
-            if canon not in seen:
-                seen.add(canon)
-                found.append(canon)
-    for alias, canon in alias_map.items():
-        if alias in text and canon not in seen:
+    for m in pat.finditer(text):
+        canon = tok_to_canon[m.group(0)]
+        if canon not in seen:
             seen.add(canon)
             found.append(canon)
     return found
@@ -224,7 +251,7 @@ def _check_item_clause(
             _append_transition(rec, ch_idx, fname, "lost", sent, "high")
             continue
 
-        if ITEM_ACTIVE_USE_RE.search(clause) and not re.search(r"(?:哪里|哪儿|在哪)", clause):
+        if ITEM_ACTIVE_USE_RE.search(clause) and not _WHERE_QUERY_RE.search(clause):
             actor = clause_chars[0] if clause_chars else None
             if not is_flashback and last_tr is not None:
                 if prev_state == "destroyed":
@@ -276,14 +303,33 @@ def _update_item_states(
     if not sent_items:
         return
     sent_chars = _canonical_mentions(sent, known_chars, alias_map)
-    norm_sent = sent
-    for alias in sorted(alias_map.keys(), key=len, reverse=True):
-        if alias in norm_sent:
-            norm_sent = norm_sent.replace(alias, alias_map[alias])
+    if alias_map:
+        pat_al, tok_al = _compile_mention_matcher(tuple(sorted(set(known_chars))), tuple(sorted(alias_map.items())))
+        norm_sent = pat_al.sub(lambda m: tok_al[m.group(0)], sent) if pat_al is not None else sent
+    else:
+        norm_sent = sent
     transferred_items: Set[str] = set()
     if not is_flashback:
         for giver, receiver, it in semantic_memory._extract_sentence_transfers(norm_sent, sent_chars, sent_items):
             rec = _ensure_item_record(item_states, it)
+            prev_state = rec["current_state"]
+            last_tr = rec["transitions"][-1] if rec["transitions"] else None
+            if prev_state == "destroyed" and last_tr is not None:
+                _record_advisory(
+                    advisories, "item_used_after_destroyed", it, ch_idx, fname,
+                    f"道具「{it}」在 Ch.{last_tr['chapter']} 已标记毁坏，但在 Ch.{ch_idx} 非回忆语境下再次被转交使用。",
+                    sent, last_tr, "high",
+                )
+                transferred_items.add(it)
+                continue
+            if prev_state == "lost" and last_tr is not None:
+                _record_advisory(
+                    advisories, "item_used_after_lost", it, ch_idx, fname,
+                    f"道具「{it}」在 Ch.{last_tr['chapter']} 已标记遗失，但在 Ch.{ch_idx} 未见找回即被转交使用。",
+                    sent, last_tr, "medium",
+                )
+                transferred_items.add(it)
+                continue
             rec["current_state"] = "transferred"
             rec["current_owner"] = receiver
             _append_transition(rec, ch_idx, fname, "transferred", sent, "high", actor=giver, target=receiver)
@@ -312,6 +358,40 @@ def _ensure_char_record(char_states: Dict[str, Dict[str, Any]], name: str) -> Di
     )
 
 
+def _nearest_left_char_span(
+    clause: str,
+    active_chars: Sequence[str],
+    match_start: int,
+    alias_map: Dict[str, str],
+    fallback: Optional[str] = None,
+) -> Tuple[Optional[str], int, int]:
+    best_key = (-1, -1)
+    best_span = (-1, -1)
+    best_char: Optional[str] = None
+    candidates: List[Tuple[str, str]] = [(c, c) for c in active_chars]
+    for alias, canon in alias_map.items():
+        if canon in active_chars:
+            candidates.append((alias, canon))
+    for surface, canon in candidates:
+        if not surface:
+            continue
+        pos = clause.rfind(surface, 0, match_start)
+        while pos != -1:
+            end = pos + len(surface)
+            if end < len(clause) and clause[end] == "的":
+                pos = clause.rfind(surface, 0, pos)
+                continue
+            key = (end, len(surface))
+            if key > best_key:
+                best_key = key
+                best_span = (pos, end)
+                best_char = canon
+            break
+    if best_char is not None:
+        return best_char, best_span[0], best_span[1]
+    return fallback, -1, -1
+
+
 def _nearest_left_char(
     clause: str,
     active_chars: Sequence[str],
@@ -319,24 +399,8 @@ def _nearest_left_char(
     alias_map: Dict[str, str],
     fallback: Optional[str] = None,
 ) -> Optional[str]:
-    best_pos = -1
-    best_char: Optional[str] = None
-    candidates: List[Tuple[str, str]] = [(c, c) for c in active_chars]
-    for alias, canon in alias_map.items():
-        if canon in active_chars:
-            candidates.append((alias, canon))
-    for surface, canon in candidates:
-        pos = clause.rfind(surface, 0, match_start)
-        while pos != -1:
-            end = pos + len(surface)
-            if end < len(clause) and clause[end] == "的":
-                pos = clause.rfind(surface, 0, pos)
-                continue
-            if pos > best_pos:
-                best_pos = pos
-                best_char = canon
-            break
-    return best_char if best_char is not None else fallback
+    char, _, _ = _nearest_left_char_span(clause, active_chars, match_start, alias_map, fallback=fallback)
+    return char
 
 
 def _nearest_right_char(
@@ -352,6 +416,8 @@ def _nearest_right_char(
         if canon in active_chars:
             candidates.append((alias, canon))
     for surface, canon in candidates:
+        if not surface:
+            continue
         pos = clause.find(surface, match_end)
         if pos != -1 and pos < best_pos:
             best_pos = pos
@@ -359,19 +425,21 @@ def _nearest_right_char(
     return best_char
 
 
-def _is_inside_open_quote(sent: str, clause: str, match_start: int) -> Tuple[bool, int]:
+def _is_inside_open_quote(sent: str, clause: str, match_start: int, clause_offset: Optional[int] = None) -> Tuple[bool, int]:
     """Return (in_quote, local_quote_start_in_clause) for speaker-bleed isolation."""
-    local_open = max(clause.rfind("“", 0, match_start), clause.rfind("「", 0, match_start), clause.rfind('："', 0, match_start) + 1 if '："' in clause[:match_start] else -1)
-    local_close = max(clause.rfind("”", 0, match_start), clause.rfind("」", 0, match_start))
+    local_prefix = clause[:match_start]
+    c_pos = sent.find(clause) if clause_offset is None else clause_offset
+    prior = sent[:c_pos] if c_pos > 0 else ""
+    local_open = max(local_prefix.rfind("“"), local_prefix.rfind("「"))
+    local_close = max(local_prefix.rfind("”"), local_prefix.rfind("」"))
     if local_open != -1 and local_open > local_close:
         return True, local_open + 1
-    c_pos = sent.find(clause)
-    if c_pos > 0:
-        prefix = sent[:c_pos]
-        opens = prefix.count("“") + prefix.count("「")
-        closes = prefix.count("”") + prefix.count("」")
-        if opens > closes:
-            return True, 0
+    full_prefix = prior + local_prefix
+    if (full_prefix.count("“") + full_prefix.count("「")) > (full_prefix.count("”") + full_prefix.count("」")):
+        return True, 0
+    if full_prefix.count('"') % 2 == 1:
+        last_local_q = local_prefix.rfind('"')
+        return True, (last_local_q + 1 if last_local_q != -1 else 0)
     return False, 0
 
 
@@ -382,8 +450,9 @@ def _resolve_deceased_target(
     alias_map: Dict[str, str],
     fb_actor: Optional[str],
     sent: str = "",
+    clause_offset: Optional[int] = None,
 ) -> Optional[str]:
-    in_quote, q_start = _is_inside_open_quote(sent or clause, clause, m_dead.start())
+    in_quote, q_start = _is_inside_open_quote(sent or clause, clause, m_dead.start(), clause_offset=clause_offset)
     scope = clause[q_start:] if q_start > 0 else clause
     eff_fb = None if in_quote else fb_actor
     offset = q_start if q_start > 0 else 0
@@ -418,8 +487,13 @@ def _resolve_deceased_target(
 
     if not actor:
         return None
-    actor_pos = check_span.rfind(actor)
-    tail = check_span[actor_pos + len(actor) :] if actor_pos != -1 else check_span
+    surfaces = [actor] + [al for al, cn in alias_map.items() if cn == actor]
+    best_end = -1
+    for sf in surfaces:
+        p_idx = check_span.rfind(sf)
+        if p_idx != -1 and p_idx + len(sf) > best_end:
+            best_end = p_idx + len(sf)
+    tail = check_span[best_end:] if best_end != -1 else check_span
     if KINSHIP_SHIFT_RE.search(tail):
         return None
     return actor
@@ -470,6 +544,7 @@ def _process_character_clause(
     reported_dead_in_sent: Set[str],
     char_states: Dict[str, Dict[str, Any]],
     advisories: List[Dict[str, Any]],
+    clause_offset: Optional[int] = None,
 ) -> None:
     m_dead = None if is_figurative_expression(clause) else CHAR_DECEASED_RE.search(clause)
     m_kill = None if is_figurative_expression(clause) else KILL_ACTION_RE.search(clause)
@@ -478,7 +553,9 @@ def _process_character_clause(
     m_role = CHAR_ROLE_RE.search(clause)
 
     if (m_dead or m_kill) and not NEGATED_DEATH_RE.search(clause) and not is_hypothetical:
-        actor = _resolve_deceased_target(clause, active_chars, m_dead or m_kill, alias_map, fb_actor, sent=sent)
+        actor = _resolve_deceased_target(
+            clause, active_chars, m_dead or m_kill, alias_map, fb_actor, sent=sent, clause_offset=clause_offset
+        )
         if actor:
             rec = _ensure_char_record(char_states, actor)
             rec["vital_status"] = "deceased"
@@ -532,10 +609,14 @@ def _update_character_states(
     is_hypothetical = bool(HYPOTHETICAL_THREAT_RE.search(sent))
     reported_dead_in_sent: Set[str] = set()
     carry_char: Optional[str] = None
+    search_from = 0
     for raw_clause in semantic_memory.CLAUSE_SPLIT_RE.split(sent):
         clause = raw_clause.strip()
         if not clause:
             continue
+        c_offset = sent.find(clause, search_from)
+        if c_offset != -1:
+            search_from = c_offset + len(clause)
         clause_chars = _canonical_mentions(clause, known_chars, alias_map)
         active_chars = clause_chars if clause_chars else ([carry_char] if carry_char else [])
         if not active_chars:
@@ -544,6 +625,7 @@ def _update_character_states(
         _process_character_clause(
             ch_idx, fname, clause, sent, active_chars, fb_actor, alias_map,
             is_hypothetical, reported_dead_in_sent, char_states, advisories,
+            clause_offset=c_offset if c_offset != -1 else None,
         )
         if fact_tokens:
             m_kverb = CHAR_LEARN_RE.search(clause) or CHAR_HIDE_RE.search(clause) or CHAR_DENY_KNOWLEDGE_RE.search(clause)
@@ -554,9 +636,8 @@ def _update_character_states(
                     ch_idx, fname, clause, sent, know_actor, _ensure_char_record(char_states, know_actor), fact_tokens, advisories
                 )
         if clause_chars:
-            cand_carry = _nearest_left_char(clause, clause_chars, len(clause), alias_map, fallback=clause_chars[0])
-            c_pos = clause.rfind(cand_carry) if cand_carry else -1
-            if cand_carry and c_pos != -1 and KINSHIP_SHIFT_RE.search(clause[c_pos + len(cand_carry) :]):
+            cand_carry, c_pos, c_end = _nearest_left_char_span(clause, clause_chars, len(clause), alias_map, fallback=clause_chars[0])
+            if cand_carry and c_end != -1 and KINSHIP_SHIFT_RE.search(clause[c_end:]):
                 carry_char = None
             else:
                 carry_char = cand_carry
@@ -642,15 +723,15 @@ def _extract_causal_events(
     if len(cause) < 3 or len(effect) < 3:
         return
     clipped_eff = _clip(effect, 60)
-    neg_cue = bool(re.search(r"(?:并未|没有|从未|根本没)", clipped_eff))
+    neg_cue = bool(_CAUSAL_NEG_RE.search(clipped_eff))
     for prev in event_timeline:
         if prev.get("relation") != "caused_by" or int(prev["chapter"]) >= ch_idx:
             continue
         prev_eff = str(prev.get("effect", ""))
-        prev_neg = bool(re.search(r"(?:并未|没有|从未|根本没)", prev_eff))
+        prev_neg = bool(_CAUSAL_NEG_RE.search(prev_eff))
         if neg_cue != prev_neg:
-            clean_a = re.sub(r"(?:并未|没有|从未|根本没|已经|早就)", "", prev_eff)
-            clean_b = re.sub(r"(?:并未|没有|从未|根本没|已经|早就)", "", clipped_eff)
+            clean_a = _CAUSAL_STRIP_RE.sub("", prev_eff)
+            clean_b = _CAUSAL_STRIP_RE.sub("", clipped_eff)
             if len(clean_a) >= 6 and len(clean_b) >= 6 and (clean_a in clean_b or clean_b in clean_a):
                 event_timeline.append({
                     "chapter": ch_idx,
@@ -712,21 +793,7 @@ def _resolve_pronoun_sentence(
 
 
 def _mentions_in_text_order(text: str, names: Sequence[str], alias_map: Dict[str, str]) -> List[str]:
-    hits: List[Tuple[int, str]] = []
-    for name in names:
-        pos = text.find(name)
-        if pos != -1:
-            hits.append((pos, alias_map.get(name, name)))
-    for alias, canon in alias_map.items():
-        pos = text.find(alias)
-        if pos != -1:
-            hits.append((pos, canon))
-    hits.sort(key=lambda x: x[0])
-    out: List[str] = []
-    for _, canon in hits:
-        if canon not in out:
-            out.append(canon)
-    return out
+    return _canonical_mentions(text, names, alias_map)
 
 
 def _update_relationship_states(
@@ -888,7 +955,7 @@ def build_narrative_state(
     for ch_idx, (fname, text) in enumerate(chapters_data[:anchor_ch], 1):
         if UNRELIABLE_MARKER_RE.search(text):
             unreliable_set.add(ch_idx)
-        for raw_para in re.split(r"\n+", text):
+        for raw_para in _PARA_BREAK_RE.split(text):
             para = raw_para.strip()
             if len(para) < 4:
                 continue

@@ -1,0 +1,489 @@
+{
+  "schema_version": "1.0",
+  "version": "2.22.0",
+  "purpose": "Before-vs-after ablation proving removal of LLM prompt/word-count footers and web/news metadata bylines from Layer 1.5 v3.3.",
+  "meta_artifact_stop_substrings_count": 37,
+  "before_uncleaned_v33": {
+    "threshold": 0.94,
+    "elevated_threshold": 0.76,
+    "vocab_size": 5724,
+    "detectrlx_overall": {
+      "samples": 11945,
+      "tp": 4751,
+      "fp": 5,
+      "fn": 1248,
+      "tn": 5941,
+      "precision": 0.9989,
+      "recall": 0.792,
+      "recall_wilson_95_ci": [
+        0.7815,
+        0.802
+      ],
+      "f1": 0.8835,
+      "fpr": 0.0008,
+      "fpr_wilson_95_ci": [
+        0.0004,
+        0.002
+      ]
+    },
+    "detectrlx_novel": {
+      "samples": 1995,
+      "tp": 853,
+      "fp": 1,
+      "fn": 147,
+      "tn": 994,
+      "precision": 0.9988,
+      "recall": 0.853,
+      "recall_wilson_95_ci": [
+        0.8297,
+        0.8736
+      ],
+      "f1": 0.9202,
+      "fpr": 0.001,
+      "fpr_wilson_95_ci": [
+        0.0002,
+        0.0057
+      ]
+    },
+    "anxforever_ood_human_fp": 0,
+    "webnovel_heldout_fp": 0,
+    "blindtest_human_fp": 0,
+    "legacy_blindtest_ai_hits": 3,
+    "top_weights": {
+      "top_ai_positive": [
+        [
+          "字符",
+          5.5526
+        ],
+        [
+          "确保",
+          4.9672
+        ],
+        [
+          "提醒",
+          4.6933
+        ],
+        [
+          "特别",
+          4.4807
+        ],
+        [
+          "建议",
+          4.2603
+        ],
+        [
+          "仿佛",
+          4.1368
+        ],
+        [
+          "不仅",
+          4.032
+        ],
+        [
+          "注本",
+          3.8825
+        ],
+        [
+          "约字",
+          3.8817
+        ],
+        [
+          "光下",
+          3.767
+        ],
+        [
+          "务必",
+          3.7243
+        ],
+        [
+          "未来的",
+          3.7213
+        ],
+        [
+          "那些",
+          3.6857
+        ],
+        [
+          "这款",
+          3.6597
+        ],
+        [
+          "或许",
+          3.6367
+        ]
+      ],
+      "top_human_negative": [
+        [
+          "作者",
+          -6.2173
+        ],
+        [
+          "但是",
+          -6.1426
+        ],
+        [
+          "而且",
+          -5.7021
+        ],
+        [
+          "并且",
+          -5.3022
+        ],
+        [
+          "非常",
+          -4.8879
+        ],
+        [
+          "有关",
+          -4.8399
+        ],
+        [
+          "一直",
+          -4.7626
+        ],
+        [
+          "参加",
+          -4.55
+        ],
+        [
+          "之后",
+          -4.5221
+        ],
+        [
+          "来源",
+          -4.5103
+        ],
+        [
+          "另外",
+          -4.501
+        ],
+        [
+          "不能",
+          -4.4815
+        ],
+        [
+          "目前",
+          -4.441
+        ],
+        [
+          "等的",
+          -4.4207
+        ],
+        [
+          "年第",
+          -4.3628
+        ]
+      ]
+    },
+    "subfolder_prob_profile": {
+      "ai": {
+        "n": 25,
+        "hits": 3,
+        "mean_prob": 0.5396,
+        "max_prob": 0.9858
+      },
+      "guard_business": {
+        "n": 10,
+        "hits": 0,
+        "mean_prob": 0.1263,
+        "max_prob": 0.4596
+      },
+      "guard_v800/hemingway_minimalist": {
+        "n": 10,
+        "hits": 0,
+        "mean_prob": 0.32,
+        "max_prob": 0.6648
+      },
+      "guard_v800/manual_bio": {
+        "n": 10,
+        "hits": 0,
+        "mean_prob": 0.2536,
+        "max_prob": 0.5148
+      },
+      "guard_v800/news_report": {
+        "n": 10,
+        "hits": 0,
+        "mean_prob": 0.1352,
+        "max_prob": 0.4276
+      },
+      "guard_v800/objective_scene": {
+        "n": 10,
+        "hits": 0,
+        "mean_prob": 0.3422,
+        "max_prob": 0.6489
+      },
+      "guard_v800/wuxia": {
+        "n": 10,
+        "hits": 0,
+        "mean_prob": 0.3961,
+        "max_prob": 0.9199
+      },
+      "guard_webnovel": {
+        "n": 10,
+        "hits": 0,
+        "mean_prob": 0.2132,
+        "max_prob": 0.7087
+      },
+      "human": {
+        "n": 25,
+        "hits": 0,
+        "mean_prob": 0.1273,
+        "max_prob": 0.7389
+      },
+      "human_chapters_20": {
+        "n": 20,
+        "hits": 0,
+        "mean_prob": 0.0057,
+        "max_prob": 0.029
+      },
+      "external_webnovel_chinese_heldout": {
+        "n": 150,
+        "hits": 0,
+        "mean_prob": 0.2088,
+        "max_prob": 0.9216
+      }
+    }
+  },
+  "after_meta_cleaned_v33_shipped": {
+    "threshold": 0.97,
+    "elevated_threshold": 0.79,
+    "vocab_size": 5744,
+    "pruned_meta_artifacts": 240,
+    "detectrlx_overall": {
+      "samples": 11945,
+      "tp": 4124,
+      "fp": 3,
+      "fn": 1875,
+      "tn": 5943,
+      "precision": 0.9993,
+      "recall": 0.6874,
+      "recall_wilson_95_ci": [
+        0.6756,
+        0.6991
+      ],
+      "f1": 0.8145,
+      "fpr": 0.0005,
+      "fpr_wilson_95_ci": [
+        0.0002,
+        0.0015
+      ]
+    },
+    "detectrlx_novel": {
+      "samples": 1995,
+      "tp": 763,
+      "fp": 0,
+      "fn": 237,
+      "tn": 995,
+      "precision": 1.0,
+      "recall": 0.763,
+      "recall_wilson_95_ci": [
+        0.7357,
+        0.7883
+      ],
+      "f1": 0.8656,
+      "fpr": 0.0,
+      "fpr_wilson_95_ci": [
+        0.0,
+        0.0038
+      ]
+    },
+    "anxforever_ood_human_fp": 0,
+    "webnovel_heldout_fp": 0,
+    "blindtest_human_fp": 0,
+    "legacy_blindtest_ai_hits": 1,
+    "top_weights": {
+      "top_ai_positive": [
+        [
+          "确保",
+          4.9826
+        ],
+        [
+          "提醒",
+          4.9466
+        ],
+        [
+          "特别",
+          4.789
+        ],
+        [
+          "建议",
+          4.6718
+        ],
+        [
+          "仿佛",
+          4.2899
+        ],
+        [
+          "不仅",
+          4.0926
+        ],
+        [
+          "光下",
+          4.0804
+        ],
+        [
+          "那些",
+          3.8138
+        ],
+        [
+          "或许",
+          3.7812
+        ],
+        [
+          "目光",
+          3.7485
+        ],
+        [
+          "未来的",
+          3.7368
+        ],
+        [
+          "务必",
+          3.7315
+        ],
+        [
+          "未来",
+          3.7077
+        ],
+        [
+          "这位",
+          3.7039
+        ],
+        [
+          "突破",
+          3.7004
+        ]
+      ],
+      "top_human_negative": [
+        [
+          "但是",
+          -6.2345
+        ],
+        [
+          "而且",
+          -5.8292
+        ],
+        [
+          "并且",
+          -5.3352
+        ],
+        [
+          "非常",
+          -5.0895
+        ],
+        [
+          "有关",
+          -5.0506
+        ],
+        [
+          "文章",
+          -4.8937
+        ],
+        [
+          "一直",
+          -4.8857
+        ],
+        [
+          "目前",
+          -4.776
+        ],
+        [
+          "之后",
+          -4.7356
+        ],
+        [
+          "年第",
+          -4.7162
+        ],
+        [
+          "另外",
+          -4.6412
+        ],
+        [
+          "参加",
+          -4.6145
+        ],
+        [
+          "等的",
+          -4.45
+        ],
+        [
+          "不能",
+          -4.4226
+        ],
+        [
+          "分别",
+          -4.2851
+        ]
+      ]
+    },
+    "subfolder_prob_profile": {
+      "ai": {
+        "n": 25,
+        "hits": 1,
+        "mean_prob": 0.5492,
+        "max_prob": 0.9885
+      },
+      "guard_business": {
+        "n": 10,
+        "hits": 0,
+        "mean_prob": 0.1487,
+        "max_prob": 0.537
+      },
+      "guard_v800/hemingway_minimalist": {
+        "n": 10,
+        "hits": 0,
+        "mean_prob": 0.3408,
+        "max_prob": 0.699
+      },
+      "guard_v800/manual_bio": {
+        "n": 10,
+        "hits": 0,
+        "mean_prob": 0.253,
+        "max_prob": 0.4946
+      },
+      "guard_v800/news_report": {
+        "n": 10,
+        "hits": 0,
+        "mean_prob": 0.1836,
+        "max_prob": 0.545
+      },
+      "guard_v800/objective_scene": {
+        "n": 10,
+        "hits": 0,
+        "mean_prob": 0.3876,
+        "max_prob": 0.804
+      },
+      "guard_v800/wuxia": {
+        "n": 10,
+        "hits": 0,
+        "mean_prob": 0.4165,
+        "max_prob": 0.8924
+      },
+      "guard_webnovel": {
+        "n": 10,
+        "hits": 0,
+        "mean_prob": 0.2293,
+        "max_prob": 0.763
+      },
+      "human": {
+        "n": 25,
+        "hits": 0,
+        "mean_prob": 0.1273,
+        "max_prob": 0.727
+      },
+      "human_chapters_20": {
+        "n": 20,
+        "hits": 0,
+        "mean_prob": 0.0056,
+        "max_prob": 0.0322
+      },
+      "external_webnovel_chinese_heldout": {
+        "n": 150,
+        "hits": 0,
+        "mean_prob": 0.2123,
+        "max_prob": 0.937
+      }
+    }
+  }
+}

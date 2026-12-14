@@ -993,7 +993,7 @@ def resolve_style_guidance(style_arg: Optional[str], config: Optional[LintConfig
         source = key
     else:
         valid = ", ".join(sorted(cfg.style_tracks.keys()))
-        raise ValueError(f"未识别的 --style 值: `{key}`（支持 {valid} 或 20 位内置作家名）")
+        raise ValueError(f"未识别的 --style 值: `{key}`（支持 {valid} 或 {len(cfg.author_profiles)} 位内置作家名）")
     meta = cfg.style_tracks.get(track, {})
     return {
         "requested": source,
@@ -1335,6 +1335,11 @@ def _print_config_error(exc: Exception) -> int:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    if __package__:
+        from .chapter_discovery import configure_utf8_stdio as _cfg_utf8
+    else:
+        from chapter_discovery import configure_utf8_stdio as _cfg_utf8
+    _cfg_utf8()
     parser = build_parser()
     args = parser.parse_args(argv)
     custom_cfg = getattr(args, "config", None)

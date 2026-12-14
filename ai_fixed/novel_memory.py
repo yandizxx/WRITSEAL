@@ -154,6 +154,13 @@ def _extract_chapter_timeline(
         )
 
 
+_ENT_PREFIX_STRIP_RE = re.compile(r"^(?:发现|看到|得知|原来|其实|听闻|走进|离开|来到|到了|听说|记得|查明|确认|这栋|这座|那栋|那座)")
+_PAYOFF_NEG_RE = re.compile(r"(?:没再提起|从未再提|没有再提|未再提及|始终没提|始终未提|再也没提|忘了)")
+_CN_NUM_CLEAN_RE = re.compile(r"[多余来约近左右\s]")
+_CJK_LINEWRAP_RE = re.compile(r"(?<=[一-龥\d])\n(?=[一-龥\d])")
+_SENT_SPLIT_NM_RE = re.compile(r"[\n。！？!?]")
+
+
 def _extract_chapter_items_and_cues(
     text: str,
     lines: List[str],
@@ -186,7 +193,7 @@ def _extract_chapter_items_and_cues(
 
     for m in SETTING_FLOOR_RE.finditer(text):
         ent, raw_num, unit = m.group(1), m.group(2), m.group(3)
-        ent = re.sub(r"^(?:发现|看到|得知|原来|其实|听闻|走进|离开|来到|到了|听说|记得|查明|确认|这栋|这座|那栋|那座)", "", ent)
+        ent = _ENT_PREFIX_STRIP_RE.sub("", ent)
         if len(ent) < 2:
             continue
         settings.append(
@@ -206,7 +213,7 @@ def _resolve_foreshadowing_payoffs(
     items: Dict[str, Dict[str, object]],
     chapter_sents: Dict[int, List[str]],
 ) -> None:
-    neg_re = re.compile(r"(?:没再提起|从未再提|没有再提|未再提及|始终没提|始终未提|再也没提|忘了)")
+    neg_re = _PAYOFF_NEG_RE
     for fs in foreshadowing:
         ch_set = int(fs["chapter"])
         linked = sorted(fs["linked_items"], key=len, reverse=True)
@@ -228,7 +235,7 @@ def _is_honorific_or_title(name: str) -> bool:
 
 
 def _parse_cn_number(raw: str) -> float:
-    cleaned = re.sub(r"[多余来约近左右\s]", "", raw)
+    cleaned = _CN_NUM_CLEAN_RE.sub("", raw)
     if not cleaned:
         return -1.0
     try:
@@ -290,7 +297,7 @@ def _extract_chapter_ym(text: str, last_year: Optional[int]) -> Tuple[Optional[i
 def _extract_chapter_ledgers(
     text: str, ch_idx: int, fname: str, ledgers: Dict[str, List[Dict[str, object]]]
 ) -> None:
-    text = re.sub(r"(?<=[一-龥\d])\n(?=[一-龥\d])", "", text)
+    text = _CJK_LINEWRAP_RE.sub("", text)
     for m in VALUATION_RE.finditer(text):
         val = _parse_cn_number(m.group(1))
         if val > 0:
@@ -424,7 +431,7 @@ def _check_motifs(mem: Dict[str, object], issues: List[Dict[str, object]]) -> No
 def _extract_chapter_store_and_props(
     text: str, ch_idx: int, fname: str, ledgers: Dict[str, List[Dict[str, object]]]
 ) -> None:
-    norm = re.sub(r"(?<=[一-龥\d])\n(?=[一-龥\d])", "", text)
+    norm = _CJK_LINEWRAP_RE.sub("", text)
     for m in PENDING_STORE_RE.finditer(norm):
         val = int(_parse_cn_number(m.group(1)))
         if val > 0:
@@ -517,7 +524,7 @@ def extract_memory(
     for ch_idx, (fname, text) in enumerate(loaded_chapters, 1):
         total_visible_chars += count_visible_chars(text)
         lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-        chapter_sents[ch_idx] = [s.strip() for s in re.split(r'[\n。！？!?]', text) if s.strip()]
+        chapter_sents[ch_idx] = [s.strip() for s in _SENT_SPLIT_NM_RE.split(text) if s.strip()]
         ch_title = lines[0] if lines else fname
 
         _extract_chapter_characters(text, ch_idx, characters)
@@ -703,6 +710,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    if __package__:
+        from .chapter_discovery import configure_utf8_stdio as _cfg_utf8
+    else:
+        from chapter_discovery import configure_utf8_stdio as _cfg_utf8
+    _cfg_utf8()
     args = build_parser().parse_args(argv)
     return args.func(args)
 

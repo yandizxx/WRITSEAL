@@ -74,10 +74,17 @@ _REQUIRED_PROFILE_KEYS = (
 )
 
 
+_SENT_CHUNK_RE = re.compile(r"[^。！？!?\n]+[。！？!?]*[”」』\"]*")
+
+
 def _sentence_lengths(text: str) -> Tuple[List[str], List[int]]:
-    raw_sents = re.findall(r"[^。！？!?\n]+[。！？!?]*", text)
-    sents = [s.strip() for s in raw_sents if len(_ZH_RE.findall(s)) >= 2]
-    lengths = [len(_ZH_RE.findall(s)) for s in sents]
+    sents: List[str] = []
+    lengths: List[int] = []
+    for raw in _SENT_CHUNK_RE.findall(text):
+        zh_n = len(_ZH_RE.findall(raw))
+        if zh_n >= 2:
+            sents.append(raw.strip())
+            lengths.append(zh_n)
     return sents, lengths
 
 
@@ -107,25 +114,32 @@ def _moving_window_ttr(zh_chars: Sequence[str], window: int = 100) -> float:
     return round(sum(ratios) / len(ratios), 4)
 
 
-def _js_divergence(c1: Counter, c2: Counter) -> float:
-    vocab = set(c1.keys()) | set(c2.keys())
-    if not vocab:
+def _js_divergence_probs(p_dist: Dict[str, float], q_dist: Dict[str, float]) -> float:
+    """Exact Jensen-Shannon divergence via sparse intersection: O(min(|P|, |Q|))."""
+    if not p_dist or not q_dist:
         return 0.0
+    small, large = (p_dist, q_dist) if len(p_dist) <= len(q_dist) else (q_dist, p_dist)
+    log2 = math.log2
+    delta = 0.0
+    for tok, p in small.items():
+        if p <= 0.0:
+            continue
+        q = large.get(tok)
+        if q is not None and q > 0.0:
+            pq = p + q
+            delta += p * log2((2.0 * p) / pq) + q * log2((2.0 * q) / pq) - pq
+    val = 1.0 + 0.5 * delta
+    return 0.0 if val < 0.0 else (1.0 if val > 1.0 else val)
+
+
+def _js_divergence(c1: Counter, c2: Counter) -> float:
     t1 = float(sum(c1.values()))
     t2 = float(sum(c2.values()))
     if t1 == 0.0 or t2 == 0.0:
         return 0.0
-    kl1 = 0.0
-    kl2 = 0.0
-    for tok in vocab:
-        p = c1.get(tok, 0) / t1
-        q = c2.get(tok, 0) / t2
-        m = 0.5 * (p + q)
-        if p > 0.0:
-            kl1 += p * math.log2(p / m)
-        if q > 0.0:
-            kl2 += q * math.log2(q / m)
-    return 0.5 * (kl1 + kl2)
+    p_dist = {k: v / t1 for k, v in c1.items() if v > 0}
+    q_dist = {k: v / t2 for k, v in c2.items() if v > 0}
+    return _js_divergence_probs(p_dist, q_dist)
 
 
 _SPEAKER_BAD_PREFIX = frozenset("他她我你它谁不没别也都就只再又还很太真这那")
@@ -177,14 +191,23 @@ def _dialogue_js_divergence(texts: Sequence[str], allowed_speakers: Optional[set
             if allowed_speakers is not None and spk not in allowed_speakers:
                 continue
             _record_speaker_utter(speaker_tokens, spk, utt)
-    speakers = sorted(s for s, c in speaker_tokens.items() if sum(c.values()) >= 4)
-    if len(speakers) < 2:
+    speaker_probs: List[Dict[str, float]] = []
+    for s in sorted(speaker_tokens):
+        c = speaker_tokens[s]
+        tot = float(sum(c.values()))
+        if tot >= 4.0:
+            speaker_probs.append({k: v / tot for k, v in c.items() if v > 0})
+    n_spk = len(speaker_probs)
+    if n_spk < 2:
         return None
-    divs: List[float] = []
-    for i, s1 in enumerate(speakers):
-        for s2 in speakers[i + 1 :]:
-            divs.append(_js_divergence(speaker_tokens[s1], speaker_tokens[s2]))
-    return round(sum(divs) / len(divs), 4) if divs else None
+    total_div = 0.0
+    pair_count = 0
+    for i in range(n_spk):
+        pi = speaker_probs[i]
+        for j in range(i + 1, n_spk):
+            total_div += _js_divergence_probs(pi, speaker_probs[j])
+            pair_count += 1
+    return round(total_div / pair_count, 4) if pair_count else None
 
 
 
@@ -306,11 +329,11 @@ def extract_style_profile(texts: Sequence[str]) -> Dict[str, Any]:
     if slens:
         mean_s = sum(slens) / float(len(slens))
         cv_s = math.sqrt(sum((x - mean_s) ** 2 for x in slens) / float(len(slens))) / mean_s if mean_s > 0 else 0.0
-        commas = [s.count("，") for s in sents]
+        commas = [s.count("，") + s.count(",") for s in sents]
         mean_c = sum(commas) / float(len(commas))
         c_std = math.sqrt(sum((x - mean_c) ** 2 for x in commas) / float(len(commas)))
     else:
-        cv_s, c_std = 0.0, 0.0
+        mean_s, cv_s, c_std = 0.0, 0.0, 0.0
 
     quote_zh = 0
     for m in _QUOTE_RE.finditer(joined):
@@ -330,17 +353,18 @@ def extract_style_profile(texts: Sequence[str]) -> Dict[str, Any]:
         "sample_count": len(non_empty),
         "total_chars": total_zh,
         "sentence_count": len(sents),
+        "avg_sentence_len": round(mean_s, 4),
         "sentence_length_cv": round(cv_s, 4),
         "sentence_length_entropy": _length_entropy(slens),
         "dialogue_ratio": dialogue_ratio,
         "sensory_density": sensory_density,
         "narrator_explanation_ratio": narrator_explain_ratio,
         "lexical_diversity": _moving_window_ttr(zh_chars),
-        "dialogue_js_divergence": (js_div := _dialogue_js_divergence(non_empty)),
         "comma_cadence_std": round(c_std, 4),
         "scene_baselines": extract_scene_baselines(non_empty),
         "character_dialogue_profiles": (char_profs := extract_character_dialogue_profiles(non_empty)),
-        "dialogue_homogeneity_advisory": _dialogue_homogeneity_advisory(char_profs, _dialogue_js_divergence(non_empty, allowed_speakers=set(char_profs)) if len(char_profs) >= 2 else None),
+        "dialogue_js_divergence": (js_div := (_dialogue_js_divergence(non_empty, allowed_speakers=set(char_profs)) if len(char_profs) >= 2 else _dialogue_js_divergence(non_empty))),
+        "dialogue_homogeneity_advisory": _dialogue_homogeneity_advisory(char_profs, js_div if len(char_profs) >= 2 else None),
     }
 
 
@@ -675,3 +699,11 @@ def detect_chapter_voice_drift(
         "drift_advisories": drift_advisories,
         "baseline_applied": baseline_applied,
     }
+
+
+def load_pd_author_baselines() -> Dict[str, Any]:
+    """Load verified 12-author Public-Domain quantitative style baselines (zero copyrighted works)."""
+    data_path = Path(__file__).resolve().parent / "data" / "pd_author_style_baselines.json"
+    if not data_path.is_file():
+        raise FileNotFoundError(f"PD author baselines not found: {data_path}")
+    return json.loads(data_path.read_text(encoding="utf-8"))

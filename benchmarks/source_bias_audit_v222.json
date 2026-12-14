@@ -1,0 +1,329 @@
+{
+  "audit_version": "2.23.0",
+  "training_mode": "pure_same_domain_paired",
+  "model_audited": "flat_sketch_model.json",
+  "shipped_model_sha256": "ace2c6f2b9b5c702",
+  "fold_config": {
+    "max_val_fpr": 0.0025,
+    "fold_train_cap": 3000,
+    "top_k": 2000,
+    "epochs": 5,
+    "sanitized_train_val": true,
+    "note": "Reduced-capacity proxy folds calibrated at shipped max_val_fpr=0.0025; external thucnews/webnovel evaluated directly on shipped model."
+  },
+  "source_label_correlation_train": {
+    "cramers_v": 0.0,
+    "nmi": 0.0,
+    "chi2": 0.0
+  },
+  "source_label_correlation_paired_subset": {
+    "cramers_v": 0.0,
+    "nmi": 0.0,
+    "chi2": 0.0
+  },
+  "source_label_correlation_test": {
+    "cramers_v": 0.0077,
+    "nmi": 0.0,
+    "chi2": 0.74
+  },
+  "source_purity_warning": "VERIFIED PURE PAIRED (v3.3): Training Cramér's V == 0.0000, NMI == 0.0000 (exact 50/50 Human-vs-AI balance per domain across all 6 DetectRL-X domains). Confounded single-label AnxForever sources are excluded from training and used strictly for external OOD testing.",
+  "source_purity_table": {
+    "paired_detectrlx_Academic": {
+      "count": 2720,
+      "ai_rate": 0.5,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_Academic_DeepSeek": {
+      "count": 4210,
+      "ai_rate": 0.5,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_HC3_baike": {
+      "count": 2154,
+      "ai_rate": 0.5,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_HC3_finance": {
+      "count": 230,
+      "ai_rate": 0.5,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_HC3_law": {
+      "count": 40,
+      "ai_rate": 0.5,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_HC3_medicine": {
+      "count": 1128,
+      "ai_rate": 0.5,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_HC3_nlpcc_dbqa": {
+      "count": 92,
+      "ai_rate": 0.5,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_HC3_open_qa": {
+      "count": 2572,
+      "ai_rate": 0.5,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_HC3_psychology": {
+      "count": 1308,
+      "ai_rate": 0.5,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_News": {
+      "count": 2428,
+      "ai_rate": 0.5,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_Novel": {
+      "count": 2708,
+      "ai_rate": 0.5,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_SEO": {
+      "count": 2698,
+      "ai_rate": 0.5,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_Webtext": {
+      "count": 2714,
+      "ai_rate": 0.5,
+      "pure_label_shortcut": false
+    },
+    "paired_detectrlx_Wiki": {
+      "count": 2698,
+      "ai_rate": 0.5,
+      "pure_label_shortcut": false
+    }
+  },
+  "blindtest_author_work_overlap": {
+    "blindtest_exact_sha256_overlap_in_train": 0,
+    "excluded_overlapping_public_domain_works": "Pure paired DetectRL-X training excludes all blindtest/ files and all public-domain works; verified live via normalized CJK SHA-256."
+  },
+  "train_test_duplication_audit": {
+    "exact_sha256_train_test_overlap": 0,
+    "near_dup_sample_size": 1200,
+    "near_dup_jaccard_threshold": 0.4,
+    "near_dup_matches": 1,
+    "near_dup_rate": 0.0008
+  },
+  "shortcut_vocabulary_audit": {
+    "audited_top_ngrams": 240,
+    "single_source_shortcut_count": 2,
+    "top_shortcuts": [
+      {
+        "ngram": "仿佛",
+        "weight": 5.9554,
+        "dominant_source": "paired_detectrlx_Novel",
+        "concentration": 0.7243,
+        "doc_freq": 845
+      },
+      {
+        "ngram": "遗产",
+        "weight": 3.7767,
+        "dominant_source": "paired_detectrlx_Wiki",
+        "concentration": 0.7691,
+        "doc_freq": 511
+      }
+    ]
+  },
+  "domain_shift_evaluation": {
+    "lomo_unseen_model_families": {
+      "unseen_deepseek_family": {
+        "excluded_train_rows": 4124,
+        "val_threshold": 0.79,
+        "unseen_ai_samples": 1783,
+        "flagged": 120,
+        "unseen_recall": 0.0673,
+        "wilson_95_ci": [
+          0.0566,
+          0.0799
+        ]
+      },
+      "unseen_gemini_family": {
+        "excluded_train_rows": 2003,
+        "val_threshold": 0.95,
+        "unseen_ai_samples": 1500,
+        "flagged": 735,
+        "unseen_recall": 0.49,
+        "wilson_95_ci": [
+          0.4648,
+          0.5153
+        ]
+      },
+      "unseen_gpt_family": {
+        "excluded_train_rows": 5771,
+        "val_threshold": 0.9,
+        "unseen_ai_samples": 1500,
+        "flagged": 634,
+        "unseen_recall": 0.4227,
+        "wilson_95_ci": [
+          0.3979,
+          0.4478
+        ]
+      },
+      "unseen_qwen_family": {
+        "excluded_train_rows": 1952,
+        "val_threshold": 0.94,
+        "unseen_ai_samples": 1500,
+        "flagged": 768,
+        "unseen_recall": 0.512,
+        "wilson_95_ci": [
+          0.4867,
+          0.5372
+        ]
+      }
+    },
+    "loso_unseen_domains_and_external_genres": {
+      "unseen_domain_Academic": {
+        "excluded_train_rows": 2720,
+        "val_threshold": 0.95,
+        "unseen_human_samples": 999,
+        "fp": 4,
+        "unseen_fpr": 0.004,
+        "fpr_wilson_95_ci": [
+          0.0016,
+          0.0102
+        ],
+        "unseen_ai_samples": 1000,
+        "tp": 655,
+        "unseen_ai_recall": 0.655,
+        "recall_wilson_95_ci": [
+          0.625,
+          0.6838
+        ]
+      },
+      "unseen_domain_Academic_DeepSeek": {
+        "excluded_train_rows": 4210,
+        "val_threshold": 0.88,
+        "unseen_human_samples": 284,
+        "fp": 2,
+        "unseen_fpr": 0.007,
+        "fpr_wilson_95_ci": [
+          0.0019,
+          0.0253
+        ],
+        "unseen_ai_samples": 284,
+        "tp": 3,
+        "unseen_ai_recall": 0.0106,
+        "recall_wilson_95_ci": [
+          0.0036,
+          0.0306
+        ]
+      },
+      "unseen_domain_News": {
+        "excluded_train_rows": 2428,
+        "val_threshold": 0.94,
+        "unseen_human_samples": 957,
+        "fp": 0,
+        "unseen_fpr": 0.0,
+        "fpr_wilson_95_ci": [
+          0.0,
+          0.004
+        ],
+        "unseen_ai_samples": 1000,
+        "tp": 210,
+        "unseen_ai_recall": 0.21,
+        "recall_wilson_95_ci": [
+          0.1859,
+          0.2363
+        ]
+      },
+      "unseen_domain_Novel": {
+        "excluded_train_rows": 2708,
+        "val_threshold": 0.96,
+        "unseen_human_samples": 995,
+        "fp": 1,
+        "unseen_fpr": 0.001,
+        "fpr_wilson_95_ci": [
+          0.0002,
+          0.0057
+        ],
+        "unseen_ai_samples": 1000,
+        "tp": 319,
+        "unseen_ai_recall": 0.319,
+        "recall_wilson_95_ci": [
+          0.2909,
+          0.3485
+        ]
+      },
+      "unseen_domain_SEO": {
+        "excluded_train_rows": 2698,
+        "val_threshold": 0.93,
+        "unseen_human_samples": 998,
+        "fp": 0,
+        "unseen_fpr": 0.0,
+        "fpr_wilson_95_ci": [
+          0.0,
+          0.0038
+        ],
+        "unseen_ai_samples": 1000,
+        "tp": 266,
+        "unseen_ai_recall": 0.266,
+        "recall_wilson_95_ci": [
+          0.2395,
+          0.2942
+        ]
+      },
+      "unseen_domain_Webtext": {
+        "excluded_train_rows": 2714,
+        "val_threshold": 0.97,
+        "unseen_human_samples": 999,
+        "fp": 0,
+        "unseen_fpr": 0.0,
+        "fpr_wilson_95_ci": [
+          0.0,
+          0.0038
+        ],
+        "unseen_ai_samples": 1000,
+        "tp": 298,
+        "unseen_ai_recall": 0.298,
+        "recall_wilson_95_ci": [
+          0.2705,
+          0.3271
+        ]
+      },
+      "unseen_domain_Wiki": {
+        "excluded_train_rows": 2698,
+        "val_threshold": 0.94,
+        "unseen_human_samples": 999,
+        "fp": 0,
+        "unseen_fpr": 0.0,
+        "fpr_wilson_95_ci": [
+          0.0,
+          0.0038
+        ],
+        "unseen_ai_samples": 999,
+        "tp": 187,
+        "unseen_ai_recall": 0.1872,
+        "recall_wilson_95_ci": [
+          0.1642,
+          0.2126
+        ]
+      },
+      "unseen_external_thucnews": {
+        "val_threshold": 0.97,
+        "unseen_human_samples": 1044,
+        "fp": 0,
+        "unseen_fpr": 0.0,
+        "wilson_95_ci": [
+          0.0,
+          0.0037
+        ]
+      },
+      "unseen_external_webnovel": {
+        "val_threshold": 0.97,
+        "unseen_human_samples": 150,
+        "fp": 0,
+        "unseen_fpr": 0.0,
+        "wilson_95_ci": [
+          0.0,
+          0.025
+        ]
+      }
+    }
+  }
+}

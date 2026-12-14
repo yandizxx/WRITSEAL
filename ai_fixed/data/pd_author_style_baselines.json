@@ -1,0 +1,886 @@
+{
+  "schema_version": "1.0",
+  "version": "2.26.0",
+  "copyright_compliance": "100% verified Public Domain works from zh.wikisource.org and Project Gutenberg; 0 copyrighted authors scraped; 0 blindtest overlap.",
+  "chinese_pd_authors": {
+    "鲁迅": {
+      "slug": "luxun",
+      "language": "zh-Hans_pd_original",
+      "works_count": 10,
+      "cjk_chars": 41330,
+      "works": [
+        "補天",
+        "奔月",
+        "鑄劍",
+        "非攻",
+        "出關",
+        "起死",
+        "娜拉走後怎樣",
+        "燈下漫筆",
+        "論雷峰塔的倒掉",
+        "記念劉和珍君"
+      ],
+      "source_platform": "zh.wikisource.org",
+      "style_profile_6d": {
+        "schema_version": "1.1",
+        "version": "v2.23.0",
+        "sample_count": 49225,
+        "total_chars": 41330,
+        "sentence_count": 0,
+        "avg_sentence_len": 0.0,
+        "sentence_length_cv": 0.0,
+        "sentence_length_entropy": 0.0,
+        "dialogue_ratio": 0.1765,
+        "sensory_density": 0.1621,
+        "narrator_explanation_ratio": 0.0,
+        "lexical_diversity": 0.7272,
+        "comma_cadence_std": 0.0,
+        "scene_baselines": {},
+        "character_dialogue_profiles": {},
+        "dialogue_js_divergence": null,
+        "dialogue_homogeneity_advisory": {
+          "triggered": false,
+          "advisory_only": true,
+          "speaker_count": 0,
+          "message": ""
+        }
+      }
+    },
+    "民国公版文学合集（5家16篇）": {
+      "slug": "republican_zh_pd_cohort",
+      "language": "zh-Hans_pd_original",
+      "authors": [
+        "朱自清",
+        "萧红",
+        "许地山",
+        "郁达夫",
+        "鲁迅"
+      ],
+      "works_count": 16,
+      "cjk_chars": 76942,
+      "source_platform": "zh.wikisource.org",
+      "style_profile_6d": {
+        "schema_version": "1.1",
+        "version": "v2.23.0",
+        "sample_count": 90767,
+        "total_chars": 76942,
+        "sentence_count": 0,
+        "avg_sentence_len": 0.0,
+        "sentence_length_cv": 0.0,
+        "sentence_length_entropy": 0.0,
+        "dialogue_ratio": 0.2347,
+        "sensory_density": 0.1404,
+        "narrator_explanation_ratio": 0.0,
+        "lexical_diversity": 0.7193,
+        "comma_cadence_std": 0.0,
+        "scene_baselines": {},
+        "character_dialogue_profiles": {},
+        "dialogue_js_divergence": null,
+        "dialogue_homogeneity_advisory": {
+          "triggered": false,
+          "advisory_only": true,
+          "speaker_count": 0,
+          "message": ""
+        }
+      }
+    },
+    "曹雪芹": {
+      "slug": "cao_xueqin",
+      "language": "zh-Hans_pd_original",
+      "works_count": 3,
+      "cjk_chars": 21091,
+      "works": [
+        "紅樓夢/第003回",
+        "紅樓夢/第006回",
+        "紅樓夢/第040回"
+      ],
+      "source_platform": "zh.wikisource.org",
+      "style_profile_6d": {
+        "schema_version": "1.1",
+        "version": "v2.24.1",
+        "sample_count": 3,
+        "total_chars": 21091,
+        "sentence_count": 998,
+        "avg_sentence_len": 21.1333,
+        "sentence_length_cv": 0.6464,
+        "sentence_length_entropy": 2.2245,
+        "dialogue_ratio": 0.4354,
+        "sensory_density": 0.0806,
+        "narrator_explanation_ratio": 0.0,
+        "lexical_diversity": 0.7205,
+        "comma_cadence_std": 1.8089,
+        "scene_baselines": {
+          "description": {
+            "paragraph_count": 28,
+            "mean_sent_len": 24.18,
+            "sentence_length_cv": 0.6191,
+            "dialogue_ratio": 0.204,
+            "sensory_density": 0.1053
+          },
+          "dialogue": {
+            "paragraph_count": 32,
+            "mean_sent_len": 19.2,
+            "sentence_length_cv": 0.6423,
+            "dialogue_ratio": 0.6257,
+            "sensory_density": 0.0604
+          }
+        },
+        "character_dialogue_profiles": {
+          "一面": {
+            "utterance_count": 2,
+            "mean_utterance_len": 23.5,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.5,
+            "top_bigrams": [
+              "太太",
+              "没甚",
+              "甚说",
+              "说的",
+              "的便"
+            ]
+          },
+          "一面又": {
+            "utterance_count": 2,
+            "mean_utterance_len": 37.5,
+            "question_ratio": 1.0,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.0,
+            "top_bigrams": [
+              "什么",
+              "只管",
+              "管告",
+              "告诉",
+              "诉我"
+            ]
+          },
+          "众人": {
+            "utterance_count": 4,
+            "mean_utterance_len": 13.0,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.25,
+            "modal_particle_ratio": 0.25,
+            "top_bigrams": [
+              "你还",
+              "还不",
+              "不拔",
+              "拔下",
+              "下来"
+            ]
+          },
+          "众人都": {
+            "utterance_count": 2,
+            "mean_utterance_len": 8.0,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.0,
+            "top_bigrams": [
+              "这却",
+              "却使",
+              "使不",
+              "不得",
+              "容易"
+            ]
+          },
+          "凤姐": {
+            "utterance_count": 9,
+            "mean_utterance_len": 36.56,
+            "question_ratio": 0.1111,
+            "exclaim_ratio": 0.1111,
+            "modal_particle_ratio": 0.4444,
+            "top_bigrams": [
+              "好的",
+              "你去",
+              "去瞧",
+              "瞧瞧",
+              "是有"
+            ]
+          },
+          "凤姐儿": {
+            "utterance_count": 9,
+            "mean_utterance_len": 25.22,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.1111,
+            "modal_particle_ratio": 0.4444,
+            "top_bigrams": [
+              "这个",
+              "亲戚",
+              "们不",
+              "知道",
+              "道的"
+            ]
+          },
+          "刘姥姥": {
+            "utterance_count": 23,
+            "mean_utterance_len": 34.35,
+            "question_ratio": 0.0435,
+            "exclaim_ratio": 0.1304,
+            "modal_particle_ratio": 0.1739,
+            "top_bigrams": [
+              "你们",
+              "如今",
+              "太太",
+              "说的",
+              "咱们"
+            ]
+          },
+          "因笑": {
+            "utterance_count": 2,
+            "mean_utterance_len": 45.0,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.5,
+            "modal_particle_ratio": 0.0,
+            "top_bigrams": [
+              "这样",
+              "老祖",
+              "祖宗",
+              "孙女",
+              "妹妹"
+            ]
+          },
+          "如海": {
+            "utterance_count": 2,
+            "mean_utterance_len": 113.0,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.0,
+            "top_bigrams": [
+              "内兄",
+              "尊兄",
+              "小女",
+              "亦不",
+              "天缘"
+            ]
+          },
+          "宝玉": {
+            "utterance_count": 8,
+            "mean_utterance_len": 21.25,
+            "question_ratio": 0.125,
+            "exclaim_ratio": 0.125,
+            "modal_particle_ratio": 0.0,
+            "top_bigrams": [
+              "妹妹",
+              "杜撰",
+              "祖宗",
+              "叫人",
+              "拔去"
+            ]
+          },
+          "宝钗": {
+            "utterance_count": 5,
+            "mean_utterance_len": 11.4,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.0,
+            "top_bigrams": [
+              "处处",
+              "今年",
+              "年这",
+              "这几",
+              "几日"
+            ]
+          },
+          "探春": {
+            "utterance_count": 2,
+            "mean_utterance_len": 14.5,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.5,
+            "top_bigrams": [
+              "太太",
+              "只恐",
+              "恐又",
+              "又是",
+              "是你"
+            ]
+          },
+          "方笑": {
+            "utterance_count": 2,
+            "mean_utterance_len": 20.5,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.5,
+            "modal_particle_ratio": 0.5,
+            "top_bigrams": [
+              "刘姥",
+              "姥姥",
+              "姥你",
+              "你好",
+              "好呀"
+            ]
+          },
+          "李纨": {
+            "utterance_count": 4,
+            "mean_utterance_len": 18.75,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.0,
+            "top_bigrams": [
+              "我说",
+              "说你",
+              "你昨",
+              "昨儿",
+              "儿去"
+            ]
+          },
+          "湘云": {
+            "utterance_count": 4,
+            "mean_utterance_len": 7.0,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.0,
+            "top_bigrams": [
+              "双悬",
+              "悬日",
+              "日月",
+              "月照",
+              "照乾"
+            ]
+          },
+          "熙凤": {
+            "utterance_count": 2,
+            "mean_utterance_len": 40.0,
+            "question_ratio": 0.5,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.0,
+            "top_bigrams": [
+              "太太",
+              "月钱",
+              "钱已",
+              "已放",
+              "放完"
+            ]
+          },
+          "狗儿": {
+            "utterance_count": 2,
+            "mean_utterance_len": 52.0,
+            "question_ratio": 0.5,
+            "exclaim_ratio": 0.5,
+            "modal_particle_ratio": 0.5,
+            "top_bigrams": [
+              "法子",
+              "我们",
+              "周瑞",
+              "有法",
+              "法儿"
+            ]
+          },
+          "王夫人": {
+            "utterance_count": 5,
+            "mean_utterance_len": 36.2,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.0,
+            "top_bigrams": [
+              "姊妹",
+              "妹们",
+              "一时",
+              "没有",
+              "老太"
+            ]
+          },
+          "薛姨妈": {
+            "utterance_count": 6,
+            "mean_utterance_len": 9.33,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.0,
+            "top_bigrams": [
+              "梅花",
+              "别说",
+              "说凤",
+              "凤丫",
+              "丫头"
+            ]
+          },
+          "袭人": {
+            "utterance_count": 2,
+            "mean_utterance_len": 44.0,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.5,
+            "modal_particle_ratio": 0.5,
+            "top_bigrams": [
+              "只怕",
+              "还有",
+              "多心",
+              "伤感",
+              "姑娘"
+            ]
+          },
+          "贾母": {
+            "utterance_count": 30,
+            "mean_utterance_len": 23.2,
+            "question_ratio": 0.0667,
+            "exclaim_ratio": 0.0667,
+            "modal_particle_ratio": 0.0667,
+            "top_bigrams": [
+              "一样",
+              "他们",
+              "就是",
+              "这里",
+              "更好"
+            ]
+          },
+          "贾母便": {
+            "utterance_count": 2,
+            "mean_utterance_len": 19.0,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.0,
+            "top_bigrams": [
+              "他们",
+              "你们",
+              "们去",
+              "去罢",
+              "罢让"
+            ]
+          },
+          "贾母又": {
+            "utterance_count": 2,
+            "mean_utterance_len": 26.5,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.5,
+            "top_bigrams": [
+              "请姑",
+              "姑娘",
+              "娘们",
+              "们来",
+              "来今"
+            ]
+          },
+          "贾母因": {
+            "utterance_count": 3,
+            "mean_utterance_len": 14.67,
+            "question_ratio": 0.3333,
+            "exclaim_ratio": 0.3333,
+            "modal_particle_ratio": 0.0,
+            "top_bigrams": [
+              "外客",
+              "客未",
+              "未见",
+              "见就",
+              "就脱"
+            ]
+          },
+          "贾蓉": {
+            "utterance_count": 2,
+            "mean_utterance_len": 29.0,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.5,
+            "modal_particle_ratio": 0.5,
+            "top_bigrams": [
+              "婶子",
+              "我父",
+              "父亲",
+              "亲打",
+              "打发"
+            ]
+          },
+          "鸳鸯": {
+            "utterance_count": 31,
+            "mean_utterance_len": 11.13,
+            "question_ratio": 0.0323,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.0323,
+            "top_bigrams": [
+              "凑成",
+              "一副",
+              "左边",
+              "是个",
+              "右边"
+            ]
+          },
+          "鸳鸯又": {
+            "utterance_count": 3,
+            "mean_utterance_len": 9.0,
+            "question_ratio": 0.0,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.0,
+            "top_bigrams": [
+              "左边",
+              "有了",
+              "了一",
+              "一副",
+              "副左"
+            ]
+          },
+          "黛玉": {
+            "utterance_count": 9,
+            "mean_utterance_len": 26.33,
+            "question_ratio": 0.1111,
+            "exclaim_ratio": 0.0,
+            "modal_particle_ratio": 0.0,
+            "top_bigrams": [
+              "不见",
+              "一年",
+              "了一",
+              "父母",
+              "也没"
+            ]
+          }
+        },
+        "dialogue_js_divergence": 0.8536,
+        "dialogue_homogeneity_advisory": {
+          "triggered": false,
+          "advisory_only": true,
+          "speaker_count": 28,
+          "mean_len_spread": 106.0,
+          "dialogue_js_divergence": 0.8536,
+          "message": ""
+        }
+      }
+    },
+    "萧红": {
+      "slug": "xiao_hong",
+      "language": "zh-Hans_pd_original",
+      "works_count": 1,
+      "cjk_chars": 14652,
+      "works": [
+        "呼蘭河傳/第一章"
+      ],
+      "source_platform": "zh.wikisource.org",
+      "style_profile_6d": {
+        "schema_version": "1.1",
+        "version": "v2.26.0",
+        "sample_count": 9,
+        "total_chars": 14652,
+        "sentence_count": 595,
+        "avg_sentence_len": 24.6235,
+        "sentence_length_cv": 0.6497,
+        "sentence_length_entropy": 2.4355,
+        "dialogue_ratio": 0.0364,
+        "sensory_density": 0.1433,
+        "narrator_explanation_ratio": 0.005,
+        "lexical_diversity": 0.6444,
+        "comma_cadence_std": 1.7626,
+        "scene_baselines": {
+          "description": {
+            "paragraph_count": 236,
+            "mean_sent_len": 26.81,
+            "sentence_length_cv": 0.5889,
+            "dialogue_ratio": 0.0061,
+            "sensory_density": 0.1229
+          },
+          "dialogue": {
+            "paragraph_count": 13,
+            "mean_sent_len": 17.18,
+            "sentence_length_cv": 0.6107,
+            "dialogue_ratio": 0.976,
+            "sensory_density": 0.3425
+          },
+          "interior": {
+            "paragraph_count": 6,
+            "mean_sent_len": 20.11,
+            "sentence_length_cv": 0.2856,
+            "dialogue_ratio": 0.0,
+            "sensory_density": 0.5525
+          }
+        },
+        "character_dialogue_profiles": {},
+        "dialogue_js_divergence": 0.9838,
+        "dialogue_homogeneity_advisory": {
+          "triggered": false,
+          "advisory_only": true,
+          "speaker_count": 0,
+          "message": ""
+        }
+      }
+    }
+  },
+  "foreign_pd_authors_original_rhythm": {
+    "简·奥斯汀": {
+      "slug": "austen",
+      "language": "en_pd_original_or_pd_translation",
+      "work": "Pride and Prejudice",
+      "gutenberg_id": 1342,
+      "source_url": "https://www.gutenberg.org/ebooks/1342",
+      "text_sha256": "3f6bb9d6f78e0293",
+      "structural_rhythm": {
+        "word_count": 128565,
+        "sentence_count": 5672,
+        "avg_sentence_words": 22.62,
+        "sentence_length_cv": 0.7958,
+        "dialogue_char_ratio": 0.0391,
+        "avg_paragraph_words": 61.42,
+        "lexical_ttr_1k": 0.4177
+      }
+    },
+    "艾米莉·勃朗特": {
+      "slug": "emily_bronte",
+      "language": "en_pd_original_or_pd_translation",
+      "work": "Wuthering Heights",
+      "gutenberg_id": 768,
+      "source_url": "https://www.gutenberg.org/ebooks/768",
+      "text_sha256": "e533fe750589f042",
+      "structural_rhythm": {
+        "word_count": 119368,
+        "sentence_count": 5424,
+        "avg_sentence_words": 21.97,
+        "sentence_length_cv": 0.7536,
+        "dialogue_char_ratio": 0.0558,
+        "avg_paragraph_words": 65.08,
+        "lexical_ttr_1k": 0.4943
+      }
+    },
+    "夏洛蒂·勃朗特": {
+      "slug": "charlotte_bronte",
+      "language": "en_pd_original_or_pd_translation",
+      "work": "Jane Eyre",
+      "gutenberg_id": 1260,
+      "source_url": "https://www.gutenberg.org/ebooks/1260",
+      "text_sha256": "2988664342a69c6d",
+      "structural_rhythm": {
+        "word_count": 189604,
+        "sentence_count": 7409,
+        "avg_sentence_words": 25.55,
+        "sentence_length_cv": 0.8168,
+        "dialogue_char_ratio": 0.0625,
+        "avg_paragraph_words": 55.03,
+        "lexical_ttr_1k": 0.4628
+      }
+    },
+    "欧·亨利": {
+      "slug": "o_henry",
+      "language": "en_pd_original_or_pd_translation",
+      "work": "The Four Million",
+      "gutenberg_id": 2776,
+      "source_url": "https://www.gutenberg.org/ebooks/2776",
+      "text_sha256": "2002753a2859e253",
+      "structural_rhythm": {
+        "word_count": 53714,
+        "sentence_count": 3065,
+        "avg_sentence_words": 17.51,
+        "sentence_length_cv": 0.7127,
+        "dialogue_char_ratio": 0.0433,
+        "avg_paragraph_words": 50.06,
+        "lexical_ttr_1k": 0.4525
+      }
+    },
+    "王尔德": {
+      "slug": "wilde",
+      "language": "en_pd_original_or_pd_translation",
+      "work": "The Picture of Dorian Gray",
+      "gutenberg_id": 174,
+      "source_url": "https://www.gutenberg.org/ebooks/174",
+      "text_sha256": "38f36b510417177a",
+      "structural_rhythm": {
+        "word_count": 80485,
+        "sentence_count": 5463,
+        "avg_sentence_words": 14.72,
+        "sentence_length_cv": 0.9368,
+        "dialogue_char_ratio": 0.063,
+        "avg_paragraph_words": 61.49,
+        "lexical_ttr_1k": 0.4136
+      }
+    },
+    "狄更斯": {
+      "slug": "dickens",
+      "language": "en_pd_original_or_pd_translation",
+      "work": "A Tale of Two Cities",
+      "gutenberg_id": 98,
+      "source_url": "https://www.gutenberg.org/ebooks/98",
+      "text_sha256": "d54c2b80d40a40b9",
+      "structural_rhythm": {
+        "word_count": 138490,
+        "sentence_count": 5994,
+        "avg_sentence_words": 23.06,
+        "sentence_length_cv": 0.8071,
+        "dialogue_char_ratio": 0.0613,
+        "avg_paragraph_words": 50.27,
+        "lexical_ttr_1k": 0.4173
+      }
+    },
+    "卡夫卡": {
+      "slug": "kafka",
+      "language": "en_pd_original_or_pd_translation",
+      "work": "Metamorphosis (Wyllie PD)",
+      "gutenberg_id": 5200,
+      "source_url": "https://www.gutenberg.org/ebooks/5200",
+      "text_sha256": "0933283a19a4daae",
+      "structural_rhythm": {
+        "word_count": 22377,
+        "sentence_count": 753,
+        "avg_sentence_words": 29.7,
+        "sentence_length_cv": 0.7035,
+        "dialogue_char_ratio": 0.0135,
+        "avg_paragraph_words": 230.66,
+        "lexical_ttr_1k": 0.3797
+      }
+    },
+    "托尔斯泰": {
+      "slug": "tolstoy",
+      "language": "en_pd_original_or_pd_translation",
+      "work": "War and Peace (Maude PD)",
+      "gutenberg_id": 2600,
+      "source_url": "https://www.gutenberg.org/ebooks/2600",
+      "text_sha256": "2d5bb2ad5f422765",
+      "structural_rhythm": {
+        "word_count": 583368,
+        "sentence_count": 26692,
+        "avg_sentence_words": 21.84,
+        "sentence_length_cv": 0.7986,
+        "dialogue_char_ratio": 0.0522,
+        "avg_paragraph_words": 55.57,
+        "lexical_ttr_1k": 0.4095
+      }
+    },
+    "陀思妥耶夫斯基": {
+      "slug": "dostoevsky",
+      "language": "en_pd_original_or_pd_translation",
+      "work": "Crime and Punishment (Garnett PD)",
+      "gutenberg_id": 2554,
+      "source_url": "https://www.gutenberg.org/ebooks/2554",
+      "text_sha256": "4a84a709a6e355f5",
+      "structural_rhythm": {
+        "word_count": 209130,
+        "sentence_count": 12800,
+        "avg_sentence_words": 16.32,
+        "sentence_length_cv": 0.8138,
+        "dialogue_char_ratio": 0.0622,
+        "avg_paragraph_words": 61.93,
+        "lexical_ttr_1k": 0.3987
+      }
+    },
+    "马克·吐温": {
+      "slug": "twain",
+      "language": "en_pd_original_or_pd_translation",
+      "work": "Adventures of Huckleberry Finn",
+      "gutenberg_id": 76,
+      "source_url": "https://www.gutenberg.org/ebooks/76",
+      "text_sha256": "d617a37aa7ae1e1a",
+      "structural_rhythm": {
+        "word_count": 117777,
+        "sentence_count": 4583,
+        "avg_sentence_words": 25.69,
+        "sentence_length_cv": 0.9201,
+        "dialogue_char_ratio": 0.0477,
+        "avg_paragraph_words": 63.89,
+        "lexical_ttr_1k": 0.3603
+      }
+    },
+    "契诃夫": {
+      "slug": "chekhov",
+      "language": "en_pd_original_or_pd_translation",
+      "work": "The Darling and Other Stories (Garnett PD)",
+      "gutenberg_id": 13416,
+      "source_url": "https://www.gutenberg.org/ebooks/13416",
+      "text_sha256": "518cdaabeea11310",
+      "structural_rhythm": {
+        "word_count": 72369,
+        "sentence_count": 3536,
+        "avg_sentence_words": 20.45,
+        "sentence_length_cv": 0.7448,
+        "dialogue_char_ratio": 0.0537,
+        "avg_paragraph_words": 56.25,
+        "lexical_ttr_1k": 0.4369
+      }
+    },
+    "爱伦·坡": {
+      "slug": "edgar_allan_poe",
+      "language": "en_pd_original",
+      "work": "The Works of Edgar Allan Poe, Volume 2 (Gutenberg #2148)",
+      "source_url": "https://www.gutenberg.org/ebooks/2148",
+      "chars": 602201,
+      "avg_sentence_words": 22.94,
+      "sentence_length_cv": 0.7927,
+      "dialogue_char_ratio": 0.2377,
+      "avg_paragraph_words": 101.74,
+      "lexical_ttr_1k": 0.449
+    },
+    "太宰治": {
+      "slug": "osamu_dazai",
+      "language": "ja_pd_original",
+      "work": "人間失格 (Aozora Bunko #301)",
+      "source_url": "https://www.aozora.gr.jp/cards/000035/files/301_14912.html",
+      "chars": 75594,
+      "excerpt_avg_sentence_chars": 43.5,
+      "excerpt_dialogue_ratio": 0.022
+    },
+    "芥川龙之介": {
+      "slug": "ryunosuke_akutagawa",
+      "language": "ja_pd_original",
+      "work": "藪の中 / 羅生門 (Aozora Bunko #179, #127)",
+      "source_url": "https://www.aozora.gr.jp/cards/000879/files/179_15255.html",
+      "chars": 14471,
+      "excerpt_avg_sentence_chars": 29.2,
+      "excerpt_dialogue_ratio": 0.0
+    }
+  },
+  "copyrighted_authors_excluded": [
+    {
+      "author": "沈从文",
+      "status": "excluded_in_copyright",
+      "reason": "中国著作权保护至 2038-12-31"
+    },
+    {
+      "author": "汪曾祺",
+      "status": "excluded_in_copyright",
+      "reason": "中国著作权保护至 2047-12-31"
+    },
+    {
+      "author": "金庸",
+      "status": "excluded_in_copyright",
+      "reason": "中国/香港著作权保护至 2068-12-31"
+    },
+    {
+      "author": "加缪",
+      "status": "excluded_in_copyright",
+      "reason": "法/美仍在版权保护期"
+    },
+    {
+      "author": "马尔克斯",
+      "status": "excluded_in_copyright",
+      "reason": "全球仍在版权保护期"
+    },
+    {
+      "author": "海明威",
+      "status": "excluded_in_copyright",
+      "reason": "美国版权保护至 2048 年"
+    },
+    {
+      "author": "阿西莫夫",
+      "status": "excluded_in_copyright",
+      "reason": "美国版权续展有效"
+    },
+    {
+      "author": "博尔赫斯",
+      "status": "excluded_in_copyright",
+      "reason": "全球仍在版权保护期"
+    },
+    {
+      "author": "张爱玲",
+      "status": "excluded_in_copyright",
+      "reason": "1995 年逝世，中国著作权保护至 2045-12-31（严格零抓取，仅保留技法指纹）"
+    },
+    {
+      "author": "老舍",
+      "status": "excluded_in_copyright",
+      "reason": "1966 年逝世，海外 70 年版权辖区保护至 2036-12-31（MIT 全球仓保守零抓取，仅保留技法指纹）"
+    },
+    {
+      "author": "阿加莎·克里斯蒂",
+      "status": "excluded_in_copyright",
+      "reason": "1976 年逝世，英国/欧盟 70 年版权保护至 2046-12-31（严格零抓取，仅保留技法指纹）"
+    },
+    {
+      "author": "雷蒙德·钱德勒",
+      "status": "excluded_in_copyright",
+      "reason": "1959 年逝世，欧美 70 年保护期至 2029-12-31（严格零抓取，仅保留技法指纹）"
+    },
+    {
+      "author": "古龙",
+      "status": "excluded_in_copyright",
+      "reason": "1985 年逝世，中国/台湾著作权保护至 2035-12-31（严格零抓取，仅保留技法指纹）"
+    },
+    {
+      "author": "雷·布拉德伯里",
+      "status": "excluded_in_copyright",
+      "reason": "2012 年逝世，全球保护期至 2082-12-31（严格零抓取，仅保留技法指纹）"
+    },
+    {
+      "author": "伊塔洛·卡尔维诺",
+      "status": "excluded_in_copyright",
+      "reason": "1985 年逝世，欧盟 70 年保护期至 2055-12-31（严格零抓取，仅保留技法指纹）"
+    }
+  ]
+}

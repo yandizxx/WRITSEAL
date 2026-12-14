@@ -2,6 +2,120 @@
 
 仅记录已实装并交付的真实变更，不包含未落地的规划项。
 
+## [v2.26.0] - 2026-12-14
+
+### Phase 4 第二批 6 位结构与类型深度大师批量接入（26 -> 32 位作家）
+- **新增 6 位结构与类型补强大师**：
+  - **芥川龙之介（`sepia-ryunosuke-akutagawa`）**：多视角供词罗生门与不可靠叙述（全球公版，青空文库《藪の中》《羅生門》3 段日文原著；技法层基于译本）。
+  - **雷蒙德·钱德勒（`sepia-raymond-chandler`）**：冷硬派黑色幽默奇喻与雨夜侦探（版权至 2029，`technique_only`，与海明威减法省略明确区分；技法层基于译本）。
+  - **古龙（`sepia-gu-long`）**：极短句诗化武侠与浪子留白（版权至 2035，`technique_only`，与金庸历史大局明确区分）。
+  - **雷·布拉德伯里（`sepia-ray-bradbury`）**：抒情诗意科幻与温润乡愁（版权至 2082，`technique_only`，补齐科幻+温润交叉格；技法层基于译本）。
+  - **伊塔洛·卡尔维诺（`sepia-italo-calvino`）**：轻盈几何寓言与规则奇想（版权至 2055，`technique_only`，与马尔克斯厚重魔幻明确区分；技法层基于译本）。
+  - **萧红（`sepia-xiao-hong`）**：质朴童年低机位白描与东北黑土物候（全球公版，中文维基文库《呼兰河传》第一章 3 段原著 + 6D 基线，实测 L1 `0.3/100`、L1.5 零误报）。
+- **全仓规模**：现为 **32 位作家 / 41 技能 / 40 卡片**（17 公版 + 15 版权期纯技法；中文原生作家从 4 位扩至 **8 位**，中文公版原著扩至 鲁迅 + 曹雪芹 + 萧红 三支柱）。
+
+## [v2.25.0] - 2026-12-14
+
+### Phase 3 第一批 5 位商业空白大师批量接入（21 -> 26 位作家）
+- **一次性补齐 5 个高频商业空白**：
+  - **张爱玲（`sepia-eileen-chang`）**：都市言情 / 苍凉华丽意象与男女算计（版权至 2045，`technique_only`）。
+  - **老舍（`sepia-lao-she`）**：京味市井口语与茶馆冷幽默（遵循 MIT 全球仓最严 70 年辖区合规红线至 2036-12-31，保守 `technique_only`）。
+  - **爱伦·坡（`sepia-edgar-allan-poe`）**：恐怖 / 封闭哥特压迫与偏执独白（全球公版，抓取 Project Gutenberg `#2148` 三段英文原著至 `corpus/24_edgar_allan_poe/` 并写入外文节奏基线；中文技法层基于译本）。
+  - **阿加莎·克里斯蒂（`sepia-agatha-christie`）**：古典本格推理公平线索与红鲱鱼结构（英国/欧盟版权至 2046，`technique_only`；中文技法层基于译本）。
+  - **太宰治（`sepia-osamu-dazai`）**：自白体自我拆台与丧感冷笑反讽（全球公版，抓取青空文库《人間失格》三段日文原著至 `corpus/26_osamu_dazai/` 并写入外文节奏基线；中文技法层基于译本）。
+- **新增题材维度与全套测试**：`outline_recommender.py` 新增 `言情` 与 `恐怖` 题材维度；全仓现为 **26 位作家 / 35 技能 / 34 卡片**（15 公版 + 11 版权期纯技法），5 位新作家的改写对照示例均经 `sepia-lint` 实测 `<= 30.0`。
+
+## [v2.24.1] - 2026-12-14
+
+### Phase 2 曹雪芹单人全链路样板接入（`sepia-cao-xueqin`）
+- **新增第 21 位大师（公版中文全链路样板）**：以《红楼梦》前八十回验证 `v2.24.0` 单源登记架构（1 技能目录 + 1 条配置登记 + 1 张单人卡 -> `writseal author-check --strict` 全绿，零代码硬编码改动）。
+  - 技能包与声线卡：`03-进阶Skills完整版/sepia-cao-xueqin/SKILL.md` + `references/cao-xueqin-voice.md`（六大技法动作与改写对照示例经 `sepia-lint` 实测 `0.0/100` 零命中）。
+  - 单人指令卡：`01-小白复制即用指令卡/新增11位大师单人指令卡/21_cao_xueqin_曹雪芹指令卡.md`。
+  - 公版中文原著语料与版权审计：`corpus/21_cao_xueqin/ex01.txt`–`ex03.txt`（中文维基文库《红楼梦》第 3、6、40 回节选），同步登记至 `corpus/manifest.json` 与 `corpus/COPYRIGHT_AUDIT.md`。
+  - 6D 量化风格基线与古言误报压力测试：`ai_fixed/data/pd_author_style_baselines.json` 新增曹雪芹 6D 基线（三回共 21,091 中文字、998 句，均句长 `21.13`、对话比 `43.54%`、物感密度 `0.0806`、说教比 `0.0`）；三回全章通过 `sepia-lint`（`0/3` 返工）与 Layer 1.5 v3.4（`0/3` 误报）。
+  - 补齐古言题材空白：`outline_recommender.py` 新增 `古言` 题材维度并扩充 `historical` 词表（全仓现为 21 位作家 / 30 技能 / 29 卡片）。
+
+## [v2.24.0] - 2026-12-14
+
+### Phase 1「一处登记」作家单一真源架构解耦 + `writseal author-check` 校验器
+- **作家元数据单一真源收敛（`ai_fixed/data/authors_config.json`, `ai_fixed/config_loader.py`, `ai_fixed/outline_recommender.py`）**：
+  - 将原先硬编码在 `outline_recommender.py` 中的 `AUTHOR_TRAITS` 与 `AUTHOR_EXEMPTIONS`（约 350 行重复定义）完整迁入 `ai_fixed/data/authors_config.json`，并新增 `author_metadata`（记录 `skill_dir`、`card_file`、`copyright_status`、`origin_lang`、`corpus_mode`）。
+  - `config_loader.load_authors_config()` 强制校验 5 张作家表的键集合一致；`outline_recommender.py` 改为动态从 SSOT 加载并新增安全查表 `_get_author_exemption()`；`sepia_lint.py` `--style` 报错文案改为动态统计已注册作家数。
+  - 同步修正 `authors_config.json` 中 3 处既有 `skill_path` 拼写偏差（`sepia-oscar-wilde`、`sepia-jin-yong`、`sepia-lu-xun`）。
+- **新增 `writseal author-check` 校验器（`ai_fixed/author_registry_check.py`, `ai_fixed/pipeline.py`）**：
+  - 一条命令自动校验 5 表键对齐、磁盘 `SKILL.md` 与 YAML frontmatter、单人/合集指令卡存在性、版权期作家强制 `technique_only` 红线、大纲豁免查表与 `--style` 解析（支持 `--json`、`--strict`、`--check-examples`）。
+- **单测去硬编码与新增回归测试（`ai_fixed/test_skills_and_ab.py`, `ai_fixed/test_v222_goldfish_hardening.py`）**：
+  - 将技能/作家计数断言改为基于 `authors_config.json` 与磁盘实时对齐的动态断言，为 Phase 2/3 扩充作家扫清障碍；新增 `TestV2240SingleSourceAuthorRegistry` 覆盖校验器正负路径、缺表拦截、版权越界拦截与 SSOT 一致性。
+
+## [v2.23.1] - 2026-12-14
+
+### 12 位公版作家定量文风基线与独立公版文学零误报守卫（零盲测污染、零版权越界）
+- **12 位公版作家定量文风基线（`ai_fixed/data/pd_author_style_baselines.json`, `ai_fixed/style_profile.load_pd_author_baselines()`）**：
+  - 从 `zh.wikisource.org`（简体转换 API）拉取与 `blindtest/` 及训练集完全零重叠的 **16 篇中国公版文学名篇（`76,942` CJK 字）**——含鲁迅《故事新编》等 10 篇（`41,330` 字）及许地山、萧红、郁达夫、朱自清 6 篇——计算完整 6 维定量文风基线。
+  - 从 Project Gutenberg 拉取 **11 位外国公版作家完整公版原著/公版英译（`9.68M` 字符）**（奥斯汀、艾米莉/夏洛蒂·勃朗特、欧·亨利、王尔德、狄更斯、卡夫卡、托尔斯泰、陀思妥耶夫斯基、马克·吐温、契诃夫），抽取句长 CV、对话占比、段落节奏与滑动 1k-词 TTR 结构指纹。
+  - 8 位版权期作家（沈从文、汪曾祺、金庸、加缪、马尔克斯、海明威、阿西莫夫、博尔赫斯）显式标注 `excluded_in_copyright`，严格零抓取。
+- **独立公版文学零误报守卫报告（`benchmarks/pd_literary_guard_v2231.json`）**：
+  - 在 16 篇零重叠中文公版名著上实测：**Layer 1 触发 `0/16`（`0.00%`）**，**Layer 1.5 v3.4 误报 `0/16`（`0.00%` FPR，均值 `0.0007`，最大值 `0.0101`）**，且 `blindtest_overlap_count=0`、`train_overlap_count=0`，未破坏训练集 `Cramér's V == 0.0000`。
+- **文档与单测**：更新 `README.md`、`SELECTION.md` 与 `ai_fixed/test_v222_goldfish_hardening.py`（新增 `test_v2231_01_pd_author_baselines_and_literary_guard`）。
+
+## [v2.23.0] - 2026-12-14
+
+### 多源公网开源 1:1 配对训练升级（Layer 1.5 v3.4）与跨语料 OOD 泛化飞跃
+- **三大开源合规语料融合（`Cramér's V == 0.0000` 零源偏差、零测试泄露）**：
+  - 在原有 MIT `WUJUNCHAO/DetectRL-X`（6 域 × 4 模型）基础上，新增接入 Apache-2.0 `johnson/AI-writing-detector-dataset`（`zh` 252,761 原始句按文档 `v0`/`v8` 对齐为 2,476 组训练 + 284 组留出测试 DeepSeek 改写对）与 CC-BY-SA-4.0 `Hello-SimpleAI/HC3-Chinese`（严格剔除与 `AnxForever test.csv` 重叠的 1,477 对后保留 4,567 组零泄露 Human-vs-ChatGPT 配对）。
+  - 去重后训练集扩充至 **`27,700` 条（`19.98M` CJK 字）+ `4,886` 验证条**（覆盖 6 个 AI 模型与 10+ 题材），`blindtest_overlap_rows=0`、`exact_train_test_overlap=0`，剪除 `306` 个元话术/元数据 n-gram，模型体积仅 **`111.3 KB`**（`5,796` 词，零外部依赖）。
+- **核心 A/B 实测对比（v3.3 -> v3.4，均在 `--max-val-fpr 0.0025` / `threshold=0.97`）**：
+  - **人类零误报防线全面守住**：仓内 `blindtest/` **`0/115` (`0.00%`)**、外部 `webnovel-chinese` **`0/150` (`0.00%`)**、Suite 5 未见现代网文长章 **`0/60` (`0.00%`，均值 `0.0358 -> 0.0257`)** 与 988 字切片 **`0/60` (`0.00%`)**、`DetectRL-X Novel` **`0/995` (`0.00%`)**、`AnxForever thucnews` **`0/1,044` (`0.00%`)**。
+  - **跨语料 OOD 与短样本召回大幅跃升**：零接触 `AnxForever test.csv`（`5,772` 篇）AI 召回 **`15.20% -> 36.00%`（`+20.80 pp`）**、F1 翻倍（**`0.2639 -> 0.5286`**，其中 `hc3_chatgpt 0.00% -> 52.53%`、`auto_deepseek 41.38%`、`Kimi-K2 5.61% -> 8.41%`）；仓内旧 `blindtest/ai` 召回提升 **5 倍**（`4.0% -> 20.0%`，`5/25`）；`DetectRL-X Novel` 召回升至 **`76.80%`**（`F1=0.8688`）；新增留出 `Academic_DeepSeek` 测试集 `35.21%` 召回（`P=98.04%`）；LOSO 未见 `Academic` 人类误报降至 **`0.40%` (`4/999`)**，未见 `Novel` 召回升至 **`31.90%`**。
+  - **诚实权衡披露**：因多源扩充导致词表从单一 DetectRL-X 分布转向跨语料泛化，Suite 5 `DetectRL-X Novel` 60 篇 AI 召回为 `78.33%`（v3.3 为 `86.67%`），`AnxForever` 中 `hc3_human` 有 `6/1,510`（`0.40%`）误报（总人类误报 `0.22%`）。
+- **基准与单测同步**：重跑刷新 `source_bias_audit_v222.json`（`shipped_model_sha256=45eb22bede1b4602`）、`unseen_longform_blind50_report_v222.json`、`graded_blind_review_protocol.json`、`corpus_calibration_manifest.json`；同步更新 `README.md`、`SELECTION.md` 与 `test_v222_goldfish_hardening.py`。
+
+## [v2.22.1] - 2026-12-14
+
+### GPT 评判标准四视角盲审精准止血（安全、CLI、审计对齐与文档诚实披露）
+- **路径与符号链接安全加固（`ai_fixed/chapter_discovery.py`）**：
+  - 重写 `ensure_no_symlink_in_path()`，在词法折叠 `..` 前逐段检测原始路径父目录是否为符号链接（封堵 `/safe/link_sub/../passwd` 绕过路径，同时兼容系统根级符号链接 `/var -> /private/var` 等）。
+  - `discover_chapters()` 入口补齐对 `--dir` 根目录自身的符号链接拦截。
+- **跨平台 Windows UTF-8 控制台防崩溃（`ai_fixed/chapter_discovery.py`, `pipeline.py`, `sepia_lint.py`, `novel_memory.py`, `ssot_sync.py`）**：
+  - 新增 `configure_utf8_stdio()` 并在四大 CLI 入口 `main()` 启动时调用，彻底消除 Windows 非 UTF-8 控制台（`cp1252` / `gbk`）打印中文或 Unicode 符号时抛出 `UnicodeEncodeError`。
+- **章前简报编译器数据链修复（`ai_fixed/brief_compiler.py`）**：
+  - 修复 `_build_style_lock()` 读取不存在字段导致核心规则数恒为 `0` 的缺陷，现正确读取 `cfg.rule_patterns`（`22` 条核心规则）。
+  - 修复 `_collect_memory_highlights()` 伏笔状态与原句字段名不匹配问题（改为校验 `status != "paid_off"` 并读取 `cue_sentence`）。
+- **发布审计与打包校验加固（`ai_fixed/release_audit.py`）**：
+  - 将 `.env` 与 `.env.*` 从 `EXCLUDED_FILE_PATTERNS` 移出并在 `audit_source_tree()` 中显式标红拦截，避免密钥文件在审计时静默漏检。
+  - `verify_release_zip()` 严格强制 `prefix_slash` 前缀校验，任何未带预期根目录前缀的 ZIP 条目均记入 `extra` 失败。
+- **Layer 1.5 推理数值与对抗鲁棒性加固（`ai_fixed/flat_sketch_classifier.py`）**：
+  - `_score_ngram_model()` 引入匹配分母下界 `max(len(matched), min(len(ngs), 20))`，阻断生僻字填充 + 单个高权词（如 `'龘'*82 + '确保提醒'`）触发假阳性（实测概率 `0.9973 -> 0.8835`, `triggered=False`），对正常文本零回归。
+  - `load_model()` 新增非有限浮点 JSON 拒绝（`NaN`/`Infinity`）、`feature_names` 不可变 `tuple` 冻结与权重键对齐校验。
+- **源偏差审计口径对齐与模型哈希防漂移（`benchmarks/audit_source_bias.py`, `benchmarks/run_five_benchmarks.py`）**：
+  - `audit_source_bias.py` 默认阈值上限对齐生产模型 `--max-val-fpr 0.0025`，训练/验证折同步调用 `tpl._sanitize_paired_rows(..., min_cjk=80)` 并在报告中记录 `shipped_model_sha256` 与 `fold_config`；`run_five_benchmarks.py` 新增 `audit_model_sha_synced` 门禁校验；重跑并刷新 `source_bias_audit_v222.json`、`unseen_longform_blind50_report_v222.json` 与 `graded_blind_review_protocol.json`。
+- **文档与测试同步（`README.md`, `00-必看使用说明（新手30秒上手）.md`, `SELECTION.md`, `ai_fixed/test_v222_goldfish_hardening.py`）**：
+  - `README.md` 诚实补齐 `blindtest/ai` `1/25 (4.0%)` L1.5 召回、`AnxForever` `15.20%`（`hc3_chatgpt 0.0%`、`Kimi-K2 5.61%`）、去元话术消融召回代价（`-10.46 pp` / `-9.00 pp`）、Suite 5 跨语料/最长 15 篇抽样与 L1 `11.67%` 召回、对齐后的 LOMO/LOSO 代理折实测数据，以及 `writseal detect` / `writseal brief` / `writseal local-ml` 独立注释。
+  - 修正新手说明中指令卡编号（`01–09`）与技能包计数（`9` 套工具 + `20` 套大师 = `29` 套），同步 `SELECTION.md` 版本号与 CLI 命令。
+  - 修复 `test_v222_goldfish_hardening.py` 中 `if __name__ == "__main__": unittest.main()` 错位问题，并新增 `TestV2221OptionAHardening` 全量回归测试。
+
+## [v2.22.0] - 2026-12-13
+- **Layer 1.5 v3.3 Meta-Artifact Sanitization & Positioning Alignment**: Added deterministic LLM word-count/note footer & web/news byline stripping (`sanitize_training_boilerplate`) plus explicit `META_ARTIFACT_STOP_SUBSTRINGS` n-gram pruning (`240` meta-artifact n-grams pruned) in `benchmarks/train_public_l15.py`; retrained at `--max-val-fpr 0.0025` (`threshold=0.97`, `elevated=0.79`, `5,744` terms, `0/995` DetectRL-X Novel FP, `0/2,680` AnxForever OOD human FP, `0/150` webnovel FP, `0/115` blindtest human FP) and published before-vs-after ablation in `benchmarks/meta_artifact_ablation_v222.json`. Formally downgraded the 25 `blindtest/ai` samples to **Legacy Regression Guard (v1)** and unified `README.md` positioning as **Deterministic Structural & Continuity Gate (Core) + Optional Non-Blocking Statistical Probe (Layer 1.5)**.
+
+### Option A 纯同题材配对训练（Layer 1.5 v3.3）与金鱼四视角盲审全量加固
+- **Option A 纯同题材 1:1 配对训练（`benchmarks/train_public_l15.py --paired-only`）**：
+  - 训练与验证彻底剥离单标签混淆语料 `AnxForever`，仅在 MIT 开源 `WUJUNCHAO/DetectRL-X` 6 域 × 4 模型 1:1 同题材配对语料（`15,966` 去重训练行 / `16.32M` CJK 字）上训练，并按 `(domain, norm_hash(human_written_text))` 执行跨模型同人段分组与成对原子去重，结构性消除训练来源-标签混淆（`Cramér's V == 0.0000`）。
+  - 统一离线评测与线上推理口径（`stylo_blend=0.0`, `psych_wrap_boost=0.0`），移除离线与生产 `0.35` 评分分歧；当 `stylo_blend == 0.0` 时不再输出误导性的 19 维归因标签。
+  - 在严格人类保护验证上限（`--max-val-fpr 0.0025`, `threshold=0.97`, `elevated=0.79`）下去除 240 个元话术/元数据 n-gram 后实现全外部/封存人类零误报：**仓内封存 `blindtest/` `0/115` (`0.00%` FPR)**、**外部 `webnovel-chinese` `0/150` (`0.00%` FPR)**、**外部 `AnxForever` `0/2,680` (`0.00%` FPR)**；**DetectRL-X 配对测试集（`11,945` 篇）** P `99.93%` / R `68.74%` / F1 `0.8145` / FPR `0.05%`（其中 `Novel` R `76.30%` / FPR `0.00%`）。
+- **四视角无上下文金鱼盲审加固（Core Engine + Benchmarks + Windows CI）**：
+  - 修复 `style_profile._js_divergence_probs` 零概率 `ValueError`/`ZeroDivisionError`、补齐 `avg_sentence_len` 与尾引号分句、消除重复 `dialogue_js_divergence` 计算；统一 `flat_sketch_classifier.scan_paragraph_hotspots` 的 `band="flat_ai_risk"` 枚举并修复章尾短段丢弃与 `load_model()` 缓存隔离；修复 `narrative_state` 别名亲属过滤、前缀重叠人名最长匹配、`_compile_mention_matcher` 过滤与 ASCII 引号判定；补齐 `model_reliability` / `benchmark_v2` / `pipeline` / `brief_compiler` 边界校验与 Windows UTF-8 输出。
+  - 升级 `benchmarks/unseen_longform_blind50.py`（修复 64 位跨集去重、实测零训练重叠、新增 988 字等长切片与全行规范封条）、`benchmarks/graded_blind_review.py`（改为 AI 信号复核优先级量表、洗牌不透明 `BLIND_001` 导出与动态阈值）、`benchmarks/run_five_benchmarks.py`（UTF-8/超时/`stderr`/空值防护与 `--audits-only` 模式）及 `.github/workflows/ci.yml`（全平台 UTF-8 环境变量与消除重复子进程执行）。
+- **推理与融合 Bug 修复（`ai_fixed/flat_sketch_classifier.py`, `ai_fixed/ai_detector.py`）**：
+  - 修复 `_fuse_layers` 中 `l15_prob=0.0` 假值被吞没 Bug；补齐短文本分支缺失的 `elevated_threshold` 与 `scoring_architecture` 字段；修正 CLI 输出标签 `[Layer 1.5 N-gram ]`。
+- **无泄露源偏差审计与端到端复现脚本（`benchmarks/audit_source_bias.py`, `benchmarks/prepare_public_datasets.py`）**：
+  - 审计脚本保留 `(domain, model)` 双元数据，实现真正排除整族模型/整域数据的 LOMO/LOSO 切分、实时计算 `blindtest_exact_sha256_overlap_in_train` 与确定性 `sorted(sh)[:40]` 近重复抽样；新增零依赖公开语料拉取/转换脚本 `benchmarks/prepare_public_datasets.py`。
+- **文学盲测 v2 协议全链路加固（`benchmarks/literary_blindtest_v2.py`, `benchmarks/literary_blindtest_v2_manifest.json`）**：
+  - 修正古典名著错标为现代文学的问题并建立规范 `author_id` 映射（如 `author_caoxueqin`、`author_luxun`）；改为子串匹配 `TRAIN_EXCLUDED_WORKS`；加固 `verify-seal`（实测磁盘 `.txt` 哈希、全字段封签、区分 `scaffold_seal_valid` 与 `ready_for_benchmark_gate`）；防御 CSV 公式注入（CWE-1236）；加固 `adjudicate`（校验 manifest ID、拒绝重复 ID、双 `unsure` 路由仲裁、诚实标注退化 `pe==1.0`）；新增 `ingest-wave2` 与 `apply-adjudication` 子命令。
+- **第二轮无上下文金鱼盲审闭环（5 Blocker + 9 Major）**：
+  - 修复 `benchmarks/unseen_longform_blind50.py` 键名拼写（`human_text -> human_written_text`）并补齐 `unified_l1_l15_detector` 与 `length_matched_slice` 校验；重跑 `audit_source_bias.py` 同步 `source_bias_audit_v222.json` 至已发布 `threshold=0.97` 模型，并在 `run_five_benchmarks.py` 中增加模型阈值交叉核验与 `OSError` 防护；修复 `train_public_l15.py` 去重/字数过滤置于清洗前及 `_AI_FOOTER_RE` 误截断正文「下注：」的问题。
+  - 修复 `narrative_state.py` 毁坏/遗失道具转交静默复活、`_nearest_left_char_span` 后缀人名错配与空别名死循环、以及 `_is_inside_open_quote` 跨分句闭合引号与 `clause_offset` 遗漏；加固 `flat_sketch_classifier.load_model()`（`MappingProxyType` 不可变嵌套权重 + symlink/类型校验）与 `scan_paragraph_hotspots`（`max_hotspots <= 0` 与 `min_para_chars < min_chars`）；补齐 `model_reliability.py` 全调用点 `_require_models_dict`、`brief_compiler.py` 第 1 章空目录支持、`pipeline.py` 局部风格豁免剔除、`benchmark_v2.py` `\x00` 与严格布尔校验、`graded_blind_review.py` 全状态封签与严格 `--key` 查表；同步修正 `README.md` 与 `CHANGELOG.md` 指标披露。
+- **文档与单测**：清理 `README.md` 末尾冲突的旧 v2.17.x 段落，移除 `test_v221_paired_domain_training.py` 硬编码版本号，新增 `ai_fixed/test_v222_goldfish_hardening.py` 覆盖全量失败路径与安全加固断言。
+
 ## [v2.21.0] - 2026-12-13
 
 ### 同题材 1:1 配对语料融合、打破 Cramér's V=1.0 与 Layer 1.5 v3.2 升级

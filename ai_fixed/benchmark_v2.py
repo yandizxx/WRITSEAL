@@ -129,6 +129,8 @@ def _chapter_hash(text: str) -> str:
 def _is_safe_chapter_filename(fname: Any) -> bool:
     if not isinstance(fname, str) or not fname.strip():
         return False
+    if "\x00" in fname or any(ord(ch) < 32 for ch in fname):
+        return False
     if "/" in fname or "\\" in fname or fname in {".", ".."}:
         return False
     return Path(fname).name == fname
@@ -167,10 +169,39 @@ def _validate_annotations(cid: str, ann: Any) -> Tuple[List[str], Optional[Tuple
             break
     kappa_pair: Optional[Tuple[bool, bool]] = None
     if "annotator_a_positive" in ann and "annotator_b_positive" in ann:
-        kappa_pair = (bool(ann["annotator_a_positive"]), bool(ann["annotator_b_positive"]))
+        va, vb = ann["annotator_a_positive"], ann["annotator_b_positive"]
+        if not isinstance(va, bool) or not isinstance(vb, bool):
+            errs.append(f"{cid}: annotator_a_positive and annotator_b_positive must be booleans")
+        else:
+            kappa_pair = (va, vb)
     exp_advs = ann.get("expected_advisory_types")
     is_hard_neg = isinstance(exp_advs, list) and len(exp_advs) == 0
     return errs, kappa_pair, is_hard_neg
+
+
+def _validate_case_chapters(cid: str, case: Dict[str, Any]) -> Tuple[List[str], List[str]]:
+    errs: List[str] = []
+    ch_hashes: List[str] = []
+    chapters = case.get("chapters")
+    if not isinstance(chapters, list) or len(chapters) < 2:
+        errs.append(f"{cid}: chapters must contain >= 2 chapter objects")
+    else:
+        seen_files: set = set()
+        for ch in chapters:
+            if not isinstance(ch, dict) or not _is_safe_chapter_filename(ch.get("file")) or not isinstance(ch.get("text"), str):
+                errs.append(f"{cid}: invalid or unsafe chapter entry (requires safe basename 'file' and string 'text')")
+                break
+            fname = ch["file"]
+            if fname in seen_files:
+                errs.append(f"{cid}: duplicate chapter filename {fname!r}")
+                break
+            seen_files.add(fname)
+            ch_hashes.append(_chapter_hash(ch["text"]))
+    unrel = case.get("unreliable_chapters")
+    if unrel is not None:
+        if not isinstance(unrel, list) or not all(isinstance(u, int) and not isinstance(u, bool) and u >= 1 for u in unrel):
+            errs.append(f"{cid}: unreliable_chapters must be a list of positive integers")
+    return errs, ch_hashes
 
 
 def _validate_single_case(idx: int, case: Any, seen_ids: set) -> Tuple[List[str], Dict[str, Any]]:
@@ -210,16 +241,8 @@ def _validate_single_case(idx: int, case: Any, seen_ids: set) -> Tuple[List[str]
         errs.append(f"{cid}: invalid provenance.origin {origin!r}")
     is_human = isinstance(prov, dict) and bool(prov.get("human_verified")) and origin != "starter_seed_synthetic"
 
-    chapters = case.get("chapters")
-    ch_hashes: List[str] = []
-    if not isinstance(chapters, list) or len(chapters) < 2:
-        errs.append(f"{cid}: chapters must contain >= 2 chapter objects")
-    else:
-        for ch in chapters:
-            if not isinstance(ch, dict) or not _is_safe_chapter_filename(ch.get("file")) or not isinstance(ch.get("text"), str):
-                errs.append(f"{cid}: invalid or unsafe chapter entry (requires safe basename 'file' and string 'text')")
-                break
-            ch_hashes.append(_chapter_hash(ch["text"]))
+    ch_errs, ch_hashes = _validate_case_chapters(cid, case)
+    errs.extend(ch_errs)
 
     ann_errs, kappa_pair, is_hard_neg = _validate_annotations(cid, case.get("annotations"))
     errs.extend(ann_errs)
@@ -403,10 +426,36 @@ def _aggregate_slice(rows: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
-def evaluate_benchmark_v2(cases: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+def _slice_benchmark_rows(
+    rows: Sequence[Dict[str, Any]],
+) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
+    """Group evaluated rows by split, genre, difficulty tag, and source model in one pass."""
+    split_b: Dict[str, List[Dict[str, Any]]] = {}
+    genre_b: Dict[str, List[Dict[str, Any]]] = {}
+    tag_b: Dict[str, List[Dict[str, Any]]] = {}
+    model_b: Dict[str, List[Dict[str, Any]]] = {}
+    for r in rows:
+        split_b.setdefault(r["split"], []).append(r)
+        genre_b.setdefault(r["genre"], []).append(r)
+        model_b.setdefault(r["source_model"], []).append(r)
+        for t in r["difficulty_tags"]:
+            tag_b.setdefault(t, []).append(r)
+    return (
+        {k: _aggregate_slice(split_b[k]) for k in sorted(split_b)},
+        {k: _aggregate_slice(genre_b[k]) for k in sorted(genre_b)},
+        {k: _aggregate_slice(tag_b[k]) for k in sorted(tag_b)},
+        {k: _aggregate_slice(model_b[k]) for k in sorted(model_b)},
+    )
+
+
+def evaluate_benchmark_v2(
+    cases: Sequence[Dict[str, Any]],
+    validation: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
     """Validate and run Semantic Benchmark 2.0 across all splits, genres, and hard-case tags."""
     t0 = time.perf_counter()
-    validation = validate_dataset(cases)
+    if validation is None:
+        validation = validate_dataset(cases)
     if not validation["schema_ok"]:
         raise ValueError(f"数据集未通过 Schema 2.0 校验: {validation['errors'][:5]}")
 
@@ -415,10 +464,7 @@ def evaluate_benchmark_v2(cases: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     ent_metrics = _prf1(sum(r["entity_tp"] for r in rows), sum(r["entity_fp"] for r in rows), sum(r["entity_fn"] for r in rows))
     adv_metrics = _prf1(sum(r["advisory_tp"] for r in rows), sum(r["advisory_fp"] for r in rows), sum(r["advisory_fn"] for r in rows))
 
-    by_split = {sp: _aggregate_slice([r for r in rows if r["split"] == sp]) for sp in sorted(VALID_SPLITS) if any(r["split"] == sp for r in rows)}
-    by_genre = {g: _aggregate_slice([r for r in rows if r["genre"] == g]) for g in sorted(VALID_GENRES) if any(r["genre"] == g for r in rows)}
-    by_tag = {t: _aggregate_slice([r for r in rows if t in r["difficulty_tags"]]) for t in sorted(VALID_DIFFICULTY_TAGS) if any(t in r["difficulty_tags"] for r in rows)}
-    by_source_model = {m: _aggregate_slice([r for r in rows if r["source_model"] == m]) for m in sorted({r["source_model"] for r in rows})}
+    by_split, by_genre, by_tag, by_source_model = _slice_benchmark_rows(rows)
 
     dev_f1 = by_split.get("dev_set", {}).get("f1")
     hold_slice = by_split.get("sealed_holdout") or {}
@@ -476,27 +522,23 @@ def run_benchmark_v2_cli(
     """Direct callable CLI entrypoint with honest exit-1 on schema failure and exit-2 on I/O errors."""
     try:
         cases = load_dataset(dataset_path)
-    except (FileNotFoundError, ValueError, OSError, json.JSONDecodeError) as exc:
+        validation = validate_dataset(cases)
+        if not validation["schema_ok"]:
+            fail_payload = {"schema_version": BENCHMARK_V2_SCHEMA, "version": APP_VERSION, "validation": validation, "v3_gate_passed": False}
+            if as_json:
+                print(json.dumps(fail_payload, ensure_ascii=False, indent=2, allow_nan=False))
+            else:
+                print(f"Benchmark 2.0 Schema 校验失败: {validation['errors'][:5]}", file=sys.stderr)
+            return 1
+        rep = evaluate_benchmark_v2(cases, validation=validation)
+    except (FileNotFoundError, ValueError, TypeError, OSError, json.JSONDecodeError) as exc:
         print(f"Benchmark 2.0 错误：{exc}", file=sys.stderr)
         return 2
-
-    validation = validate_dataset(cases)
-    if not validation["schema_ok"]:
-        fail_payload = {"schema_version": BENCHMARK_V2_SCHEMA, "version": APP_VERSION, "validation": validation, "v3_gate_passed": False}
-        if as_json:
-            print(json.dumps(fail_payload, ensure_ascii=False, indent=2))
-        else:
-            print(f"Benchmark 2.0 Schema 校验失败: {validation['errors'][:5]}", file=sys.stderr)
-        return 1
-
-    rep = evaluate_benchmark_v2(cases)
     if as_json:
         print(json.dumps(rep, ensure_ascii=False, indent=2, allow_nan=False))
     else:
         print(_format_text(rep))
     if check_v3_gate and not rep["v3_gate_passed"]:
-        return 1
-    if check_schema and not rep["validation"]["schema_ok"]:
         return 1
     return 0
 

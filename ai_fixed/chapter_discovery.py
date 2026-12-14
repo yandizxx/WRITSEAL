@@ -3,8 +3,19 @@
 
 import os
 import re
+import sys
 from pathlib import Path
 from typing import List
+
+
+def configure_utf8_stdio() -> None:
+    """Reconfigure stdout/stderr to UTF-8 with replacement so Windows cp1252 consoles never crash."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except (AttributeError, ValueError, OSError):
+                pass
 
 CHAPTER_EXTENSIONS = (".txt", ".md")
 
@@ -27,13 +38,8 @@ def natural_path_key(path_str: str) -> List[object]:
 OS_ROOT_SYMLINKS = frozenset({"/tmp", "/var", "/etc", "/bin", "/sbin", "/lib", "/lib64"})
 
 
-def ensure_no_symlink_in_path(path: Path) -> None:
-    """Reject symlinks on target path or any user-space ancestor directory (allowing OS root symlinks like /tmp, /var)."""
-    raw = os.path.abspath(str(path))
-    cur = Path(raw)
-    if os.path.islink(str(cur)):
-        raise ValueError(f"Refusing to access symlink path component: {cur}")
-    cur = cur.parent
+def _check_ancestors_no_symlink(base: Path) -> None:
+    cur = base
     while True:
         s = str(cur)
         if s in OS_ROOT_SYMLINKS:
@@ -44,6 +50,29 @@ def ensure_no_symlink_in_path(path: Path) -> None:
         if parent == cur:
             break
         cur = parent
+
+
+def ensure_no_symlink_in_path(path: Path) -> None:
+    """Reject symlinks on every raw component before '..' collapse and all user-space ancestors."""
+    p = Path(path)
+    if p.is_absolute():
+        cur = Path(p.anchor)
+        parts = p.parts[1:]
+    else:
+        cur = Path(os.getcwd())
+        _check_ancestors_no_symlink(cur)
+        parts = p.parts
+    for seg in parts:
+        if seg in ("", "."):
+            continue
+        if seg == "..":
+            cur = cur.parent
+        else:
+            cur = cur / seg
+        s = str(cur)
+        if s not in OS_ROOT_SYMLINKS and os.path.islink(s):
+            raise ValueError(f"Refusing to access symlink path component: {cur}")
+    _check_ancestors_no_symlink(cur.parent)
 
 
 def read_chapter_text(path: str) -> str:
@@ -65,6 +94,7 @@ def discover_chapters(chapters_dir: str, require_non_empty: bool = True) -> List
     skips symlinks, hidden dotfiles and common repository documentation files (e.g. README.md),
     and raises FileNotFoundError when require_non_empty=True and no chapters are found.
     """
+    ensure_no_symlink_in_path(Path(chapters_dir))
     if not os.path.isdir(chapters_dir):
         raise FileNotFoundError(f"章节目录不存在或不是目录: {chapters_dir}")
     files: List[str] = []

@@ -1,10 +1,10 @@
-# WRITSEAL (`v2.21.0`) — Model-Agnostic Fiction Quality Assurance Engine
+# WRITSEAL (`v2.26.0`) — Model-Agnostic Fiction Quality Assurance Engine
 
 > *Every unverified LLM draft is Schrödinger's cat. Only a deterministic operator collapses it.*
 >
 > **Zero external dependencies · Local-first · Remind-only by default · MIT License**
 
-**中文定位**：**WRITSEAL（墨契）**是一套模型无关的中文小说质量保障引擎与作家技法实战包——纯 Python `>= 3.10` 标准库零依赖运行、零上传、默认只提醒不拦截（退出码 `0`），由 **三层确定性/无上下文质检流水线** 与 **29 套 `SKILL.md` 作家技法包 + 28 张即用指令卡** 组成。
+**中文定位**：**WRITSEAL（墨契）**的核心是一套**确定性结构与连贯性门禁（Deterministic Core Gate）**＋**41 套 `SKILL.md` 作家技法包 + 40 张即用指令卡**，并附带一层**可选、永不阻断的统计辅助探针（Layer 1.5 Non-Blocking Statistical Probe）**——纯 Python `>= 3.10` 标准库零依赖运行、零上传、默认只提醒不拦截（退出码 `0`）。
 
 ## 一、三层质量保障架构
 
@@ -22,28 +22,30 @@
 
 - **分数 `< 30` 只说明没踩词表，不代表读起来不像 AI**，最终必须由真人通读；不建议追 `< 10` 刷分（Goodhart 风险）。
 - 静态词表与结构规则**抓不住「零套话、无结构套路、仅语义平淡流水账」的白描 AI**（仓内 `blindtest/ai` 实测召回 **`60.0%`，`15/25`，95% Wilson CI `40.7%–76.6%`**；漏报 **`40.0%`，`10/25`，95% CI `23.4%–59.3%`**）。
+- **仓内 25 篇 `blindtest/ai` 正式降级说明**：因该批样本曾在早期规则校准期被反复观测，现正式降级为 **Legacy 回归守卫集（v1）**，不再作为全新盲测结论；真正的一次性文学盲测结论须等待 `literary_blindtest_v2` 2022 年前现代中文小说征集完成后产出。
 - 仓内 95 篇真人守卫实测 **`0/95` 误报**（95% Wilson CI `0.0%–3.9%`；海明威极简 10 篇全部 `flat_sketch_ai = 0.0`），但属于**仓内防回归守卫**，不承诺全域无误报，建议用你自己的真实手稿做小规模盲测。
-
+- **现代网文长章与跨语料实测边界**：在 Suite 5 跨语料基准（60 篇未见现代网文长章 `wdndev/webnovel-chinese` + 60 篇 `DetectRL-X Novel test` 每模型最长 15 篇 AI 样本）上，Layer 1 规则门禁对完整章人类触发率为 **`15.0%`（`9/60`）**（988 字等长切片为 `28.33%`，`17/60`）、AI 召回仅 **`11.67%`（`7/60`，完整章 `F1=0.1842` / 切片 `F1=0.1667`）**；`writseal detect`（`unified_l1_l15_detector`）相应继承该 `15.0%` 现代网文触发率（完整章 `F1=0.8205`），证明 Layer 1 与联合探针定位是**高频套话编辑提示器**而非作者身份分类器（另注：`0/115` 口径 = 上述 95 篇 + 20 篇 `human_chapters_20` 古典章节）。
 - **语言与字形边界**：内置词表与感官库目前仅覆盖**简体中文（`zh-Hans`）**，繁体中文（`zh-Hant`）与英文文本不保证规则覆盖率（0 命中不会触发误报）。
 
 
-## 二（续）、Layer 1.5 v3.2 模型架构透明度与评测分层边界（v2.21.0）
+## 二（续）、可选非阻断统计探针 Layer 1.5 v3.4：多源公开 1:1 配对升级与诚实边界（v2.24.0）
 
-- **历史模型与当前 v3.2 架构区分**：早期 v2.0 为 19 维纯统计小样本实验原型；**当前内置 `v3.2`（`flat_sketch_model.json`，`111.1 KB`，0 外部依赖）**采用「**5,825 词域不变稀疏字符 2/3-gram L2 逻辑回归 + 有界文学套话先验（`psych_wrap_boost=0.35`）**」驱动最终风险分，并引入 `WUJUNCHAO/DetectRL-X`（MIT）同题材 1:1 人类-AI 配对中文语料（覆盖 `Novel` / `News` / `Academic` / `SEO` / `Webtext` / `Wiki` × 4 个前沿模型）与跨切分去重/单来源捷径词剪枝。
-- **19 维统计特征是否参与最终分类概率**：**不参与（默认 `stylo_blend=0.0`）**，仅用于输出可解释的句长/信息熵/质感诊断向量。P1 消融实验（`benchmarks/ablation_v219_report.json`）证明：将 19 维特征直接并入最终概率会导致封闭文学盲测人类误报率从 `2.61%` 恶化至 `9.57%`（短句文学域偏移）。
-- **四类指标严格分层（严禁混用）**：
-  1. **训练与来源偏差审计（`benchmarks/source_bias_audit_v221.json`）**：基于 **31,728,770 CJK 字符**（`40,407` 去重均衡样本，含 `16,320` 条同题材 1:1 配对语料；`blindtest_overlap_rows=0`、`exact_train_test_overlap=0`、`near_dup_rate=0.00%`）训练；剪除 `19,574` 个单来源捷径词；训练集来源-标签 `Cramér's V` 由 `1.0000` 降至 **`0.7746`**（配对子集 `Cramér's V = 0.0000`），`NMI` 下降 `46.3%`；阈值 `0.86` 严格仅在验证集（`8,502` 条，`val FPR=0.56%`）选定。
-  2. **同题材配对公开测试集（`DetectRL-X` 零接触 `11,945` 篇，`6.27M` 字）**：总体 **P=99.14% / R=84.73% / F1=0.9137 / FPR=0.74%**（95% CI `[0.55%, 0.99%]`）；其中 **中文小说配对子集（`Novel`，`1,995` 篇）** **P=98.72% / R=92.60% / F1=0.9556 / FPR=1.21%**；**学术（`Academic`）** 人类误报由 `12.91%` 骤降至 **`1.50%`**；**维基（`Wiki`）** `0/999`（`0.00%` FPR）。
-  3. **传统公开测试集（`AnxForever` 去重 `5,418` 篇 + 留出网文 `150` 章）**：去重 `test.csv` **P=99.11% / R=75.32% / F1=0.8559 / FPR=0.90%**（`thucnews` `0/929` 零误报）；留出 `webnovel-chinese` **`0/150`（`0.00%` FPR）**；LOSO 未见人类新闻题材误报由 `10.05%` 骤降至 **`0.65%`**。
-  4. **仓内封闭文学盲测指标（`blindtest/`，100% 零接触）**：Layer 1.5 v3.2 AI 召回由 v3.1 `52.0%` 提升至 **`64.0%`（`16/25`）**，总人类误报 **`2.61%`（`3/115`）**（`human` `0/25`、`human_chapters_20`、`guard_webnovel`、`hemingway_minimalist`、`objective_scene`、`news_report` 均为 `0` 误报）。
+- **定位与核心架构区分**：WRITSEAL 的核心门禁是 **Layer 1 确定性规则** 与 **Layer 2 连贯性账本**；**Layer 1.5 v3.4（`flat_sketch_model.json`，`111.3 KB`，0 外部依赖）**仅作为**可选、永不阻断的统计辅助探针**（`advisory_only=True`，不参与 `--strict` 退出码阻断）。模型采用多源公开 1:1 同域配对训练的「**5,796 词去元话术域不变稀疏字符 2/3-gram L2 逻辑回归**」（`stylo_blend=0.0`, `psych_wrap_boost=0.0`，离线与生产评分公式 100% 统一），彻底剥离单标签混淆语料 `AnxForever` 出训练/验证集，并清洗 LLM 字数尾注/提示词话术与新闻作者/来源/电头元数据（剪除 `240` 个元话术/元数据 n-gram，前后对比消融见 `benchmarks/meta_artifact_ablation_v222.json`；严格去元话术与零误报阈值收紧带来配对测试集总体召回 `-10.46 pp`（`79.20% -> 68.74%`）、Novel 子集 `-9.00 pp`（`85.30% -> 76.30%`）的诚实召回代价）。
+- **19 维统计特征是否参与最终分类概率**：**不参与（`stylo_blend=0.0`）**，仅用于结构诊断展示，不输出 19 维归因伪报；消融实验（`benchmarks/ablation_v219_report.json`）证明将 19 维特征直接并入概率会导致封闭文学盲测人类误报率显著恶化。
+- **四类指标严格分层（严禁混用；同时诚实披露域偏移与现代人类样本缺口）**：
+  1. **多源纯同域 1:1 配对训练与无泄露审计（`benchmarks/source_bias_audit_v222.json`）**：融合三大公网开源合规语料——MIT `WUJUNCHAO/DetectRL-X`（6 域 × 4 模型）+ Apache-2.0 `johnson/AI-writing-detector-dataset`（`zh` 25.28 万原始句按文档块 1:1 对齐为 2,476 组训练 + 284 组测试 DeepSeek 改写对）+ CC-BY-SA-4.0 `Hello-SimpleAI/HC3-Chinese`（严格剔除与 `AnxForever test.csv` 重叠的 1,477 对后保留 4,567 组零泄露 ChatGPT 对）——共 **`27,700` 条去重训练行（`19.98M` CJK 字）+ `4,886` 验证行**，覆盖 6 个 AI 模型与 10+ 题材，保持 `Cramér's V == 0.0000`、`blindtest_overlap_rows=0`、`exact_train_test_overlap=0`，在 `--max-val-fpr 0.0025` 下选定 `threshold=0.97`（`elevated=0.79`）。
+  2. **多源零接触配对测试集（`12,514` 篇，`6.56M` 字，含 DetectRL-X 6 域 + Johnson DeepSeek 留出测试）**：总体 **P=99.75% / R=62.76% / F1=0.7704 / FPR=0.16%（`10/6,231`）**；其中 **中文小说配对子集（`Novel`，`1,995` 篇）** 提升至 **P=100.0% / R=76.80% / F1=0.8688 / FPR=0.00%（`0/995`）**，**Wiki** 保持 `0/999` 零误报；新增留出 `Academic_DeepSeek`（`568` 篇）实测 **P=98.04% / R=35.21% / FPR=0.70%**。
+  3. **无泄露 LOMO/LOSO 域偏移实测与跨语料 OOD 飞跃（对齐 `--max-val-fpr 0.0025` 代理折：`fold_train_cap=3,000`, `top_k=2,000`, `epochs=5`）**：LOMO 未见模型家族召回为 `Qwen 51.20%` / `Gemini 49.00%` / `GPT 42.27%` / `DeepSeek 6.73%`（代理折下整族剥离 DeepSeek 仍为硬短板）；LOSO 未见 `Novel` 域 AI 召回由 `24.90%` 升至 **`31.90%`**（人类误报 `0.10%`, `1/995`），未见 `Academic` 域人类误报由 `1.30%` 骤降至 **`0.40%`（`4/999`）**，未见 `SEO` 召回翻倍至 `26.60%`（`0/998` 误报）。在完全未见外部语料 **`AnxForever test.csv`（`5,772` 篇）** 上，完整 v3.4 模型跨语料 AI 召回由 `15.20%` 跃升至 **`36.00%`（`1,113/3,092`，F1 翻倍 `0.2639 -> 0.5286`，`hc3_chatgpt 0.0% -> 52.53%`，`auto_deepseek 41.38%`，`qwen-max 61.76%`，`Kimi-K2 8.41%`）**，人类总误报 `0.22%`（`6/2,680`，其中 `thucnews 0/1,044`、`Human 0/126` 均零误报）；外部 `webnovel-chinese` 保持 **`0/150`（`0.00%`）**。
+  4. **仓内 Legacy 回归守卫集 v1（`blindtest/`，已降级）与五套独立基准（Suite 5 未见现代网文盲测）**：在 `threshold=0.97`（预警线 `elevated=0.79`）下，Layer 1.5 v3.4 仓内人类总误报保持 **`0/115`（`0.00%` FPR）**（95 篇常规守卫 + 20 篇 `human_chapters_20` 全 9 子类零误报），仓内旧 `blindtest/ai`（25 篇短样本）单独召回由 `4.0%`（`1/25`）提升 **5 倍至 `20.0%`（`5/25`）**。在 **Suite 5 跨语料未见现代小说基准（`benchmarks/unseen_longform_blind50_report_v222.json`，60 篇 `>=2,013` 字未见现代网文 + 60 篇未见 `DetectRL-X Novel test` 每模型最长 15 篇 AI，实测训练与盲测重叠均为 `0`）** 中：Layer 1.5 v3.4 完整章人类误报保持 **`0/60`（`0.00%`，均值进一步降至 `0.0257`，最大值 `0.2815`）**、AI 召回 **`78.33%`（`47/60`，`F1=0.8785`，其中 `gemini-2.5-flash 100%`、`qwen-max 93.33%`、`gpt-4o 73.33%`、`deepseek-v3 46.67%`）**；在消除 2.57 倍长度差异的 **988 字等长切片** 上，Layer 1.5 保持 **`0/60`（`0.00%` FPR，均值 `0.0936`）**。配套的 `A+/A/B/C` 复核优先级双盲协议见 `benchmarks/graded_blind_review.py`（当前 `human_reviewers_submitted=0`、`human_blind_review_completed=false`，真人群标挂起未伪造）。
+- **12 位公版作家定量文风基线与独立公版文学零误报守卫（v2.23.1，`ai_fixed/data/pd_author_style_baselines.json` + `benchmarks/pd_literary_guard_v2231.json`）**：仅从官方公版源（`zh.wikisource.org` 与 Project Gutenberg）拉取与 `blindtest/` 及训练集零重叠的 **16 篇中文公版名著（76,942 CJK 字，含鲁迅《故事新编》等 10 篇 + 许地山/萧红/郁达夫/朱自清 6 篇）** 与 **11 位外国公版作家英文原著全文（9.68M 字符）**，构建 6 维定量文风基线与跨语言结构节奏指纹（8 位版权期作家严格 0 抓取）；在独立 16 篇中文公版名著守卫集上，Layer 1 触发 **`0/16`（`0.00%`）**、Layer 1.5 v3.4 误报 **`0/16`（`0.00%` FPR，均值 `0.0007`，最大值 `0.0101`）**。
 - **核心红线**：**严禁将公开数据集表现包装为中文小说检测准确率**；检测输出内置四条硬护栏（风险分数≠AI生成概率、统计特征≠文学质量、高风险≠作者使用AI证据、低风险≠人工创作证明）。
 
 ## 三、核心创作资产（与磁盘 1:1 实时对齐）
 
-- **29 套 `SKILL.md` 进阶技法包**（[`03-进阶Skills完整版/`](03-进阶Skills完整版/)）：
+- **41 套 `SKILL.md` 进阶技法包**（[`03-进阶Skills完整版/`](03-进阶Skills完整版/)）：
   - **20 位已故经典作家技法包（零在世，明标语料边界）**：12 位公版作家（鲁迅、简·奥斯汀、艾米莉·勃朗特、夏洛蒂·勃朗特、欧·亨利、王尔德、狄更斯、卡夫卡、托尔斯泰、陀思妥耶夫斯基、马克·吐温、契诃夫）+ 8 位版权期作家（仅保留公开叙事技法描述，严禁抓取原文：加缪、马尔克斯、海明威、汪曾祺、沈从文、金庸、阿西莫夫、博尔赫斯；依据见 [`corpus/COPYRIGHT_AUDIT.md`](corpus/COPYRIGHT_AUDIT.md)）。
   - **9 套故事与语言底层工具**：总纲内功 [`story-chinese-ai-logic`](03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md) + 8 套专项工具（`story-blueprint`、`story-continuity`、`story-dialogue-voice`、`story-fresh-editor`、`story-opening-hook`、`story-review`、`story-scene-polish`、`story-short-write`）。
-- **28 张小白复制即用指令卡**（[`01-小白复制即用指令卡/`](01-小白复制即用指令卡/)）：
+- **40 张小白复制即用指令卡**（[`01-小白复制即用指令卡/`](01-小白复制即用指令卡/)）：
   - **9 张通用与审校卡**（`01`–`09`，含 [`09-独立无上下文审校卡.md`](01-小白复制即用指令卡/09-独立无上下文审校卡.md)）
   - **8 张黄金混合配方卡**（[`8大黄金混合配方卡/`](01-小白复制即用指令卡/8大黄金混合配方卡/)）
   - **11 张经典作家单人指令卡**（[`新增11位大师单人指令卡/`](01-小白复制即用指令卡/新增11位大师单人指令卡/)）
@@ -78,7 +80,7 @@ python3 -B -m ai_fixed.semantic_memory --dir ./chapters --cache .writseal_cache.
 ```yaml
 repos:
   - repo: https://github.com/yandizxx/WRITSEAL
-    rev: v2.21.0
+    rev: v2.26.0
     hooks:
       - id: sepia-lint
 ```
@@ -96,13 +98,14 @@ python3 -B ab_eval.py   --raw examples/ab_eval/00_raw_ai.txt   --no-skills examp
 ```bash
 python3 -B -W error -m unittest discover -v -s ai_fixed -p "test_*.py"
 python3 -B benchmark_longform.py --check-gate
+python3 -B benchmarks/run_five_benchmarks.py --check-gate
 ```
 
 - 涵盖 95/95 仓内真人零误报守卫、三态密度门禁、深度不可变 `LintConfig` 隔离、SSRF/重定向/代理/模型名安全防护、跨章连贯性账本、真实虚拟环境 `pip install` 验收及文档资产防漂移守卫。
 - 长篇跨章回归基准（`dev_set` 开发集 vs `holdout_set` 封存集，8 组案例 / 24 章纯原创合成语料）见 [`benchmark_longform.py`](benchmark_longform.py) 与 [`benchmarks/longform/README.md`](benchmarks/longform/README.md)。
 - 版本基线与变更日志见 [`BASELINE.txt`](BASELINE.txt) 与 [`CHANGELOG.md`](CHANGELOG.md)。
 
-### Extended CLI, Arbitration Loop, Reliability 2.0 & Benchmark 2.0 (v2.8–v2.14)
+### Extended CLI, Arbitration Loop, Reliability 2.0 & Five Independent Benchmarks (v2.8–v2.22)
 
 ```bash
 # Unified pipeline with semantic graph + cross-chapter narrative state engine (schema 3.5)
@@ -130,24 +133,31 @@ writseal reliability --manifests ./manifests_dir --arbitration-ledger arbitratio
 writseal mcp --info
 writseal mcp
 
-# Optional local-ml perplexity & burstiness via local loopback Ollama / llama.cpp (zero upload)
+# Optional non-blocking Layer 1 + Layer 1.5 statistical probe (advisory only, never blocks --strict)
 writseal detect --file ./chapters/ch01.txt
+
+# Pre-write chapter brief compiler (compiles style lock + unresolved clues from prior chapters)
 writseal brief --dir ./chapters --next-chapter 5 --focus "角色/线索"
+
+# Optional local-ml perplexity & burstiness probe via loopback Ollama / llama.cpp (zero upload; separate from Layer 2 novel-memory)
 writseal local-ml --file ./chapters/ch01.txt --url http://127.0.0.1:11434 --model qwen2.5:7b --json
 
 # Tiered test runner, deterministic release audit & hard-negative semantic benchmark CI gates
 python3 -B -W error -m ai_fixed.test_runner --tier all
+writseal author-check --strict
 python3 -B -m ai_fixed.release_audit --check-tree
 python3 -B benchmark_semantic.py --check-gate
 writseal benchmark-v2 --dataset benchmarks/semantic_v2/starter_seed.jsonl --check-schema
 ```
 
+### End-to-End Reproduction (`v2.24.0`)
+```bash
+# 1. Stage open-licensed external corpora outside the git repo
+python3 -B benchmarks/prepare_public_datasets.py --out-dir /tmp/writseal_public_data
 
+# 2. Retrain Layer 1.5 v3.4 (multi-source 1:1 same-domain paired, zero blindtest leakage)
+python3 -B benchmarks/train_public_l15.py --data-dir /tmp/writseal_public_data   --paired-jsonl /tmp/writseal_public_data/detectrl_x_zh_paired.jsonl --paired-only --max-val-fpr 0.0025
 
-### Layer 1.5（实验性小样本原型）与 `writseal detect` 口径说明
-- **Layer 1 静态守卫（零误报基线）**：`0/95` 真人守卫（`human 25 + guard_webnovel 10 + guard_business 10 + guard_v800 50`，另有 `human_chapters_20` 20 篇合计仓内 115 篇人类样本），对 25 篇 Gemini 短 AI 样本召回 `60.0% (15/25)`（95% Wilson CI `40.7%–76.6%`）。
-- **Layer 1.5 / `writseal detect`（实验性原型，未替代静态门禁）**：当前预置 `flat_sketch_model.json` 仅由 25 篇单模型短 AI + 115 篇仓内人类拟合（`EPV=1.32`），5 折 OOF 纯 L1.5 召回 `84.0%`（95% CI `65.4%–93.6%`）、**FPR `3.48%`（95% CI `1.4%–8.6%`）**；`writseal detect` 采用启发式融合（Layer 1 与 Layer 1.5 逻辑 OR，真实 FPR >= 3.48%，未做 Platt/Isotonic 概率校准），生产级跨模型检测需通过下方 `cross_model_collector.py` 采集外部多模型样本并保持 `blindtest/` 只测不练后重训验收。
-- **公版书 183.8 万字校准边界**：470 章已拆分为 **域内简体 `zh-Hans` 421 章（13 部）** 与 **域外繁体 `zh-Hant` 鲁棒性压测 49 章（2 部）**；该结果仅作为古白话/民国公版书的零误报下界压力测试，不代表当代现代网文域内误报率担保。
-
-### Cross-Model AI Collection & LOMO Retraining (`v2.17.2`)
-Use `benchmarks/semantic_v2/cross_model_collector.py` to generate 20 adversarial prompts across 5 frontier LLMs (`init-prompts`), audit sample pools for SHA-256 duplicates, human contamination, and per-model recall (`audit-pool`), retrain Layer 1.5 with 5-Fold OOF + Leave-One-Model-Out CV under `FPR <= 3%` (`retrain-l15`), and dispatch source-model-stripped dual-blind annotator packets (`ingest-blind`).
+# 3. Verify literary blindtest v2 cryptographic seal & disk hashes
+python3 -B benchmarks/literary_blindtest_v2.py verify-seal
+```

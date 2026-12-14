@@ -19,7 +19,7 @@ import sys
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 if __package__:
-    from . import ai_detector, annotation_pipeline, brief_compiler
+    from . import ai_detector, annotation_pipeline, author_registry_check, brief_compiler
     from . import benchmark_v2
     from . import evaluator
     from . import model_reliability
@@ -97,11 +97,15 @@ def _build_style_profile_block(
     baseline_prof = style_profile.load_style_profile(author_profile) if author_profile else None
     draft_style_prof = style_profile.extract_style_profile([t for _, t in chapters_data])
     flagged_chapters: List[Dict[str, Any]] = []
-    last_adv = style_profile.detect_flat_sketch_advisory(last_text, baseline_profile=baseline_prof)
-    for fname, ctext in chapters_data:
+    last_adv: Optional[Dict[str, Any]] = None
+    for idx_c, (fname, ctext) in enumerate(chapters_data):
         adv = style_profile.detect_flat_sketch_advisory(ctext, baseline_profile=baseline_prof)
+        if idx_c == len(chapters_data) - 1:
+            last_adv = adv
         if adv["triggered"]:
             flagged_chapters.append({"file": fname, **adv})
+    if last_adv is None:
+        last_adv = style_profile.detect_flat_sketch_advisory(last_text, baseline_profile=baseline_prof)
     if flagged_chapters and not last_adv["triggered"]:
         lead = flagged_chapters[0]
         agg_adv = {k: v for k, v in lead.items() if k != "file"}
@@ -126,7 +130,8 @@ def _build_style_profile_block(
         if all_intentional:
             joined_text = "\n".join(t for _, t in chapters_data)
         else:
-            joined_text = "\n".join(style_profile.INTENTIONAL_SHIFT_RE.sub("", t) for _, t in chapters_data)
+            intentional_set = set(intentional_chapters)
+            joined_text = "\n".join(t for fname, t in chapters_data if fname not in intentional_set)
         bc = style_profile.compare_against_author_baseline(
             joined_text, baseline_prof, intentional_shift=all_intentional
         )
@@ -159,6 +164,59 @@ def _attach_v212_insights(
         payload["summary"]["semantic_v3_conflict_count"] = len(sem_v3["semantic_conflicts"])
         payload["summary"]["narrative_v2_advisory_count"] = len(ns_v2["advisories"])
 
+def _run_optional_semantic_and_state(
+    chapters_dir: str,
+    chapters_data: List[Tuple[str, str]],
+    last_text: str,
+    semantic_dry_run: bool,
+    state_check: bool,
+    semantic_cache: Optional[str],
+    top_k: int,
+    unreliable_chapters: Optional[List[int]],
+) -> Tuple[Optional[Dict[str, Any]], str, Optional[Dict[str, Any]], str]:
+    if not (semantic_dry_run or state_check):
+        return None, "", None, ""
+    sem_report = semantic_memory.build_semantic_memory(
+        chapters_dir=chapters_dir,
+        cache_path=semantic_cache,
+        top_k=top_k,
+        target_chapter=len(chapters_data),
+        query_text=last_text[:400],
+        chapters_data=chapters_data,
+    )
+    sem_ctx = semantic_memory.format_semantic_context(sem_report["context_window"]) if semantic_dry_run else ""
+    state_report = narrative_state.build_narrative_state(
+        chapters_data, sem_report, target_chapter=len(chapters_data), unreliable_chapters=unreliable_chapters
+    )
+    state_advs = narrative_state.format_narrative_state_advisories(state_report, max_items=5)
+    return sem_report, sem_ctx, state_report, state_advs
+
+
+def _build_evaluator_dry_run_block(
+    core_files: List[Dict[str, Any]],
+    mem_report: Dict[str, Any],
+    last_label: str,
+    last_text: str,
+    semantic_context_text: str,
+    state_advisories_text: str,
+    style_guidance: Optional[Dict[str, Any]],
+) -> Dict[str, Any]:
+    preflight: Dict[str, Any] = {
+        "core_hit_count": core_files[-1]["hit_count"] if core_files else 0,
+        "advisory": core_files[-1]["advisory"] if core_files else {},
+        "memory_issues": sorted(mem_report.get("issues", []), key=lambda x: 0 if x.get("severity") == "error" else 1),
+    }
+    if semantic_context_text:
+        preflight["semantic_context"] = semantic_context_text
+    if state_advisories_text:
+        preflight["narrative_state_advisories"] = state_advisories_text
+    return {
+        "mode": "dry_run",
+        "target_file": last_label,
+        "review_prompt": evaluator.build_review_prompt(last_text, preflight, style_guidance=style_guidance) if last_text else "",
+    }
+
+
 def run_pipeline_check(
     chapters_dir: str,
     style: Optional[str] = None,
@@ -174,45 +232,25 @@ def run_pipeline_check(
     unreliable_chapters: Optional[List[int]] = None,
 ) -> Dict[str, Any]:
     """Run Core + Memory (+ optional Semantic Graph & offline Evaluator bundle) over a chapters directory."""
+    if top_k < 1:
+        raise ValueError(f"--top-k 必须为正整数（>= 1），实际为: {top_k}")
     chapter_paths = discover_chapters(chapters_dir, require_non_empty=True)
     cfg = sepia_lint.load_runtime_config(config_override)
     style_guidance = sepia_lint.resolve_style_guidance(style, config=cfg)
     (
-        core_files,
-        total_hits,
-        core_review_files,
-        advisory_triggered,
-        last_text,
-        last_label,
-        chapters_data,
+        core_files, total_hits, core_review_files, advisory_triggered,
+        last_text, last_label, chapters_data,
     ) = _scan_chapters(chapter_paths, chapters_dir, config=cfg)
-    mem = novel_memory.extract_memory(chapters_dir, chapters_data=chapters_data)
-    mem_report = novel_memory.check_consistency(mem, strict_ledgers=strict_ledgers)
-
-    sem_report: Optional[Dict[str, Any]] = None
-    semantic_context_text: str = ""
-    state_report: Optional[Dict[str, Any]] = None
-    state_advisories_text: str = ""
-    if semantic_dry_run or state_check:
-        sem_report = semantic_memory.build_semantic_memory(
-            chapters_dir=chapters_dir,
-            cache_path=semantic_cache,
-            top_k=top_k,
-            target_chapter=len(chapters_data),
-            query_text=last_text[:400],
-            chapters_data=chapters_data,
-        )
-        if semantic_dry_run:
-            semantic_context_text = semantic_memory.format_semantic_context(sem_report["context_window"])
-        state_report = narrative_state.build_narrative_state(
-            chapters_data, sem_report, target_chapter=len(chapters_data), unreliable_chapters=unreliable_chapters
-        )
-        state_advisories_text = narrative_state.format_narrative_state_advisories(state_report, max_items=5)
-
+    mem_report = novel_memory.check_consistency(
+        novel_memory.extract_memory(chapters_dir, chapters_data=chapters_data),
+        strict_ledgers=strict_ledgers,
+    )
+    sem_report, semantic_context_text, state_report, state_advisories_text = _run_optional_semantic_and_state(
+        chapters_dir, chapters_data, last_text, semantic_dry_run, state_check, semantic_cache, top_k, unreliable_chapters
+    )
     style_prof_block, baseline_prof = _build_style_profile_block(chapters_data, last_text, author_profile)
 
     core_failed = (total_hits > 0) if strict_zero_hits else (core_review_files > 0)
-    strict_failed = bool(core_failed or int(mem_report["error_count"]) > 0)
     summary: Dict[str, Any] = {
         "chapter_count": len(chapter_paths),
         "core_total_hits": total_hits,
@@ -221,7 +259,7 @@ def run_pipeline_check(
         "memory_error_count": int(mem_report["error_count"]),
         "memory_warning_count": int(mem_report["warning_count"]),
         "strict_mode": "zero_hits" if strict_zero_hits else "density",
-        "strict_failed": strict_failed,
+        "strict_failed": bool(core_failed or int(mem_report["error_count"]) > 0),
     }
     if sem_report is not None and semantic_dry_run:
         sg = sem_report["semantic_graph"]
@@ -244,6 +282,7 @@ def run_pipeline_check(
             "files": core_files,
         },
         "memory": mem_report,
+        "style_profile": style_prof_block,
     }
     if style_guidance is not None:
         payload["style_guidance"] = style_guidance
@@ -258,23 +297,11 @@ def run_pipeline_check(
         }
     if state_report is not None:
         payload["narrative_state"] = state_report
-    payload["style_profile"] = style_prof_block
     _attach_v212_insights(payload, chapters_data, sem_report, state_report, baseline_prof)
     if evaluate_dry_run:
-        preflight: Dict[str, Any] = {
-            "core_hit_count": core_files[-1]["hit_count"] if core_files else 0,
-            "advisory": core_files[-1]["advisory"] if core_files else {},
-            "memory_issues": sorted(mem_report.get("issues", []), key=lambda x: 0 if x.get("severity") == "error" else 1),
-        }
-        if semantic_context_text:
-            preflight["semantic_context"] = semantic_context_text
-        if state_advisories_text:
-            preflight["narrative_state_advisories"] = state_advisories_text
-        payload["evaluator"] = {
-            "mode": "dry_run",
-            "target_file": last_label,
-            "review_prompt": evaluator.build_review_prompt(last_text, preflight, style_guidance=style_guidance) if last_text else "",
-        }
+        payload["evaluator"] = _build_evaluator_dry_run_block(
+            core_files, mem_report, last_label, last_text, semantic_context_text, state_advisories_text, style_guidance
+        )
     return payload
 
 
@@ -420,7 +447,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     strict = bool(getattr(args, "strict", False))
     exit_code = 1 if (strict and report["summary"]["strict_failed"]) else 0
     if getattr(args, "json", False):
-        print(json.dumps(report, ensure_ascii=False, indent=2))
+        print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
         return exit_code
     _print_text_report(report)
     return exit_code
@@ -596,10 +623,16 @@ def build_parser() -> argparse.ArgumentParser:
     annotation_pipeline.add_annotate_subparser(sub)
     brief_compiler.add_brief_subparser(sub)
     ai_detector.add_detect_subparser(sub)
+    author_registry_check.add_author_check_subparser(sub)
     return parser
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    if __package__:
+        from .chapter_discovery import configure_utf8_stdio as _cfg_utf8
+    else:
+        from chapter_discovery import configure_utf8_stdio as _cfg_utf8
+    _cfg_utf8()
     args = build_parser().parse_args(argv)
     return args.func(args)
 

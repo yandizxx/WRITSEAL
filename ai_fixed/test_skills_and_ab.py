@@ -19,7 +19,8 @@ class TestSkillsAndABFramework(unittest.TestCase):
     def test_01_all_28_skills_present_with_references_and_thick_story_tools(self):
         skills_dir = os.path.join(ROOT, "03-进阶Skills完整版")
         skill_mds = sorted(glob.glob(os.path.join(skills_dir, "*", "SKILL.md")))
-        self.assertEqual(len(skill_mds), 29)
+        _reg_authors = len(json.loads(_read(os.path.join(ROOT, 'ai_fixed', 'data', 'authors_config.json')))['author_profiles'])
+        self.assertEqual(len(skill_mds), _reg_authors + 9)
         story_mds = [p for p in skill_mds if os.path.basename(os.path.dirname(p)).startswith("story-")]
         self.assertEqual(len(story_mds), 9)
         for p in story_mds:
@@ -736,7 +737,8 @@ class TestSkillsAndABFramework(unittest.TestCase):
         """v8.3: all 20 authors carry style_track (subtraction|structural) and configs are byte-synced."""
         cfg = json.loads(_read(os.path.join(ROOT, "config", "authors_config.json")))
         tiers = cfg["author_prompt_tier"]
-        self.assertEqual(len(tiers), 20)
+        self.assertEqual(len(tiers), len(cfg['author_profiles']))
+        self.assertGreaterEqual(len(tiers), 20)
         for author, info in tiers.items():
             self.assertIn(info.get("style_track"), ("subtraction", "structural"), f"{author} missing style_track")
         self.assertIn("subtraction", cfg.get("style_tracks", {}))
@@ -1655,8 +1657,9 @@ class TestSkillsAndABFramework(unittest.TestCase):
         skill_count = len(list(root.rglob("SKILL.md")))
         cards_dir = root / "01-小白复制即用指令卡"
         card_count = len([p for p in cards_dir.rglob("*.md") if p.name != "README.md"])
-        self.assertEqual(skill_count, 29, f"Expected 29 SKILL.md on disk, found {skill_count}")
-        self.assertEqual(card_count, 28, f"Expected 28 cards on disk, found {card_count}")
+        _reg_n = len(json.loads(_read(os.path.join(ROOT, "ai_fixed", "data", "authors_config.json")))["author_profiles"])
+        self.assertEqual(skill_count, _reg_n + 9, f"Expected {_reg_n + 9} SKILL.md on disk, found {skill_count}")
+        self.assertGreaterEqual(card_count, 28, f"Expected >=28 cards on disk, found {card_count}")
 
         readme = _read(os.path.join(ROOT, "README.md"))
         self.assertIn("WRITSEAL", readme)

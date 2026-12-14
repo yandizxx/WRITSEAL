@@ -1,4 +1,4 @@
-"""Unit tests for WRITSEAL v2.21.0 same-domain paired literary/multi-domain training & Cramér's V reduction."""
+"""Unit tests for WRITSEAL v2.21.0+ same-domain paired literary/multi-domain training & Cramér's V reduction."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 from ai_fixed import flat_sketch_classifier as fsc
+from ai_fixed.config_loader import get_package_version
 from benchmarks import audit_source_bias as asb
 from benchmarks import train_public_l15 as tpl
 
@@ -34,24 +35,21 @@ class TestV221PairedDomainTraining(unittest.TestCase):
             p.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
             p_tr, p_val, p_te = tpl.load_paired_detectrlx_splits(p, set(), val_ratio=0.25, seed=42)
-            # 16 train pairs -> 4 val pairs (8 rows) + 12 train pairs (24 rows); 4 test pairs (8 rows)
             self.assertEqual(len(p_val), 8)
             self.assertEqual(len(p_tr), 24)
             self.assertEqual(len(p_te), 8)
-            # Every train/val row shares exact same domain source tag -> Cramér's V == 0.0
             self.assertEqual({s for _, _, s in p_tr}, {"paired_detectrlx_Novel"})
             corr = asb.cramers_v_and_nmi([(s, l) for _, l, s in p_tr])
             self.assertEqual(corr["cramers_v"], 0.0)
             self.assertEqual(corr["nmi"], 0.0)
-            # Zero hash overlap between train and val
             tr_h = {tpl._norm_hash(t) for t, _, _ in p_tr}
             val_h = {tpl._norm_hash(t) for t, _, _ in p_val}
             self.assertEqual(len(tr_h & val_h), 0)
 
-    def test_02_bundled_v32_model_metadata_and_paired_eval(self) -> None:
+    def test_02_bundled_paired_model_metadata_and_paired_eval(self) -> None:
         mdl = fsc.load_model()
-        self.assertEqual(mdl.get("model_version"), "2.21.0")
-        self.assertEqual(mdl.get("status"), "public_multi_model_trained_v3_2")
+        self.assertEqual(mdl.get("model_version"), get_package_version())
+        self.assertTrue(str(mdl.get("status", "")).startswith("public_multi_model_trained_v3_"))
         tc = mdl.get("training_corpus") or {}
         self.assertEqual(tc.get("blindtest_overlap_rows"), 0)
         self.assertEqual(tc.get("exact_train_test_overlap"), 0)
@@ -63,11 +61,10 @@ class TestV221PairedDomainTraining(unittest.TestCase):
         self.assertIn("Novel", paired_eval.get("per_domain") or {})
         self.assertLessEqual((paired_eval.get("overall") or {}).get("fpr", 1.0), 0.015)
 
-    def test_03_v221_source_bias_audit_breaks_cramers_v_confounding(self) -> None:
+    def test_03_source_bias_audit_breaks_cramers_v_confounding(self) -> None:
         audit_path = REPO_ROOT / "benchmarks" / "source_bias_audit_v221.json"
         self.assertTrue(audit_path.is_file(), "source_bias_audit_v221.json must exist")
         rep = json.loads(audit_path.read_text(encoding="utf-8"))
-        self.assertEqual(rep.get("audit_version"), "2.21.0")
         self.assertLess(rep["source_label_correlation_train"]["cramers_v"], 0.85)
         self.assertLessEqual(rep["source_label_correlation_paired_subset"]["cramers_v"], 0.05)
         self.assertEqual(rep["train_test_duplication_audit"]["exact_sha256_train_test_overlap"], 0)

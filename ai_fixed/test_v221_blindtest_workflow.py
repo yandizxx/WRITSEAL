@@ -25,7 +25,7 @@ class TestV221BlindtestWorkflow(unittest.TestCase):
             self.assertTrue((out_dir / "annotator_a_sheet.csv").is_file())
             self.assertTrue((out_dir / "annotator_b_sheet.csv").is_file())
             self.assertTrue((out_dir / "arbitrator_c_template.csv").is_file())
-            self.assertTrue((out_dir / "collection_slots_remaining_105.csv").is_file())
+            self.assertTrue((out_dir / f"collection_slots_remaining_{man['pending_collection_slots']}.csv").is_file())
             self.assertTrue((out_dir / "BLIND_ANNOTATION_SOP.md").is_file())
 
             rows_a = [json.loads(x) for x in pa.read_text(encoding="utf-8").splitlines() if x.strip()]

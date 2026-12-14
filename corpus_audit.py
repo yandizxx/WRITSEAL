@@ -225,8 +225,8 @@ def main() -> int:
             print(f"| {a['author']} | 未实现（非公版） | — | — | — | — | — |")
             continue
         e = a["empirical"]
-        ai_col = "N/A (英文)" if a["language"] == "en" else f"{a['avg_lang_ai']:.1f}"
-        craft_col = "N/A (英文)" if a["language"] == "en" else f"{a['avg_overall_craft']:.1f}"
+        ai_col = ("N/A (英文)" if a["language"] == "en" else f"N/A ({a['language']})") if a.get("avg_lang_ai") is None else f"{a['avg_lang_ai']:.1f}"
+        craft_col = ("N/A (英文)" if a["language"] == "en" else f"N/A ({a['language']})") if a.get("avg_overall_craft") is None else f"{a['avg_overall_craft']:.1f}"
         print(
             f"| {a['author']} | {a['translator']} | {e['sent_mean']}±{e['sent_std']} (max {e['sent_max']}) {e['unit']} | "
             f"{e['dialogue_ratio_pct']}% | {e['pov_signal']} | {ai_col} | {craft_col} |"

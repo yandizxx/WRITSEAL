@@ -305,7 +305,7 @@ def load_lint_config(override_path: Optional[str] = None) -> Dict[str, Any]:
 def load_authors_config(override_tiers: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Load and validate config/authors_config.json (20-author tiers, profiles, and recipes)."""
     data = _read_json_dict(DEFAULT_AUTHORS_CONFIG_PATH, "默认作家配置")
-    for req in ("author_prompt_tier", "genre_lexicons", "genre_labels", "author_profiles", "recipe_profiles"):
+    for req in ("author_prompt_tier", "genre_lexicons", "genre_labels", "author_profiles", "recipe_profiles", "author_traits", "author_exemptions", "author_metadata"):
         if req not in data:
             raise ConfigValidationError(f"默认作家配置缺少必填字段 `{req}`")
 
@@ -329,6 +329,15 @@ def load_authors_config(override_tiers: Optional[Dict[str, Any]] = None) -> Dict
             if field not in info or not isinstance(info[field], str) or not info[field].strip():
                 raise ConfigValidationError(f"`author_prompt_tier.{author}.{field}` 必须是非空字符串")
 
+    base_authors = set(data["author_profiles"].keys())
+    for tbl_name in ("author_traits", "author_exemptions", "author_metadata"):
+        tbl = data.get(tbl_name)
+        if not isinstance(tbl, dict):
+            raise ConfigValidationError(f"`{tbl_name}` 必须是对象 (dict)")
+        missing = sorted(base_authors - set(tbl.keys()))
+        if missing:
+            raise ConfigValidationError(f"`{tbl_name}` 缺少已注册作家条目: {missing}")
+
     return {
         "author_prompt_tier": tiers,
         "style_tracks": data.get("style_tracks", {}),
@@ -336,6 +345,9 @@ def load_authors_config(override_tiers: Optional[Dict[str, Any]] = None) -> Dict
         "genre_labels": data["genre_labels"],
         "author_profiles": data["author_profiles"],
         "recipe_profiles": data["recipe_profiles"],
+        "author_traits": data["author_traits"],
+        "author_exemptions": data["author_exemptions"],
+        "author_metadata": data["author_metadata"],
     }
 
 

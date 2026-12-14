@@ -61,7 +61,7 @@ def _build_style_lock(
     style: Optional[str],
 ) -> Dict[str, Any]:
     cfg = sepia_lint.load_runtime_config(None)
-    core_rules = getattr(cfg, "core_rules", None) or getattr(cfg, "rules", None) or []
+    core_rules = getattr(cfg, "rule_patterns", None) or getattr(cfg, "core_rules", None) or getattr(cfg, "rules", None) or []
     lock: Dict[str, Any] = {
         "core_rule_count": len(core_rules),
         "style_guidance": None,
@@ -100,10 +100,10 @@ def _collect_memory_highlights(mem: Dict[str, Any]) -> Dict[str, Any]:
     unresolved_cues: List[Dict[str, Any]] = []
     if isinstance(raw_fs, list):
         for item in raw_fs:
-            if isinstance(item, dict) and not item.get("resolved"):
+            if isinstance(item, dict) and item.get("status") != "paid_off" and not item.get("resolved"):
                 unresolved_cues.append({
                     "chapter": item.get("chapter"),
-                    "cue": str(item.get("cue") or item.get("text") or "")[:120],
+                    "cue": str(item.get("cue_sentence") or item.get("cue") or item.get("text") or "")[:120],
                 })
     ledgers = mem.get("ledgers") or {}
     ledger_counts = {k: len(v) for k, v in ledgers.items() if isinstance(v, list) and v} if isinstance(ledgers, dict) else {}
@@ -188,6 +188,82 @@ def render_brief_markdown(brief: Dict[str, Any]) -> str:
     return "\n".join(lines).strip() + "\n"
 
 
+def _build_empty_brief_payload(
+    chapters_dir: str,
+    target_next: int,
+    available: int,
+    excluded_future: int,
+    focus: Optional[str],
+    style_lock: Dict[str, Any],
+    version_tag: str,
+) -> Dict[str, Any]:
+    payload: Dict[str, Any] = {
+        "schema_version": BRIEF_SCHEMA_VERSION,
+        "version": version_tag,
+        "source_dir": os.path.basename(os.path.abspath(chapters_dir)),
+        "next_chapter": target_next,
+        "available_chapters": available,
+        "included_chapters": 0,
+        "excluded_future_chapters": excluded_future,
+        "missing_prior_chapters": 0,
+        "focus": focus or "",
+        "forbidden_deceased_characters": [],
+        "forbidden_unusable_items": [],
+        "character_statuses": {},
+        "item_statuses": {},
+        "dangling_foreshadowing": [],
+        "active_state_advisories": [],
+        "memory_highlights": {"latest_timeline_anchor": None, "ledger_entry_counts": {}, "unresolved_memory_cues": []},
+        "semantic_context": "",
+        "recent_chapter_bridge": {"chapter_index": 0, "chapter_name": "", "char_count": 0, "tail_excerpt": ""},
+        "style_lock": style_lock,
+    }
+    payload["prompt_markdown"] = render_brief_markdown(payload)
+    return payload
+
+
+def _extract_prior_chapter_state(
+    chapters_dir: str,
+    prior_data: List[Tuple[str, str]],
+    prior_count: int,
+    focus: Optional[str],
+    top_k: int,
+    unreliable_chapters: Optional[List[int]],
+) -> Dict[str, Any]:
+    filtered_unrel = [c for c in (unreliable_chapters or []) if 1 <= c <= prior_count] or None
+    _, last_text = prior_data[-1]
+    query_parts = [focus.strip()] if (focus and focus.strip()) else []
+    query_parts.append(last_text[-400:])
+    sem = semantic_memory.build_semantic_memory(
+        chapters_dir=chapters_dir,
+        top_k=top_k,
+        target_chapter=prior_count,
+        query_text="\n".join(query_parts),
+        chapters_data=prior_data,
+    )
+    st = narrative_state.build_narrative_state(
+        prior_data, sem, target_chapter=prior_count, unreliable_chapters=filtered_unrel
+    )
+    ns2 = narrative_state_v2.analyze_narrative_state_v2(prior_data, st)
+    mem = novel_memory.extract_memory(chapters_dir, chapters_data=prior_data)
+    snaps = ns2.get("chapter_snapshots") or []
+    latest = snaps[-1] if snaps else {}
+    char_statuses = dict(latest.get("character_statuses") or {})
+    item_statuses = dict(latest.get("item_statuses") or {})
+    return {
+        "forbidden_deceased_characters": sorted(name for name, s in char_statuses.items() if s == "deceased"),
+        "forbidden_unusable_items": sorted(name for name, s in item_statuses.items() if s in ("destroyed", "lost")),
+        "character_statuses": char_statuses,
+        "item_statuses": item_statuses,
+        "dangling_foreshadowing": list((ns2.get("foreshadowing") or {}).get("dangling_advisories") or []),
+        "active_state_advisories": [
+            a for a in (st.get("advisories") or []) if not (a.get("exempted") or a.get("exempted_reason"))
+        ][:8],
+        "memory_highlights": _collect_memory_highlights(mem),
+        "semantic_context": semantic_memory.format_semantic_context(sem.get("context_window") or {}),
+    }
+
+
 def compile_prewrite_brief(
     chapters_dir: str,
     next_chapter: Optional[int] = None,
@@ -204,7 +280,8 @@ def compile_prewrite_brief(
     if tail_chars < 0:
         raise ValueError(f"--tail-chars 不能为负数，实际为: {tail_chars}")
 
-    paths = discover_chapters(chapters_dir, require_non_empty=True)
+    require_non_empty = next_chapter is None or int(next_chapter) > 1
+    paths = discover_chapters(chapters_dir, require_non_empty=require_non_empty)
     available = len(paths)
     target_next = (available + 1) if next_chapter is None else int(next_chapter)
     if target_next < 1:
@@ -214,64 +291,22 @@ def compile_prewrite_brief(
     excluded_future = available - prior_count
     style_lock = _build_style_lock(author_profile, style)
     version_tag = f"v{get_package_version()}"
-
     if prior_count == 0:
-        payload: Dict[str, Any] = {
-            "schema_version": BRIEF_SCHEMA_VERSION,
-            "version": version_tag,
-            "source_dir": os.path.basename(os.path.abspath(chapters_dir)),
-            "next_chapter": target_next,
-            "available_chapters": available,
-            "included_chapters": 0,
-            "excluded_future_chapters": excluded_future,
-            "focus": focus or "",
-            "forbidden_deceased_characters": [],
-            "forbidden_unusable_items": [],
-            "character_statuses": {},
-            "item_statuses": {},
-            "dangling_foreshadowing": [],
-            "active_state_advisories": [],
-            "memory_highlights": {"latest_timeline_anchor": None, "ledger_entry_counts": {}, "unresolved_memory_cues": []},
-            "semantic_context": "",
-            "recent_chapter_bridge": {"chapter_index": 0, "chapter_name": "", "char_count": 0, "tail_excerpt": ""},
-            "style_lock": style_lock,
-        }
-        payload["prompt_markdown"] = render_brief_markdown(payload)
-        return payload
+        return _build_empty_brief_payload(
+            chapters_dir, target_next, available, excluded_future, focus, style_lock, version_tag
+        )
 
-    prior_paths = paths[:prior_count]
     prior_data: List[Tuple[str, str]] = [
-        (os.path.basename(p), read_chapter_text(p)) for p in prior_paths
+        (os.path.basename(p), read_chapter_text(p)) for p in paths[:prior_count]
     ]
-    filtered_unrel = [c for c in (unreliable_chapters or []) if 1 <= c <= prior_count] or None
+    if sum(len(t.strip()) for _, t in prior_data) == 0:
+        raise ValueError(f"前序章节均为空白（0 字）: {chapters_dir}")
+    missing_prior_gap = max(0, (target_next - 1) - prior_count)
     last_name, last_text = prior_data[-1]
-    query_parts = [focus.strip()] if (focus and focus.strip()) else []
-    query_parts.append(last_text[-400:])
-    query_text = "\n".join(query_parts)
-
-    sem = semantic_memory.build_semantic_memory(
-        chapters_dir=chapters_dir,
-        top_k=top_k,
-        target_chapter=prior_count,
-        query_text=query_text,
-        chapters_data=prior_data,
+    extracted = _extract_prior_chapter_state(
+        chapters_dir, prior_data, prior_count, focus, top_k, unreliable_chapters
     )
-    st = narrative_state.build_narrative_state(
-        prior_data, sem, target_chapter=prior_count, unreliable_chapters=filtered_unrel
-    )
-    ns2 = narrative_state_v2.analyze_narrative_state_v2(prior_data, st)
-    mem = novel_memory.extract_memory(chapters_dir, chapters_data=prior_data)
-
-    latest = ns2["chapter_snapshots"][-1] if ns2["chapter_snapshots"] else {}
-    char_statuses = dict(latest.get("character_statuses") or {})
-    item_statuses = dict(latest.get("item_statuses") or {})
-    deceased = sorted(name for name, s in char_statuses.items() if s == "deceased")
-    unusable = sorted(name for name, s in item_statuses.items() if s in ("destroyed", "lost"))
-    active_advs = [
-        a for a in (st.get("advisories") or []) if not (a.get("exempted") or a.get("exempted_reason"))
-    ][:8]
-
-    payload = {
+    payload: Dict[str, Any] = {
         "schema_version": BRIEF_SCHEMA_VERSION,
         "version": version_tag,
         "source_dir": os.path.basename(os.path.abspath(chapters_dir)),
@@ -279,15 +314,9 @@ def compile_prewrite_brief(
         "available_chapters": available,
         "included_chapters": prior_count,
         "excluded_future_chapters": excluded_future,
+        "missing_prior_chapters": missing_prior_gap,
         "focus": focus or "",
-        "forbidden_deceased_characters": deceased,
-        "forbidden_unusable_items": unusable,
-        "character_statuses": char_statuses,
-        "item_statuses": item_statuses,
-        "dangling_foreshadowing": list((ns2.get("foreshadowing") or {}).get("dangling_advisories") or []),
-        "active_state_advisories": active_advs,
-        "memory_highlights": _collect_memory_highlights(mem),
-        "semantic_context": semantic_memory.format_semantic_context(sem["context_window"]),
+        **extracted,
         "recent_chapter_bridge": {
             "chapter_index": prior_count,
             "chapter_name": last_name,
@@ -338,11 +367,17 @@ def run_brief_cli(
         try:
             target_out = Path(out_path)
             ensure_no_symlink_in_path(target_out)
+            target_out.parent.mkdir(parents=True, exist_ok=True)
             target_out.write_text(rendered, encoding="utf-8")
         except (ValueError, OSError) as exc:
             print(f"写前上下文编译错误：{exc}", file=sys.stderr)
             return 2
     else:
+        if hasattr(sys.stdout, "reconfigure"):
+            try:
+                sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+            except (AttributeError, ValueError, OSError):
+                pass
         print(rendered, end="" if not as_json else "\n")
     return 0
 

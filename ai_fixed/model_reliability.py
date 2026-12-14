@@ -57,6 +57,8 @@ def _prf1(tp: int, fp: int, fn: int) -> Tuple[float, float, float]:
 
 
 def _finite_nonneg(raw: Any, field: str) -> float:
+    if isinstance(raw, bool):
+        raise ValueError(f"字段 {field} 不能为布尔值: {raw!r}")
     try:
         val = float(raw)
     except (TypeError, ValueError) as exc:
@@ -99,9 +101,12 @@ def _compute_run_cost(
     if not pricing_table or model_id not in pricing_table:
         return 0.0
     rates = pricing_table[model_id]
-    in_tok = _finite_nonneg(entry.get("input_tokens") or 0.0, f"{model_id}.input_tokens")
-    out_tok = _finite_nonneg(entry.get("output_tokens") or 0.0, f"{model_id}.output_tokens")
-    return (in_tok * rates["input_per_1m"] + out_tok * rates["output_per_1m"]) / 1_000_000.0
+    raw_in = entry.get("input_tokens")
+    raw_out = entry.get("output_tokens")
+    in_tok = _finite_nonneg(0.0 if raw_in is None else raw_in, f"{model_id}.input_tokens")
+    out_tok = _finite_nonneg(0.0 if raw_out is None else raw_out, f"{model_id}.output_tokens")
+    cost = (in_tok * rates["input_per_1m"] + out_tok * rates["output_per_1m"]) / 1_000_000.0
+    return _finite_nonneg(cost, f"{model_id}.computed_cost_usd")
 
 
 def _resolve_gold_verdict(rec: Dict[str, Any]) -> str:
@@ -116,15 +121,74 @@ def _resolve_gold_verdict(rec: Dict[str, Any]) -> str:
     raise ValueError(f"案例 {rec.get('case_id', '<unknown>')} 缺少合法 gold_verdict（PASS|REVISE）或 gold_issue_ids")
 
 
+def _require_models_dict(rec: Dict[str, Any]) -> Dict[str, Any]:
+    models = rec.get("models")
+    if models is None:
+        return {}
+    if not isinstance(models, dict):
+        raise ValueError(f"样本 models 字段必须为 JSON 对象，实际为: {type(models).__name__}")
+    return models
+
+
 def _discover_models(records: Sequence[Dict[str, Any]]) -> List[str]:
     names = set()
     for rec in records:
         if not isinstance(rec, dict):
             raise ValueError("每条评测样本必须为 JSON 对象。")
-        models = rec.get("models")
-        if isinstance(models, dict):
-            names.update(str(k) for k in models.keys())
+        models = _require_models_dict(rec)
+        names.update(str(k) for k in models.keys())
     return sorted(names)
+
+
+def _accumulate_issue_overlap(rec: Dict[str, Any], entry: Dict[str, Any]) -> Tuple[bool, int, int, int]:
+    if not (isinstance(rec.get("gold_issue_ids"), list) and isinstance(entry.get("issue_ids"), list)):
+        return False, 0, 0, 0
+    gset = {str(x).strip().lower() for x in rec["gold_issue_ids"] if str(x).strip()}
+    pset = {str(x).strip().lower() for x in entry["issue_ids"] if str(x).strip()}
+    return True, len(gset & pset), len(pset - gset), len(gset - pset)
+
+
+def _build_model_summary(
+    model_id: str,
+    counts: Tuple[int, int, int, int],
+    issue_counts: Tuple[bool, int, int, int],
+    total_cost: float,
+    total_in: int,
+    total_out: int,
+    latencies: Sequence[float],
+) -> Dict[str, Any]:
+    tp, fp, tn, fn = counts
+    evaluated = tp + fp + tn + fn
+    correct = tp + tn
+    prec, rec_v, f1 = _prf1(tp, fp, fn)
+    summary: Dict[str, Any] = {
+        "model_id": model_id,
+        "evaluated_cases": evaluated,
+        "tp": tp,
+        "fp": fp,
+        "tn": tn,
+        "fn": fn,
+        "accuracy": round(correct / float(evaluated), 4) if evaluated > 0 else 0.0,
+        "accuracy_ci_95": list(wilson_ci(correct, evaluated)),
+        "precision": prec,
+        "recall": rec_v,
+        "f1": f1,
+        "error_rate": round((fp + fn) / float(evaluated), 4) if evaluated > 0 else 0.0,
+        "total_cost_usd": round(total_cost, 6),
+        "avg_cost_per_case_usd": round(total_cost / float(evaluated), 6) if evaluated > 0 else 0.0,
+        "cost_per_tp_usd": round(total_cost / float(tp), 6) if tp > 0 else None,
+        "total_input_tokens": total_in,
+        "total_output_tokens": total_out,
+        "avg_latency_ms": round(sum(latencies) / float(len(latencies)), 2) if latencies else None,
+    }
+    has_issue_gold, iss_tp, iss_fp, iss_fn = issue_counts
+    if has_issue_gold:
+        ip, ir, if1 = _prf1(iss_tp, iss_fp, iss_fn)
+        summary["issue_level"] = {
+            "tp": iss_tp, "fp": iss_fp, "fn": iss_fn,
+            "precision": ip, "recall": ir, "f1": if1,
+        }
+    return summary
 
 
 def evaluate_single_model(
@@ -137,80 +201,42 @@ def evaluate_single_model(
     iss_tp = iss_fp = iss_fn = 0
     has_issue_gold = False
     total_cost = 0.0
-    total_in = 0
-    total_out = 0
+    total_in = total_out = 0
     latencies: List[float] = []
     error_vec: List[Optional[int]] = []
 
     for rec in records:
         gold_v = _resolve_gold_verdict(rec)
-        entry = (rec.get("models") or {}).get(model_id)
+        entry = _require_models_dict(rec).get(model_id)
         pred_v = _norm_verdict(entry.get("verdict")) if isinstance(entry, dict) else None
         if pred_v is None or not isinstance(entry, dict):
             error_vec.append(None)
             continue
         error_vec.append(1 if pred_v != gold_v else 0)
-        if pred_v == "REVISE" and gold_v == "REVISE":
-            tp += 1
-        elif pred_v == "REVISE" and gold_v == "PASS":
-            fp += 1
-        elif pred_v == "PASS" and gold_v == "PASS":
-            tn += 1
+        if pred_v == "REVISE":
+            tp += int(gold_v == "REVISE")
+            fp += int(gold_v == "PASS")
         else:
-            fn += 1
-
-        if isinstance(rec.get("gold_issue_ids"), list) and isinstance(entry.get("issue_ids"), list):
+            tn += int(gold_v == "PASS")
+            fn += int(gold_v != "PASS")
+        has_g, d_tp, d_fp, d_fn = _accumulate_issue_overlap(rec, entry)
+        if has_g:
             has_issue_gold = True
-            gset = {str(x).strip().lower() for x in rec["gold_issue_ids"] if str(x).strip()}
-            pset = {str(x).strip().lower() for x in entry["issue_ids"] if str(x).strip()}
-            iss_tp += len(gset & pset)
-            iss_fp += len(pset - gset)
-            iss_fn += len(gset - pset)
-
+            iss_tp += d_tp
+            iss_fp += d_fp
+            iss_fn += d_fn
         total_cost += _compute_run_cost(model_id, entry, pricing_table)
-        total_in += int(_finite_nonneg(entry.get("input_tokens") or 0, f"{model_id}.input_tokens"))
-        total_out += int(_finite_nonneg(entry.get("output_tokens") or 0, f"{model_id}.output_tokens"))
+        raw_in = entry.get("input_tokens")
+        raw_out = entry.get("output_tokens")
+        total_in += int(_finite_nonneg(0 if raw_in is None else raw_in, f"{model_id}.input_tokens"))
+        total_out += int(_finite_nonneg(0 if raw_out is None else raw_out, f"{model_id}.output_tokens"))
         if entry.get("latency_ms") is not None:
             latencies.append(_finite_nonneg(entry["latency_ms"], f"{model_id}.latency_ms"))
 
-    evaluated = tp + fp + tn + fn
-    correct = tp + tn
-    prec, rec_v, f1 = _prf1(tp, fp, fn)
-    acc = round(correct / float(evaluated), 4) if evaluated > 0 else 0.0
-    err_rate = round((fp + fn) / float(evaluated), 4) if evaluated > 0 else 0.0
-    avg_cost = round(total_cost / float(evaluated), 6) if evaluated > 0 else 0.0
-    cost_per_tp = round(total_cost / float(tp), 6) if tp > 0 else None
-
-    summary: Dict[str, Any] = {
-        "model_id": model_id,
-        "evaluated_cases": evaluated,
-        "tp": tp,
-        "fp": fp,
-        "tn": tn,
-        "fn": fn,
-        "accuracy": acc,
-        "accuracy_ci_95": list(wilson_ci(correct, evaluated)),
-        "precision": prec,
-        "recall": rec_v,
-        "f1": f1,
-        "error_rate": err_rate,
-        "total_cost_usd": round(total_cost, 6),
-        "avg_cost_per_case_usd": avg_cost,
-        "cost_per_tp_usd": cost_per_tp,
-        "total_input_tokens": total_in,
-        "total_output_tokens": total_out,
-        "avg_latency_ms": round(sum(latencies) / float(len(latencies)), 2) if latencies else None,
-    }
-    if has_issue_gold:
-        ip, ir, if1 = _prf1(iss_tp, iss_fp, iss_fn)
-        summary["issue_level"] = {
-            "tp": iss_tp,
-            "fp": iss_fp,
-            "fn": iss_fn,
-            "precision": ip,
-            "recall": ir,
-            "f1": if1,
-        }
+    summary = _build_model_summary(
+        model_id, (tp, fp, tn, fn), (has_issue_gold, iss_tp, iss_fp, iss_fn),
+        total_cost, total_in, total_out, latencies,
+    )
     return summary, error_vec
 
 
@@ -351,7 +377,7 @@ def _evaluate_ensemble_rule(
     n_req = len(model_ids)
     for rec in records:
         gold_v = _resolve_gold_verdict(rec)
-        models_map = rec.get("models") or {}
+        models_map = _require_models_dict(rec)
         votes: List[str] = []
         case_cost = 0.0
         for mid in model_ids:
@@ -448,7 +474,7 @@ def compute_conditional_error_matrix(
                 gold = _resolve_gold_verdict(rec)
                 if gold is None:
                     continue
-                models_map = rec.get("models") or {}
+                models_map = _require_models_dict(rec)
                 ea_map, eb_map = models_map.get(ma), models_map.get(mb)
                 if not isinstance(ea_map, dict) or not isinstance(eb_map, dict):
                     continue
@@ -504,15 +530,15 @@ def detect_model_conflicts_and_uncertainty(
     raw_n_eff = independence.get("effective_independent_models")
     n_eff = float(raw_n_eff) if raw_n_eff is not None else None
     has_evidence_schema = any(
-        isinstance((rec.get("models") or {}).get(m), dict)
-        and bool(_EVIDENCE_SCHEMA_KEYS.intersection((rec.get("models") or {})[m].keys()))
+        isinstance(_require_models_dict(rec).get(m), dict)
+        and bool(_EVIDENCE_SCHEMA_KEYS.intersection(_require_models_dict(rec)[m].keys()))
         for rec in records
         for m in model_ids
     )
 
     for idx, rec in enumerate(records):
         case_id = str(rec.get("case_id") or rec.get("id") or f"case_{idx + 1}")
-        models_map = rec.get("models") or {}
+        models_map = _require_models_dict(rec)
         verdicts: Dict[str, str] = {}
         case_ev: List[float] = []
         for m in model_ids:

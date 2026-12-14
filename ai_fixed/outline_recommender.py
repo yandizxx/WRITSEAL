@@ -20,6 +20,15 @@ OUTLINE_DIMENSIONS: Dict[str, Dict[str, List[str]]] = {
             "白领", "外卖", "便利店", "程序员", "大厂", "企业", "董事长", "品牌", "咖啡", "开发商", "拆迁", "民法典", "上市公司", "摆地摊",
             "电竞", "战队", "职业选手", "主播", "直播间", "联赛", "赛场", "影后", "十八线", "事业", "高中", "实验班", "保送", "急诊科", "建筑师", "小城", "教室", "退役",
         ],
+        "言情": [
+            "言情", "恋爱", "相亲", "暧昧", "分手", "前男友", "前女友", "婚约", "白月光", "替身", "暗恋", "都市情感", "婚恋", "虐恋", "旗袍", "洋房",
+        ],
+        "恐怖": [
+            "恐怖", "哥特", "鬼屋", "地下室", "怪声", "发疯", "诅咒", "诡异", "灵异", "惊悚", "密室逃脱", "敲门声", "心跳声", "阁楼怪响", "凶宅",
+        ],
+        "古言": [
+            "古言", "宅斗", "世家", "府邸", "嫡庶", "宗族", "大观园", "闺阁", "后宅", "庶女", "嫡母", "侯府", "世子", "丫鬟", "绣楼", "聘礼",
+        ],
         "历史": [
             "历史", "朝廷", "王朝", "漕运", "总督", "嘉靖", "正德", "民国", "战乱", "家谱", "旧县志", "帝国", "军阀", "战争", "科举",
             "晚清", "盛唐", "长安", "宋朝", "汴京", "暴君", "战地", "狙击手", "二战", "弹药", "停火", "国营工厂", "八十年代", "九十年代", "下海", "改革", "史书", "丝路", "海关",
@@ -92,189 +101,23 @@ DIM_LABELS_CN = {
     "pacing": "篇幅与节奏",
 }
 
-# Strictly the exact 20 public-domain authors (zero roster expansion)
-AUTHOR_TRAITS: Dict[str, Dict[str, object]] = {
-    "鲁迅": {
-        "temp": "cold", "era": "modern", "origin": "cn", "focus": "structure",
-        "roles": ["bone", "flavor"],
-        "genres": ["都市", "历史", "乡土", "荒诞"], "moods": ["冷峻", "幽默"],
-        "structures": ["留白", "线性"], "rels": ["权力", "家庭"], "pacings": ["短篇", "中篇"],
-        "strength": "看客围观结构与冷峻白描讽刺",
-        "ban": "禁止廉价抒情升华与说教式总结",
-        "check": "检查结尾是否用冷硬日常反衬荒凉，不替读者下道德判断",
-    },
-    "沈从文": {
-        "temp": "warm", "era": "modern", "origin": "cn", "focus": "detail",
-        "roles": ["flesh", "flavor"],
-        "genres": ["乡土", "家庭"], "moods": ["温润", "温情"],
-        "structures": ["留白", "线性"], "rels": ["命运", "情感"], "pacings": ["中篇", "慢热"],
-        "strength": "湘西山水作命运底色与远景抒情距离",
-        "ban": "禁止堆砌甜腻美食或都市俏皮话破坏苍茫感",
-        "check": "检查风物描写是否托起人物命运而非单纯装饰",
-    },
-    "金庸": {
-        "temp": "intense", "era": "classic", "origin": "cn", "focus": "structure",
-        "roles": ["bone", "flesh"],
-        "genres": ["武侠", "历史"], "moods": ["浓烈", "温情"],
-        "structures": ["多线", "线性"], "rels": ["江湖", "师徒", "权力"], "pacings": ["长篇章节", "快节奏"],
-        "strength": "历史大局嵌套、江湖门派利益网与章回悬念",
-        "ban": "禁止空喊「剑气纵横/侠之大者」等武侠皮肤腔",
-        "check": "检查冲突是否落在具体门派利益、身世伏笔与招式博弈上",
-    },
-    "阿西莫夫": {
-        "temp": "cold", "era": "modern", "origin": "foreign", "focus": "structure",
-        "roles": ["bone", "flesh"],
-        "genres": ["科幻", "悬疑"], "moods": ["哲思", "冷峻"],
-        "structures": ["对话驱动", "伪考证"], "rels": ["权力", "师徒"], "pacings": ["中篇", "快节奏"],
-        "strength": "零修辞逻辑推演局与信息差反转对话",
-        "ban": "禁止抒情形容词堆砌与脱离逻辑的机械降神",
-        "check": "检查每轮对话是否推进新假设或推翻旧前提",
-    },
-    "艾米莉·勃朗特": {
-        "temp": "intense", "era": "classic", "origin": "foreign", "focus": "voice",
-        "roles": ["flesh", "flavor"],
-        "genres": ["心理", "魔幻"], "moods": ["浓烈", "颓废"],
-        "structures": ["倒叙", "多线"], "rels": ["情感", "家庭", "命运"], "pacings": ["长篇章节", "慢热"],
-        "strength": "套嵌叙事、荒原天气映照与极端爱恨执念",
-        "ban": "禁止现代心理咨询师口吻替人物做情绪归因",
-        "check": "检查执念是否通过失控行动与粗粝环境显影",
-    },
-    "夏洛蒂·勃朗特": {
-        "temp": "intense", "era": "classic", "origin": "foreign", "focus": "voice",
-        "roles": ["flesh", "flavor"],
-        "genres": ["心理", "家庭", "都市"], "moods": ["浓烈", "温情"],
-        "structures": ["线性", "对话驱动"], "rels": ["情感", "权力"], "pacings": ["长篇章节", "中篇"],
-        "strength": "第一人称尊严自守、炽热内心独白与平等对峙",
-        "ban": "禁止软弱讨好式独白或空洞励志口号",
-        "check": "检查主角在弱势处境下是否保持锋利清醒的自我边界",
-    },
-    "欧·亨利": {
-        "temp": "warm", "era": "classic", "origin": "foreign", "focus": "structure",
-        "roles": ["bone", "flavor"],
-        "genres": ["都市", "家庭", "悬疑"], "moods": ["幽默", "温情"],
-        "structures": ["线性", "留白"], "rels": ["情感", "命运"], "pacings": ["短篇", "快节奏"],
-        "strength": "前文草蛇灰线伏笔与尾句温情反转",
-        "ban": "禁止无铺垫强行反转或提前剧透机关",
-        "check": "检查结局反转的所有关键物件是否在前文自然出现过",
-    },
-    "马尔克斯": {
-        "temp": "warm", "era": "modern", "origin": "foreign", "focus": "structure",
-        "roles": ["bone", "flesh"],
-        "genres": ["魔幻", "历史", "家庭", "乡土"], "moods": ["哲思", "温情"],
-        "structures": ["时间循环", "倒叙", "多线"], "rels": ["命运", "家庭"], "pacings": ["长篇章节", "慢热"],
-        "strength": "宿命预叙、代际时间循环与把奇观写如日常的笃定语调",
-        "ban": "禁止大惊小怪解释超自然现象或滥用「多年以后」空壳句",
-        "check": "检查奇异事件是否与具体家务、器物、天气无缝并置",
-    },
-    "简·奥斯汀": {
-        "temp": "warm", "era": "classic", "origin": "foreign", "focus": "voice",
-        "roles": ["bone", "flavor"],
-        "genres": ["都市", "家庭"], "moods": ["幽默", "温润"],
-        "structures": ["对话驱动", "线性"], "rels": ["情感", "家庭", "权力"], "pacings": ["中篇", "慢热"],
-        "strength": "客厅礼貌反讽、自由间接引语与体面交锋",
-        "ban": "禁止直接破口大骂或堆砌「优雅/体面/礼数」标签词",
-        "check": "检查机锋是否藏在客套礼节下，并留出家务/茶歇闲笔",
-    },
-    "汪曾祺": {
-        "temp": "warm", "era": "modern", "origin": "cn", "focus": "detail",
-        "roles": ["flesh", "flavor"],
-        "genres": ["乡土", "家庭", "都市"], "moods": ["温润", "幽默", "温情"],
-        "structures": ["留白", "线性"], "rels": ["家庭", "师徒"], "pacings": ["短篇", "慢热"],
-        "strength": "闲笔岔路、吃食手艺考究与巷口平视烟火气",
-        "ban": "禁止沉重苦大仇深或刻意拔高乡愁宿命",
-        "check": "检查吃食/草木细节是否自带生活趣味且自然收束回主线",
-    },
-    "王尔德": {
-        "temp": "cold", "era": "classic", "origin": "foreign", "focus": "voice",
-        "roles": ["flesh", "flavor"],
-        "genres": ["都市", "心理"], "moods": ["幽默", "颓废", "哲思"],
-        "structures": ["对话驱动"], "rels": ["情感", "权力"], "pacings": ["短篇", "快节奏"],
-        "strength": "沙龙悖论警句与华丽反讽机锋",
-        "ban": "禁止每句强塞警句（警句密度上限 ≤10/千字）或堆砌香槟水晶词",
-        "check": "检查全段是否最多保留 1–2 句真正点睛的悖论，其余留给日常动作",
-    },
-    "狄更斯": {
-        "temp": "warm", "era": "classic", "origin": "foreign", "focus": "detail",
-        "roles": ["flesh", "bone"],
-        "genres": ["历史", "都市", "家庭", "悬疑"], "moods": ["温情", "幽默"],
-        "structures": ["多线", "线性"], "rels": ["权力", "家庭", "命运"], "pacings": ["长篇章节", "中篇"],
-        "strength": "底层群像剧场、鲜活小人物口癖与雾都街景质感",
-        "ban": "禁止全篇高亢炫技不喘气或扁平脸谱化好人坏人",
-        "check": "检查小人物是否自带独立善意/小算盘，并穿插安静街景闲笔",
-    },
-    "博尔赫斯": {
-        "temp": "cold", "era": "modern", "origin": "foreign", "focus": "structure",
-        "roles": ["bone", "flavor"],
-        "genres": ["悬疑", "科幻", "魔幻", "历史"], "moods": ["哲思", "冷峻"],
-        "structures": ["伪考证", "时间循环"], "rels": ["命运", "师徒"], "pacings": ["短篇", "中篇"],
-        "strength": "伪考证档案框架、镜像对称与书目异文迷宫",
-        "ban": "禁止强行堆砌生僻拉丁词却无结构对称逻辑",
-        "check": "检查引用档案/版本差异是否真正制造认知翻转",
-    },
-    "卡夫卡": {
-        "temp": "cold", "era": "modern", "origin": "foreign", "focus": "structure",
-        "roles": ["bone", "flavor"],
-        "genres": ["荒诞", "都市", "心理", "悬疑"], "moods": ["冷峻", "颓废", "幽默"],
-        "structures": ["线性", "对话驱动"], "rels": ["权力", "家庭"], "pacings": ["短篇", "中篇"],
-        "strength": "日常荒诞、精密官僚程序绞杀与无解异化感",
-        "ban": "禁止主角歇斯底里咆哮控诉制度（应越荒诞越配合流程）",
-        "check": "检查荒诞前提是否以极度冷静的公文/日常口吻推进",
-    },
-    "加缪": {
-        "temp": "cold", "era": "modern", "origin": "foreign", "focus": "voice",
-        "roles": ["flavor", "flesh"],
-        "genres": ["荒诞", "都市", "心理"], "moods": ["冷峻", "颓废", "哲思"],
-        "structures": ["线性", "留白"], "rels": ["命运", "情感"], "pacings": ["短篇", "慢热"],
-        "strength": "零度白描、生理感官抽离与荒诞定格收尾",
-        "ban": "禁止温情安慰、情感升华或替人物缝合人生意义",
-        "check": "检查结尾是否落在无补偿的物理事实（光影/声响/温度）上",
-    },
-    "海明威": {
-        "temp": "cold", "era": "modern", "origin": "foreign", "focus": "voice",
-        "roles": ["bone", "flavor", "flesh"],
-        "genres": ["武侠", "悬疑", "都市", "历史"], "moods": ["冷峻"],
-        "structures": ["对话驱动", "留白"], "rels": ["江湖", "师徒", "命运"], "pacings": ["短篇", "快节奏"],
-        "strength": "冰山省略短句、硬朗动作链与潜台词极简对话",
-        "ban": "禁止大段内心剖析、华丽形容词与情绪直白标签",
-        "check": "检查能否删掉一半心理描写而仅靠动作与短对话撑住张力",
-    },
-    "托尔斯泰": {
-        "temp": "warm", "era": "classic", "origin": "foreign", "focus": "structure",
-        "roles": ["bone", "flesh"],
-        "genres": ["历史", "家庭", "心理"], "moods": ["哲思", "温情", "浓烈"],
-        "structures": ["多线", "线性"], "rels": ["命运", "家庭", "权力"], "pacings": ["长篇章节", "慢热"],
-        "strength": "宏微双焦对照、跨场景人物网与诚实心理剖析",
-        "ban": "禁止用 250 字微缩段硬套宏大叙事或空洞历史口号",
-        "check": "检查宏大事件是否落到具体人的靴子、土豆、怀表等微观实感上",
-    },
-    "陀思妥耶夫斯基": {
-        "temp": "intense", "era": "classic", "origin": "foreign", "focus": "structure",
-        "roles": ["bone", "flesh"],
-        "genres": ["心理", "悬疑", "家庭"], "moods": ["浓烈", "颓废", "哲思"],
-        "structures": ["对话驱动", "多线"], "rels": ["权力", "情感", "命运"], "pacings": ["长篇章节", "中篇", "快节奏"],
-        "strength": "逼仄闷热空间里的复调对话心理绞杀与灵魂拷问",
-        "ban": "禁止无层次的感叹号咆哮体或一上来就摊牌",
-        "check": "检查对手戏是否通过试探、兜圈、反问层层勒紧神经",
-    },
-    "马克·吐温": {
-        "temp": "warm", "era": "classic", "origin": "foreign", "focus": "voice",
-        "roles": ["flavor", "flesh"],
-        "genres": ["乡土", "荒诞", "都市"], "moods": ["幽默", "温润"],
-        "structures": ["线性", "对话驱动"], "rels": ["江湖", "权力", "师徒"], "pacings": ["短篇", "中篇", "快节奏"],
-        "strength": "草根第一人称口述、一本正经讲荒唐事的反讽幽默",
-        "ban": "禁止端着书卷气说教或故意抖现代网络烂梗",
-        "check": "检查讽刺是否来自叙述者朴素天真的视角反差",
-    },
-    "契诃夫": {
-        "temp": "cold", "era": "classic", "origin": "foreign", "focus": "voice",
-        "roles": ["flavor", "bone"],
-        "genres": ["家庭", "都市", "悬疑", "乡土"], "moods": ["温情", "冷峻", "幽默"],
-        "structures": ["留白", "对话驱动"], "rels": ["家庭", "情感", "权力"], "pacings": ["短篇", "慢热"],
-        "strength": "温和怜悯的平视视角、日常小物细节与「生活继续」留白收束",
-        "ban": "禁止居高临下批判小人物或冷硬切断人间温度",
-        "check": "检查结尾是否在微涩怅然之后让人物顺着日常惯性继续过下去",
-    },
-}
+# Single-Source-of-Truth author traits & exemptions loaded dynamically from authors_config.json
+if __package__:
+    from .config_loader import load_authors_config as _load_authors_config
+else:
+    from config_loader import load_authors_config as _load_authors_config  # type: ignore[no-redef]
+
+BOTTOM_LINE_NON_EXEMPT = "底线层不可豁免（禁 AI 套话、禁主题解释说教、禁强行和解闭环）"
+_SSOT_AUTHORS_CFG = _load_authors_config()
+AUTHOR_TRAITS: Dict[str, Dict[str, object]] = _SSOT_AUTHORS_CFG["author_traits"]
+AUTHOR_EXEMPTIONS: Dict[str, Dict[str, str]] = _SSOT_AUTHORS_CFG["author_exemptions"]
+
+
+def _get_author_exemption(author: str) -> Dict[str, str]:
+    if author not in AUTHOR_EXEMPTIONS:
+        raise KeyError(f"作家 `{author}` 未在 authors_config.json 的 `author_exemptions` 中登记")
+    return AUTHOR_EXEMPTIONS[author]
+
 
 NEAR_KIN_RULES: Dict[Tuple[str, str], str] = {
     ("加缪", "契诃夫"): "近亲分工提醒（加缪 + 契诃夫）：加缪只负责局部感官抽离与零度句子硬度，契诃夫负责人物关系的温和怜悯与「生活继续」的日常收束，避免情绪彻底冰封或混成同一种冷。",
@@ -285,6 +128,7 @@ NEAR_KIN_RULES: Dict[Tuple[str, str], str] = {
 }
 
 # 8 existing preset recipes (reusing v5.4.0 golden recipes, now with explicit bone/flesh/flavor roles)
+
 PRESET_COMBOS: List[Dict[str, object]] = [
     {
         "id": "preset_01_lu_xun_x_wang_zengqi",
@@ -360,114 +204,11 @@ PRESET_COMBOS[3]["name"] = "静默绞杀（陀思妥耶夫斯基骨 + 加缪肉 
 # Iron rule: ONLY style layers may be exempted; bottom-line layer (AI clichés / theme over-explanation) has ZERO exemptions.
 BOTTOM_LINE_NON_EXEMPT = "底线层不可豁免（禁 AI 套话、禁主题解释说教、禁强行和解闭环）"
 
-AUTHOR_EXEMPTIONS: Dict[str, Dict[str, str]] = {
-    "鲁迅": {
-        "exempt_layer": "韵律语体层（半文言/冷峻书面词）",
-        "reason": "民国冷峻白描与杂文式精准讽刺允许半文言虚词与冷僻精准字，不强求现代口语通俗度",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "沈从文": {
-        "exempt_layer": "句法层（长舒缓流水句与地方语序）",
-        "reason": "湘西山水远景允许较长舒缓句式与方言感节奏，不强求快节奏短句断奏",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "金庸": {
-        "exempt_layer": "句法层与语体层（章回半文言与古典语序）",
-        "reason": "武侠章回体允许古典语序、文言成语与四字格武学节奏，豁免现代口语化约束",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "阿西莫夫": {
-        "exempt_layer": "韵律语体层（科技术语与逻辑推导连词）",
-        "reason": "硬科幻逻辑辩论允许科学术语与必要条件推导词（若/则），不视为公文混档",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "艾米莉·勃朗特": {
-        "exempt_layer": "词汇统计层（高烈度自然意象词）",
-        "reason": "哥特荒原与极端执念允许高烈度天气/地质描写词，但须落于具体动作",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "夏洛蒂·勃朗特": {
-        "exempt_layer": "句法层（第一人称长独白句式）",
-        "reason": "自守式内心独白允许局部长句层递与反问排比，但不可滑向空洞抒情",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "欧·亨利": {
-        "exempt_layer": "韵律语体层（俏皮反讽与书面戏谑混搭）",
-        "reason": "喜剧反讽允许故意用正式大词写市井小事制造反差幽默（属有意跨档，非无意识混档）",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "马尔克斯": {
-        "exempt_layer": "句法层（长复句与时间回环句式）",
-        "reason": "魔幻现实主义允许超长绵密流水句与多代预叙，豁免短句均值约束",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "简·奥斯汀": {
-        "exempt_layer": "韵律语体层（客厅体面书面语与自由间接引语）",
-        "reason": "社交反讽依赖礼貌书面辞令包裹锋芒，豁免纯市井口语要求",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "汪曾祺": {
-        "exempt_layer": "叙事结构层（闲笔岔路与散文化松弛）",
-        "reason": "允许吃食/草木闲笔短暂停留不急于推进强冲突，但收尾仍须克制不点破主题",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "王尔德": {
-        "exempt_layer": "词汇统计层与语体层（沙龙警句与华丽修辞）",
-        "reason": "允许每千字 1–2 句高密度悖论警句与精致审美词，仍受松弛感警句上限约束",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "狄更斯": {
-        "exempt_layer": "句法层与词汇层（群像铺陈与夸张口癖）",
-        "reason": "雾都剧场式描写允许长定语铺陈与鲜明小人物口癖，不强求极简删削",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "博尔赫斯": {
-        "exempt_layer": "词汇统计层与语体层（伪学术档案词与生僻典故）",
-        "reason": "伪考证迷宫文体允许书目/哲学/拉丁典故类低频高笔画词，豁免常用字占比惩罚",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "卡夫卡": {
-        "exempt_layer": "韵律语体层（故意冷酷的公文程序腔）",
-        "reason": "官僚异化题材允许有意使用公文/表格/审批术语反衬荒诞，但禁止无意义抽象套话",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "加缪": {
-        "exempt_layer": "句法层（极短单句断奏，不强求长流水句）",
-        "reason": "零度白描允许连续短句平铺物理事实，不强求句长大幅波动",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "海明威": {
-        "exempt_layer": "句法层（极简并列短句与对话留白）",
-        "reason": "冰山原则允许极简主谓动作短句与大量无标签对话，不强求复杂话题链",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "托尔斯泰": {
-        "exempt_layer": "句法层（宏微对照复句与多视角长段）",
-        "reason": "全景现实主义允许长句嵌套心理与社会细节，但必须锚定具体物感",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "陀思妥耶夫斯基": {
-        "exempt_layer": "句法层与语体层（急促复调长对话与反复追问）",
-        "reason": "心理拷问场景允许角色在对话中密集反问与逻辑纠缠，不视为翻译腔连词堆砌",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "马克·吐温": {
-        "exempt_layer": "韵律语体层（俚语口语与夸张反讽）",
-        "reason": "允许高密度民间口语、插科打诨与粗粝比喻，豁免雅致书面要求",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-    "契诃夫": {
-        "exempt_layer": "叙事结构层（零戏剧高潮的日常切片）",
-        "reason": "允许弱情节微澜与开放留白，不强求强反转或大冲突，但严禁结尾说教",
-        "non_exempt": BOTTOM_LINE_NON_EXEMPT,
-    },
-}
-
 
 def get_combo_exemption_notes(bone: str, flesh: str, flavor: str) -> List[str]:
     notes: List[str] = []
     for role_cn, author in (("骨", bone), ("肉", flesh), ("味", flavor)):
-        ex = AUTHOR_EXEMPTIONS[author]
+        ex = _get_author_exemption(author)
         notes.append(f"[{role_cn}·{author}] 可豁免：{ex['exempt_layer']}（{ex['reason']}）；不可豁免：{ex['non_exempt']}")
     return notes
 

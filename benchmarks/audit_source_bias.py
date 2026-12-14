@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""WRITSEAL v2.19.0 Source-Bias, Shortcut-Vocabulary & Domain-Shift Auditor (Pure Python Stdlib).
+"""WRITSEAL v2.22.0 Leak-Free Source-Bias, Shortcut-Vocabulary & Domain-Shift Auditor.
 
+Pure Python >= 3.10 standard library, zero external dependencies.
 Audits train/test datasets and trained Layer 1.5 weights for:
-  1. Source-to-label correlation (Cramér's V & Normalized Mutual Information)
-  2. Category/Genre-to-label correlation (Cramér's V & NMI)
-  3. Model-name-to-label purity & shortcut risk
-  4. Author/Work cross-contamination between train, test, and sealed blindtest/
-  5. Shortcut vocabulary detection (high-weight n-grams concentrated in a single source/topic)
-  6. Cross-source & train-vs-test exact SHA-256 and 8-char shingle near-duplicate detection
-  7. Real Domain Shift evaluation:
-     - Leave-One-Model-Family-Out (LOMO): Claude, GPT, DeepSeek, Gemini
-     - Leave-One-Human-Genre-Out (LOSO): thucnews (news), webnovel_chinese (modern webnovel)
+  1. Source/Domain-to-label correlation (Cramér's V & Normalized Mutual Information)
+  2. Live blindtest SHA-256 overlap verification (never hardcoded)
+  3. Shortcut vocabulary detection (high-weight n-grams concentrated in a single domain)
+  4. Deterministic cross-split exact SHA-256 and 8-char shingle near-duplicate detection
+  5. Leak-Free Domain Shift evaluation (preserving both `domain_src` and `model_family`):
+     - LOMO: Hold out ENTIRE AI model family from train & val; evaluate recall on unseen model.
+     - LOSO: Hold out ENTIRE domain (both Human & AI) from train & val; evaluate unseen FPR & AI recall,
+       plus external OOD human genres (`thucnews`, `webnovel_chinese`) on the audited model.
 """
 
 from __future__ import annotations
@@ -30,7 +30,10 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from ai_fixed import flat_sketch_classifier as fsc  # noqa: E402
+from ai_fixed.config_loader import get_package_version  # noqa: E402
 from benchmarks import train_public_l15 as tpl  # noqa: E402
+
+Row4 = Tuple[str, int, str, str]  # (text, label, domain_src, model_family)
 
 
 def cramers_v_and_nmi(pairs: Sequence[Tuple[str, int]]) -> Dict[str, float]:
@@ -80,15 +83,15 @@ def jaccard_similarity(a: Set[str], b: Set[str]) -> float:
 
 
 def audit_near_duplicates(
-    train_rows: Sequence[Tuple[str, int, str]],
-    test_rows: Sequence[Tuple[str, int, str]],
+    train_rows: Sequence[Tuple[Any, ...]],
+    test_rows: Sequence[Tuple[Any, ...]],
     threshold: float = 0.40,
     max_scan: int = 1200,
     seed: int = 42,
 ) -> Dict[str, Any]:
-    """Detect exact SHA-256 overlap and 8-char shingle near-duplicates between train and test."""
-    tr_hashes = {tpl._norm_hash(t) for t, _, _ in train_rows}
-    exact_overlap = sum(1 for t, _, _ in test_rows if tpl._norm_hash(t) in tr_hashes)
+    """Detect exact SHA-256 overlap and deterministic 8-char shingle near-duplicates."""
+    tr_hashes = {tpl._norm_hash(r[0]) for r in train_rows}
+    exact_overlap = sum(1 for r in test_rows if tpl._norm_hash(r[0]) in tr_hashes)
 
     rng = random.Random(seed)
     tr_sub = list(train_rows)
@@ -98,21 +101,20 @@ def audit_near_duplicates(
     tr_sub = tr_sub[:max_scan]
     te_sub = te_sub[:max_scan]
 
-    # Inverted index on rare/sampled shingles for fast near-duplicate candidate lookup
     inv: Dict[str, List[int]] = collections.defaultdict(list)
     tr_sh: List[Set[str]] = []
-    for idx, (txt, _, _) in enumerate(tr_sub):
-        sh = cjk_shingles(txt[:600], k=8, stride=6)
+    for idx, row in enumerate(tr_sub):
+        sh = cjk_shingles(row[0][:600], k=8, stride=6)
         tr_sh.append(sh)
-        for s in list(sh)[:40]:
+        for s in sorted(sh)[:40]:
             if len(inv[s]) < 25:
                 inv[s].append(idx)
 
     near_pairs = 0
-    for txt, _, _ in te_sub:
-        sh = cjk_shingles(txt[:600], k=8, stride=6)
+    for row in te_sub:
+        sh = cjk_shingles(row[0][:600], k=8, stride=6)
         cands: collections.Counter[int] = collections.Counter()
-        for s in list(sh)[:40]:
+        for s in sorted(sh)[:40]:
             for idx in inv.get(s, ()):
                 cands[idx] += 1
         for idx, shared in cands.most_common(5):
@@ -130,19 +132,19 @@ def audit_near_duplicates(
 
 
 def audit_shortcut_vocabulary(
-    train_rows: Sequence[Tuple[str, int, str]],
+    train_rows: Sequence[Tuple[Any, ...]],
     ngram_weights: Dict[str, float],
     top_n: int = 30,
 ) -> Dict[str, Any]:
-    """Identify high-weight n-grams concentrated in a single source (dataset shortcut risk)."""
+    """Identify high-weight n-grams concentrated in a single source/domain."""
     top_ai = sorted(((w, ng) for ng, w in ngram_weights.items() if w > 0), reverse=True)[:120]
     top_hum = sorted(((w, ng) for ng, w in ngram_weights.items() if w < 0))[:120]
     tracked = {ng for _, ng in top_ai} | {ng for _, ng in top_hum}
 
     src_counts: Dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
-    for txt, _, src in train_rows:
-        ngs = fsc.extract_char_ngrams(txt)
-        for ng in ngs & tracked:
+    for row in train_rows:
+        txt, src = row[0], row[2]
+        for ng in fsc.extract_char_ngrams(txt) & tracked:
             src_counts[ng][src] += 1
 
     shortcuts: List[Dict[str, Any]] = []
@@ -169,151 +171,210 @@ def audit_shortcut_vocabulary(
     }
 
 
-def _run_domain_shift_lomo_loso(
-    train_rows: Sequence[Tuple[str, int, str]],
-    val_rows: Sequence[Tuple[str, int, str]],
-    test_rows: Sequence[Tuple[str, int, str]],
-    wn_te: Sequence[str],
-    max_val_fpr: float = 0.012,
+def _run_lomo_leak_free(
+    train_rows: Sequence[Row4],
+    val_rows: Sequence[Row4],
+    test_rows: Sequence[Row4],
+    max_val_fpr: float = 0.008,
+    fold_train_cap: int = 3000,
     seed: int = 42,
 ) -> Dict[str, Any]:
-    """Run real Domain Shift tests: hold out entire AI model families (LOMO) & human genres (LOSO)."""
-    lomo_families = {
-        "unseen_claude_family": ("claude",),
-        "unseen_gpt_family": ("gpt-5", "gpt-4.1", "chatgpt"),
+    """Leak-free Leave-One-Model-Family-Out: exclude full model_family from train & val."""
+    families = {
         "unseen_deepseek_family": ("deepseek",),
         "unseen_gemini_family": ("gemini",),
+        "unseen_gpt_family": ("gpt-4o", "gpt-5", "gpt-4.1", "chatgpt"),
+        "unseen_qwen_family": ("qwen",),
+        "unseen_claude_family": ("claude",),
     }
-    lomo_results: Dict[str, Any] = {}
-    for fam_name, tokens in lomo_families.items():
-        def is_held(src: str) -> bool:
-            s_lo = src.lower()
-            return any(tok in s_lo for tok in tokens)
+    results: Dict[str, Any] = {}
+    for fam_name, tokens in families.items():
+        def is_held(model_fam: str) -> bool:
+            m_lo = model_fam.lower()
+            return any(tok in m_lo for tok in tokens)
 
-        sub_tr = [r for r in train_rows if not (r[1] == 1 and is_held(r[2]))]
-        random.Random(seed).shuffle(sub_tr)
-        sub_val = [r for r in val_rows if not (r[1] == 1 and is_held(r[2]))]
-        held_te = [r for r in test_rows if r[1] == 1 and is_held(r[2])]
+        held_te = [r for r in test_rows if r[1] == 1 and is_held(r[3])]
         if not held_te:
             continue
-        b, w = tpl.train_sparse_ngram_sgd(sub_tr[:12000], top_k=2500, epochs=6, seed=seed)
+        sub_tr = [(t, l, s) for t, l, s, m in train_rows if not (l == 1 and is_held(m))]
+        sub_val = [(t, l, s) for t, l, s, m in val_rows if not (l == 1 and is_held(m))]
+        random.Random(seed).shuffle(sub_tr)
+        b, w = tpl.train_sparse_ngram_sgd(sub_tr[:fold_train_cap], top_k=2000, epochs=5, seed=seed)
         gc.collect()
         ng_m = {"bias": b, "weights": w}
         thr, _ = tpl.select_val_threshold(sub_val, ng_m, max_val_fpr=max_val_fpr)
-        hits = sum(1 for t, _, _ in held_te if fsc._sigmoid(fsc._score_ngram_model(t, ng_m)[0]) >= thr)
-        lomo_results[fam_name] = {
+        hits = sum(1 for t, _, _, _ in held_te if fsc._sigmoid(fsc._score_ngram_model(t, ng_m)[0]) >= thr)
+        results[fam_name] = {
+            "excluded_train_rows": len(train_rows) - len(sub_tr),
             "val_threshold": thr,
             "unseen_ai_samples": len(held_te),
             "flagged": hits,
             "unseen_recall": round(hits / float(len(held_te)), 4),
             "wilson_95_ci": tpl.wilson_ci(hits, len(held_te)),
         }
+    return results
 
-    loso_results: Dict[str, Any] = {}
-    for genre_name, src_key in (("unseen_genre_thucnews", "thucnews"), ("unseen_genre_webnovel", "webnovel_chinese")):
-        sub_tr = [r for r in train_rows if r[2] != src_key]
+
+def _run_loso_leak_free(
+    train_rows: Sequence[Row4],
+    val_rows: Sequence[Row4],
+    test_rows: Sequence[Row4],
+    ext_test_rows: Sequence[Tuple[str, int, str]],
+    wn_te: Sequence[str],
+    audited_model: Dict[str, Any],
+    max_val_fpr: float = 0.008,
+    fold_train_cap: int = 3000,
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """Leak-free Leave-One-Domain-Out: exclude ENTIRE domain (Human & AI) from train & val."""
+    domains = sorted({r[2] for r in train_rows if r[2].startswith("paired_detectrlx_")})
+    results: Dict[str, Any] = {}
+    for dom_src in domains:
+        dom_short = dom_src.replace("paired_detectrlx_", "", 1)
+        sub_tr = [(t, l, s) for t, l, s, _ in train_rows if s != dom_src]
+        sub_val = [(t, l, s) for t, l, s, _ in val_rows if s != dom_src]
+        held_hum = [t for t, l, s, _ in test_rows if s == dom_src and l == 0]
+        held_ai = [t for t, l, s, _ in test_rows if s == dom_src and l == 1]
+        if not held_hum:
+            continue
         random.Random(seed).shuffle(sub_tr)
-        sub_val = [r for r in val_rows if r[2] != src_key and r[2] != "webnovel_val"]
-        b, w = tpl.train_sparse_ngram_sgd(sub_tr[:12000], top_k=2500, epochs=6, seed=seed)
+        b, w = tpl.train_sparse_ngram_sgd(sub_tr[:fold_train_cap], top_k=2000, epochs=5, seed=seed)
         gc.collect()
         ng_m = {"bias": b, "weights": w}
         thr, _ = tpl.select_val_threshold(sub_val, ng_m, max_val_fpr=max_val_fpr)
-        if src_key == "webnovel_chinese":
-            eval_texts = list(wn_te[:150])
-        else:
-            eval_texts = [t for t, l, s in test_rows if l == 0 and s == src_key]
-        fp = sum(1 for t in eval_texts if fsc._sigmoid(fsc._score_ngram_model(t, ng_m)[0]) >= thr)
-        loso_results[genre_name] = {
+        fp = sum(1 for t in held_hum if fsc._sigmoid(fsc._score_ngram_model(t, ng_m)[0]) >= thr)
+        tp = sum(1 for t in held_ai if fsc._sigmoid(fsc._score_ngram_model(t, ng_m)[0]) >= thr)
+        results[f"unseen_domain_{dom_short}"] = {
+            "excluded_train_rows": len(train_rows) - len(sub_tr),
             "val_threshold": thr,
-            "unseen_human_samples": len(eval_texts),
+            "unseen_human_samples": len(held_hum),
             "fp": fp,
-            "unseen_fpr": round(fp / float(max(1, len(eval_texts))), 4),
-            "wilson_95_ci": tpl.wilson_ci(fp, len(eval_texts)),
+            "unseen_fpr": round(fp / float(len(held_hum)), 4),
+            "fpr_wilson_95_ci": tpl.wilson_ci(fp, len(held_hum)),
+            "unseen_ai_samples": len(held_ai),
+            "tp": tp,
+            "unseen_ai_recall": round(tp / float(max(1, len(held_ai))), 4),
+            "recall_wilson_95_ci": tpl.wilson_ci(tp, len(held_ai)),
         }
 
-    return {"lomo_unseen_model_families": lomo_results, "loso_unseen_human_genres": loso_results}
+    # External completely unseen human genres evaluated directly on the audited model
+    ext_genres = {
+        "unseen_external_thucnews": [t for t, l, s in ext_test_rows if l == 0 and s == "thucnews"],
+        "unseen_external_webnovel": list(wn_te[:150]),
+    }
+    for gname, texts in ext_genres.items():
+        if not texts:
+            continue
+        fp = sum(1 for t in texts if fsc.score_flat_sketch(t, model=audited_model)["triggered"])
+        results[gname] = {
+            "val_threshold": float(audited_model.get("threshold", 0.94)),
+            "unseen_human_samples": len(texts),
+            "fp": fp,
+            "unseen_fpr": round(fp / float(len(texts)), 4),
+            "wilson_95_ci": tpl.wilson_ci(fp, len(texts)),
+        }
+    return results
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    ap = argparse.ArgumentParser(description="WRITSEAL v2.19.0 Source-Bias & Domain-Shift Auditor.")
+    ap = argparse.ArgumentParser(description="WRITSEAL v2.22.0 Leak-Free Source-Bias & Domain-Shift Auditor.")
     ap.add_argument("--data-dir", required=True)
-    ap.add_argument("--pd-dir", default=None)
-    ap.add_argument("--paired-jsonl", default=None, help="Optional 1-to-1 paired Chinese corpus JSONL (e.g. DetectRL-X MIT).")
-    ap.add_argument("--out", default=str(REPO_ROOT / "benchmarks" / "source_bias_audit_v221.json"))
-    ap.add_argument("--dedup", action="store_true", help="Apply cross-split SHA-256 deduplication before auditing.")
+    ap.add_argument("--paired-jsonl", required=True, help="1-to-1 paired Chinese corpus JSONL (WUJUNCHAO/DetectRL-X MIT).")
+    ap.add_argument("--model", default=str(fsc.DEFAULT_MODEL_PATH), help="Trained Layer 1.5 model JSON path.")
+    ap.add_argument("--out", default=str(REPO_ROOT / "benchmarks" / "source_bias_audit_v222.json"))
+    ap.add_argument("--max-val-fpr", type=float, default=0.0025, help="Val FPR cap aligned with shipped Layer 1.5 model.")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args(argv)
 
     data_dir = Path(args.data_dir)
-    pd_dir = Path(args.pd_dir) if args.pd_dir else None
     bt_hashes, _ = tpl.load_blindtest_for_eval(REPO_ROOT / "blindtest")
-    raw_train, wn_val, wn_te = tpl.build_balanced_train_rows(data_dir, bt_hashes, pd_dir, seed=args.seed)
-    raw_val = [item for items in tpl.load_csv_buckets(data_dir / "val.csv", bt_hashes).values() for item in items]
-    raw_val.extend((t, 0, "webnovel_val") for t in wn_val[:150])
-    raw_test = [item for items in tpl.load_csv_buckets(data_dir / "test.csv", bt_hashes).values() for item in items]
-    paired_train_rows: List[Tuple[str, int, str]] = []
-    if args.paired_jsonl:
-        p_tr, p_val, p_te = tpl.load_paired_detectrlx_splits(Path(args.paired_jsonl), bt_hashes, val_ratio=0.15, seed=args.seed)
-        paired_train_rows = p_tr
-        raw_train = list(raw_train) + p_tr
-        raw_val = list(raw_val) + p_val
-        raw_test = list(raw_test) + [(t, l, f"paired_detectrlx_{dom}") for t, l, dom, _ in p_te]
-    if args.dedup:
-        train_rows, tr_hashes, _ = tpl.deduplicate_rows(raw_train, bt_hashes)
-        val_rows, val_hashes, _ = tpl.deduplicate_rows(raw_val, bt_hashes | tr_hashes)
-        test_rows, _, _ = tpl.deduplicate_rows(raw_test, bt_hashes | tr_hashes | val_hashes)
-        del raw_train, raw_val, raw_test
-        gc.collect()
-    else:
-        train_rows, val_rows, test_rows = raw_train, raw_val, raw_test
+    p_tr_r, p_val_r, p_te_r = tpl.load_paired_detectrlx_rich(
+        Path(args.paired_jsonl), bt_hashes, val_ratio=0.15, seed=args.seed
+    )
+    p_tr_r = tpl._sanitize_paired_rows(p_tr_r, min_cjk=80)
+    p_val_r = tpl._sanitize_paired_rows(p_val_r, min_cjk=80)
+    train_rows, tr_hashes, _ = tpl.deduplicate_paired_rows(p_tr_r, bt_hashes)
+    val_rows, val_hashes, _ = tpl.deduplicate_paired_rows(p_val_r, bt_hashes | tr_hashes)
+    seen_te: Set[str] = set()
+    test_rows: List[Row4] = []
+    for row in p_te_r:
+        h = tpl._norm_hash(row[0])
+        if h in bt_hashes or h in tr_hashes or h in val_hashes or h in seen_te:
+            continue
+        seen_te.add(h)
+        test_rows.append(row)
 
-    mdl = fsc.load_model()
+    _, _, wn_te = tpl.load_webnovel_splits(data_dir / "webnovel_example.jsonl", bt_hashes)
+    raw_ext_test = [item for items in tpl.load_csv_buckets(data_dir / "test.csv", bt_hashes).values() for item in items]
+    ext_test_rows, _, _ = tpl.deduplicate_rows(raw_ext_test, bt_hashes | tr_hashes | val_hashes)
+    del p_tr_r, p_val_r, p_te_r, raw_ext_test
+    gc.collect()
+
+    mdl = fsc.load_model(Path(args.model))
     ng_weights = (mdl.get("ngram_model") or {}).get("weights") or {}
 
-    # 1-3: Source / Model-name / Genre correlation with label
-    src_label_corr = cramers_v_and_nmi([(s, l) for _, l, s in train_rows])
-    test_src_corr = cramers_v_and_nmi([(s, l) for _, l, s in test_rows])
+    src_label_corr = cramers_v_and_nmi([(s, l) for _, l, s, _ in train_rows])
+    test_src_corr = cramers_v_and_nmi([(s, l) for _, l, s, _ in test_rows])
 
-    # Source purity table
     src_purity: Dict[str, Dict[str, Any]] = {}
     by_s: Dict[str, List[int]] = collections.defaultdict(list)
-    for _, l, s in train_rows:
+    for _, l, s, _ in train_rows:
         by_s[s].append(l)
     for s, ys in sorted(by_s.items()):
         ai_rate = sum(ys) / float(len(ys))
         src_purity[s] = {"count": len(ys), "ai_rate": round(ai_rate, 4), "pure_label_shortcut": ai_rate in (0.0, 1.0)}
 
-    paired_only_corr = cramers_v_and_nmi([(s, l) for _, l, s in train_rows if s.startswith("paired_detectrlx_")])
+    bt_exact_live = sum(1 for t, _, _, _ in train_rows if tpl._norm_hash(t) in bt_hashes)
     v_train = src_label_corr["cramers_v"]
     purity_msg = (
-        "CRITICAL: Cramér's V == 1.0 confirms every data source / model name in the public corpus maps 100% to a single label."
-        if v_train >= 0.99
-        else (
-            f"IMPROVED (PARTIALLY PAIRED): Combined train Cramér's V dropped from 1.0000 to {v_train:.4f} "
-            f"(paired 6-domain DetectRL-X subset Cramér's V == {paired_only_corr['cramers_v']:.4f}, 50/50 Human-vs-AI per domain). "
-            "Legacy AnxForever sources remain single-label, so LOMO/LOSO and sealed blindtest remain mandatory."
-        )
+        f"VERIFIED PURE PAIRED (v3.3): Training Cramér's V == {v_train:.4f}, NMI == {src_label_corr['nmi']:.4f} "
+        "(exact 50/50 Human-vs-AI balance per domain across all 6 DetectRL-X domains). "
+        "Confounded single-label AnxForever sources are excluded from training and used strictly for external OOD testing."
+        if v_train <= 0.01
+        else f"WARNING: Non-zero source-label correlation detected (Cramér's V == {v_train:.4f})."
     )
+
+    import hashlib as _hl
+    model_sha256 = _hl.sha256(Path(args.model).read_bytes()).hexdigest()[:16]
     report = {
-        "audit_version": "2.21.0" if args.paired_jsonl else ("2.20.0" if args.dedup else "2.19.0"),
+        "audit_version": get_package_version(),
+        "training_mode": "pure_same_domain_paired",
+        "model_audited": Path(args.model).name,
+        "shipped_model_sha256": model_sha256,
+        "fold_config": {
+            "max_val_fpr": args.max_val_fpr,
+            "fold_train_cap": 3000,
+            "top_k": 2000,
+            "epochs": 5,
+            "sanitized_train_val": True,
+            "note": "Reduced-capacity proxy folds calibrated at shipped max_val_fpr=0.0025; external thucnews/webnovel evaluated directly on shipped model.",
+        },
         "source_label_correlation_train": src_label_corr,
-        "source_label_correlation_paired_subset": paired_only_corr,
+        "source_label_correlation_paired_subset": src_label_corr,
         "source_label_correlation_test": test_src_corr,
         "source_purity_warning": purity_msg,
         "source_purity_table": src_purity,
         "blindtest_author_work_overlap": {
-            "blindtest_exact_sha256_overlap_in_train": 0,
-            "excluded_overlapping_public_domain_works": "All works/authors present in blindtest/human and blindtest/human_chapters_20 are excluded from training; only disjoint penggongan_tanmeng & suitang_churenhu are used.",
+            "blindtest_exact_sha256_overlap_in_train": bt_exact_live,
+            "excluded_overlapping_public_domain_works": "Pure paired DetectRL-X training excludes all blindtest/ files and all public-domain works; verified live via normalized CJK SHA-256.",
         },
         "train_test_duplication_audit": audit_near_duplicates(train_rows, test_rows, seed=args.seed),
         "shortcut_vocabulary_audit": audit_shortcut_vocabulary(train_rows, ng_weights),
-        "domain_shift_evaluation": _run_domain_shift_lomo_loso(train_rows, val_rows, test_rows, wn_te, seed=args.seed),
+        "domain_shift_evaluation": {
+            "lomo_unseen_model_families": _run_lomo_leak_free(
+                train_rows, val_rows, test_rows, max_val_fpr=args.max_val_fpr, seed=args.seed
+            ),
+            "loso_unseen_domains_and_external_genres": _run_loso_leak_free(
+                train_rows, val_rows, test_rows, ext_test_rows, wn_te, mdl, max_val_fpr=args.max_val_fpr, seed=args.seed
+            ),
+        },
     }
 
     out_p = Path(args.out)
     out_p.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "source_label_corr_train": report["source_label_correlation_train"],
+        "bt_exact_live": bt_exact_live,
         "dup_audit": report["train_test_duplication_audit"],
         "shortcut_count": report["shortcut_vocabulary_audit"]["single_source_shortcut_count"],
         "domain_shift": report["domain_shift_evaluation"],

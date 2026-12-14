@@ -472,6 +472,236 @@
           "words": 107
         }
       ]
+    },
+    {
+      "slug": "21_cao_xueqin",
+      "skill": "sepia-cao-xueqin",
+      "author": "曹雪芹",
+      "work": "《红楼梦》（前八十回）",
+      "status": "verified_pd",
+      "language": "zh",
+      "translator": "原著中文（曹雪芹，清乾隆年间）",
+      "excerpts": [
+        {
+          "file": "corpus/21_cao_xueqin/ex01.txt",
+          "chapter": "《红楼梦·第三回》",
+          "source_url": "https://zh.wikisource.org/wiki/%E7%B4%85%E6%A8%93%E5%A4%A2/%E7%AC%AC003%E5%9B%9E",
+          "chars": 345,
+          "words": 345
+        },
+        {
+          "file": "corpus/21_cao_xueqin/ex02.txt",
+          "chapter": "《红楼梦·第六回》",
+          "source_url": "https://zh.wikisource.org/wiki/%E7%B4%85%E6%A8%93%E5%A4%A2/%E7%AC%AC006%E5%9B%9E",
+          "chars": 353,
+          "words": 353
+        },
+        {
+          "file": "corpus/21_cao_xueqin/ex03.txt",
+          "chapter": "《红楼梦·第四十回》",
+          "source_url": "https://zh.wikisource.org/wiki/%E7%B4%85%E6%A8%93%E5%A4%A2/%E7%AC%AC040%E5%9B%9E",
+          "chars": 336,
+          "words": 336
+        }
+      ]
+    },
+    {
+      "slug": "22_eileen_chang",
+      "skill": "sepia-eileen-chang",
+      "author": "张爱玲",
+      "work": "《倾城之恋》《金锁记》",
+      "status": "in_copyright_technique_only",
+      "language": "zh",
+      "translator": "版权期内，仅技法指纹（无原著节选）",
+      "excerpts": []
+    },
+    {
+      "slug": "23_lao_she",
+      "skill": "sepia-lao-she",
+      "author": "老舍",
+      "work": "《骆驼祥子》《茶馆》",
+      "status": "in_copyright_technique_only",
+      "language": "zh",
+      "translator": "版权期内，仅技法指纹（无原著节选）",
+      "excerpts": []
+    },
+    {
+      "slug": "24_edgar_allan_poe",
+      "skill": "sepia-edgar-allan-poe",
+      "author": "爱伦·坡",
+      "work": "《泄密的心》《厄舍府的倒塌》",
+      "status": "verified_pd",
+      "language": "en",
+      "translator": "英文原著（Edgar Allan Poe, Project Gutenberg #2148）",
+      "excerpts": [
+        {
+          "file": "corpus/24_edgar_allan_poe/ex01.txt",
+          "chapter": "The Tell-Tale Heart",
+          "source_url": "https://www.gutenberg.org/ebooks/2148",
+          "chars": 1019,
+          "words": 199
+        },
+        {
+          "file": "corpus/24_edgar_allan_poe/ex02.txt",
+          "chapter": "The Fall of the House of Usher",
+          "source_url": "https://www.gutenberg.org/ebooks/2148",
+          "chars": 1353,
+          "words": 227
+        },
+        {
+          "file": "corpus/24_edgar_allan_poe/ex03.txt",
+          "chapter": "The Black Cat",
+          "source_url": "https://www.gutenberg.org/ebooks/2148",
+          "chars": 1139,
+          "words": 195
+        }
+      ]
+    },
+    {
+      "slug": "25_agatha_christie",
+      "skill": "sepia-agatha-christie",
+      "author": "阿加莎·克里斯蒂",
+      "work": "《罗杰疑案》《无人生还》",
+      "status": "in_copyright_technique_only",
+      "language": "en",
+      "translator": "版权期内，仅技法指纹（无原著节选）",
+      "excerpts": []
+    },
+    {
+      "slug": "26_osamu_dazai",
+      "skill": "sepia-osamu-dazai",
+      "author": "太宰治",
+      "work": "《人间失格》《斜阳》",
+      "status": "verified_pd",
+      "language": "ja",
+      "translator": "日文原著（太宰治，1948，青空文库）",
+      "excerpts": [
+        {
+          "file": "corpus/26_osamu_dazai/ex01.txt",
+          "chapter": "《人間失格·第一の手記》",
+          "source_url": "https://www.aozora.gr.jp/cards/000035/files/301_14912.html",
+          "chars": 370,
+          "words": 370
+        },
+        {
+          "file": "corpus/26_osamu_dazai/ex02.txt",
+          "chapter": "《人間失格·第一の手記（道化）》",
+          "source_url": "https://www.aozora.gr.jp/cards/000035/files/301_14912.html",
+          "chars": 345,
+          "words": 345
+        },
+        {
+          "file": "corpus/26_osamu_dazai/ex03.txt",
+          "chapter": "《人間失格·第三の手記》",
+          "source_url": "https://www.aozora.gr.jp/cards/000035/files/301_14912.html",
+          "chars": 331,
+          "words": 331
+        }
+      ]
+    },
+    {
+      "slug": "27_ryunosuke_akutagawa",
+      "skill": "sepia-ryunosuke-akutagawa",
+      "author": "芥川龙之介",
+      "work": "《竹林中》《罗生门》",
+      "status": "verified_pd",
+      "language": "ja",
+      "translator": "日文原著（芥川龙之介，青空文库）",
+      "excerpts": [
+        {
+          "file": "corpus/27_ryunosuke_akutagawa/ex01.txt",
+          "chapter": "《藪の中·木樵りの物語》",
+          "source_url": "https://www.aozora.gr.jp/cards/000879/files/179_15255.html",
+          "chars": 352,
+          "words": 352
+        },
+        {
+          "file": "corpus/27_ryunosuke_akutagawa/ex02.txt",
+          "chapter": "《藪の中·多襄丸の白状》",
+          "source_url": "https://www.aozora.gr.jp/cards/000879/files/179_15255.html",
+          "chars": 351,
+          "words": 351
+        },
+        {
+          "file": "corpus/27_ryunosuke_akutagawa/ex03.txt",
+          "chapter": "《羅生門》",
+          "source_url": "https://www.aozora.gr.jp/cards/000879/files/127_15260.html",
+          "chars": 341,
+          "words": 341
+        }
+      ]
+    },
+    {
+      "slug": "28_raymond_chandler",
+      "skill": "sepia-raymond-chandler",
+      "author": "雷蒙德·钱德勒",
+      "work": "《漫长的告别》《长眠不醒》",
+      "status": "in_copyright_technique_only",
+      "language": "en",
+      "translator": "版权期内，仅技法指纹（无原著节选）",
+      "excerpts": []
+    },
+    {
+      "slug": "29_gu_long",
+      "skill": "sepia-gu-long",
+      "author": "古龙",
+      "work": "《多情剑客无情剑》《陆小凤传奇》",
+      "status": "in_copyright_technique_only",
+      "language": "zh",
+      "translator": "版权期内，仅技法指纹（无原著节选）",
+      "excerpts": []
+    },
+    {
+      "slug": "30_ray_bradbury",
+      "skill": "sepia-ray-bradbury",
+      "author": "雷·布拉德伯里",
+      "work": "《火星编年史》《华氏451》",
+      "status": "in_copyright_technique_only",
+      "language": "en",
+      "translator": "版权期内，仅技法指纹（无原著节选）",
+      "excerpts": []
+    },
+    {
+      "slug": "31_italo_calvino",
+      "skill": "sepia-italo-calvino",
+      "author": "伊塔洛·卡尔维诺",
+      "work": "《看不见的城市》《树上的男爵》",
+      "status": "in_copyright_technique_only",
+      "language": "it",
+      "translator": "版权期内，仅技法指纹（无原著节选）",
+      "excerpts": []
+    },
+    {
+      "slug": "32_xiao_hong",
+      "skill": "sepia-xiao-hong",
+      "author": "萧红",
+      "work": "《呼兰河传》《生死场》",
+      "status": "verified_pd",
+      "language": "zh",
+      "translator": "原著中文（萧红，1940，中文维基文库）",
+      "excerpts": [
+        {
+          "file": "corpus/32_xiao_hong/ex01.txt",
+          "chapter": "《呼兰河传·第一章（一）》",
+          "source_url": "https://zh.wikisource.org/wiki/%E5%91%BC%E8%98%AD%E6%B2%B3%E5%82%B3/%E7%AC%AC%E4%B8%80%E7%AB%A0",
+          "chars": 334,
+          "words": 334
+        },
+        {
+          "file": "corpus/32_xiao_hong/ex02.txt",
+          "chapter": "《呼兰河传·第一章（三）》",
+          "source_url": "https://zh.wikisource.org/wiki/%E5%91%BC%E8%98%AD%E6%B2%B3%E5%82%B3/%E7%AC%AC%E4%B8%80%E7%AB%A0",
+          "chars": 353,
+          "words": 353
+        },
+        {
+          "file": "corpus/32_xiao_hong/ex03.txt",
+          "chapter": "《呼兰河传·第一章（五）》",
+          "source_url": "https://zh.wikisource.org/wiki/%E5%91%BC%E8%98%AD%E6%B2%B3%E5%82%B3/%E7%AC%AC%E4%B8%80%E7%AB%A0",
+          "chars": 356,
+          "words": 356
+        }
+      ]
     }
   ]
 }

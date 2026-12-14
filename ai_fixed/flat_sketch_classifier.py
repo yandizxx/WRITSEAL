@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Layer 1.5 v3.0 Lightweight Explainable Statistical & Sparse Char-Ngram Classifier (WRITSEAL v2.20.0).
+"""Layer 1.5 v3.3 Lightweight Explainable Statistical & Sparse Char-Ngram Classifier (WRITSEAL v2.22.0).
 
 Architecture Transparency (v3.0):
   - When `ngram_model` is present with `stylo_blend == 0.0` (bundled default), the final
@@ -29,14 +29,18 @@ import math
 import re
 import zlib
 from collections import Counter
+from collections.abc import Mapping
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 if __package__:
     from . import style_profile
+    from .chapter_discovery import ensure_no_symlink_in_path
     from .config_loader import get_package_version
 else:
     import style_profile  # type: ignore
+    from chapter_discovery import ensure_no_symlink_in_path  # type: ignore
     from config_loader import get_package_version  # type: ignore
 
 CLASSIFIER_SCHEMA_VERSION: str = "2.0"
@@ -115,15 +119,18 @@ def _coeff_var(vals: Sequence[int]) -> float:
     return math.sqrt(var) / mean
 
 
+_PARA_SPLIT_RE = re.compile(r"\n\s*\n|\n")
+
+
 def extract_char_ngrams(text: str) -> Set[str]:
     """Extract unique Chinese character 2-grams and 3-grams (zero external dependencies)."""
     zh = "".join(_ZH_CHAR_RE.findall(text or ""))
     n = len(zh)
-    ngs: Set[str] = set()
-    for i in range(n - 1):
-        ngs.add(zh[i:i + 2])
-    for i in range(n - 2):
-        ngs.add(zh[i:i + 3])
+    if n < 2:
+        return set()
+    ngs = {zh[i:i + 2] for i in range(n - 1)}
+    if n >= 3:
+        ngs.update(zh[i:i + 3] for i in range(n - 2))
     return ngs
 
 
@@ -139,7 +146,8 @@ def _score_ngram_model(text: str, ngram_model: Dict[str, Any]) -> Tuple[float, L
             matched.append((ng, float(w)))
     if not matched:
         return bias, []
-    logit = bias + sum(w for _, w in matched) / math.sqrt(float(len(matched)))
+    denom = float(max(len(matched), min(len(ngs), 20)))
+    logit = bias + sum(w for _, w in matched) / math.sqrt(denom)
     pos_cues = sorted(((ng, round(w, 3)) for ng, w in matched if w > 0.0), key=lambda x: x[1], reverse=True)
     return logit, pos_cues[:8]
 
@@ -288,21 +296,51 @@ def fit_logistic_model(
     }
 
 
+def _reject_non_finite_json(constant: str) -> Any:
+    raise ValueError(f"Layer 1.5 模型 JSON 包含非法浮点常量: {constant}")
+
+
+def _freeze_model_nested(data: Dict[str, Any]) -> Dict[str, Any]:
+    """Return a top-level dict whose nested weight mappings and feature_names are immutable."""
+    frozen: Dict[str, Any] = dict(data)
+    if isinstance(frozen.get("feature_names"), list):
+        frozen["feature_names"] = tuple(frozen["feature_names"])
+    for k in ("feature_means", "feature_stds", "weights"):
+        if isinstance(frozen.get(k), dict):
+            frozen[k] = MappingProxyType(dict(frozen[k]))
+    if isinstance(frozen.get("ngram_model"), dict):
+        ng = dict(frozen["ngram_model"])
+        if isinstance(ng.get("weights"), dict):
+            ng["weights"] = MappingProxyType(dict(ng["weights"]))
+        frozen["ngram_model"] = MappingProxyType(ng)
+    return frozen
+
+
 def load_model(model_path: Optional[Path] = None) -> Dict[str, Any]:
-    """Load offline-calibrated Layer 1.5 weights from bundled JSON."""
+    """Load offline-calibrated Layer 1.5 weights from bundled JSON with symlink, finiteness & immutability defense."""
     global _CACHED_MODEL
     if model_path is None and _CACHED_MODEL is not None:
-        return _CACHED_MODEL
+        return dict(_CACHED_MODEL)
     path = Path(model_path) if model_path is not None else DEFAULT_MODEL_PATH
+    ensure_no_symlink_in_path(path)
     if not path.is_file():
         raise FileNotFoundError(f"Layer 1.5 统计白描模型文件不存在: {path}")
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_non_finite_json)
+    if not isinstance(data, dict):
+        raise ValueError("Layer 1.5 模型 JSON 顶层必须为对象。")
     for req in ("feature_names", "feature_means", "feature_stds", "weights", "bias", "threshold"):
         if req not in data:
             raise ValueError(f"Layer 1.5 模型缺少必要字段: {req}")
+    fnames = data["feature_names"]
+    if not isinstance(fnames, list):
+        raise ValueError("Layer 1.5 模型 feature_names 必须为列表。")
+    for k in ("feature_means", "feature_stds", "weights"):
+        if not isinstance(data[k], dict) or any(fn not in data[k] for fn in fnames):
+            raise ValueError(f"Layer 1.5 模型 {k} 缺少 feature_names 对应键。")
+    frozen = _freeze_model_nested(data)
     if model_path is None:
-        _CACHED_MODEL = data
-    return data
+        _CACHED_MODEL = frozen
+    return dict(frozen)
 
 
 def _compute_stylo_logit(
@@ -335,31 +373,49 @@ def _compute_stylo_logit(
 def _format_drivers_zh(
     contribs: Sequence[Dict[str, Any]],
     top_ng_cues: Sequence[Tuple[str, float]],
+    stylo_included: bool = True,
 ) -> str:
     parts: List[str] = []
     if top_ng_cues:
         ng_str = "、".join(f"「{ng}」(+{w:.2f})" for ng, w in top_ng_cues[:4])
         parts.append(f"高频 AI 语篇特征词：{ng_str}")
-    pos_drivers = sorted((c for c in contribs if c["contribution"] > 0), key=lambda x: x["contribution"], reverse=True)
-    if pos_drivers:
-        top_str = "；".join(
-            f"{d['label_zh']}={d['value']} (z={d['z_score']:+.2f}, +{d['contribution']:.2f})"
-            for d in pos_drivers[:3]
-        )
-        parts.append(top_str)
+    if stylo_included:
+        pos_drivers = sorted((c for c in contribs if c["contribution"] > 0), key=lambda x: x["contribution"], reverse=True)
+        if pos_drivers:
+            top_str = "；".join(
+                f"{d['label_zh']}={d['value']} (z={d['z_score']:+.2f}, +{d['contribution']:.2f})"
+                for d in pos_drivers[:3]
+            )
+            parts.append(top_str)
     if parts:
         return "Layer 1.5 主要 AI 倾向驱动：" + " | ".join(parts)
-    return "各项统计节奏与语篇特征均偏向真人写作分布。"
+    return "Layer 1.5 语篇特征分布偏向真人写作（19 维统计特征仅作辅助诊断）。"
 
 
 def score_flat_sketch(
     text: str,
     model: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Score Chinese prose with Layer 1.5 v3.0 explainable statistical + sparse n-gram model (advisory-only)."""
+    """Score Chinese prose with Layer 1.5 v3.3 explainable statistical + sparse n-gram model (advisory-only)."""
     mdl = model if model is not None else load_model()
     min_chars = int(mdl.get("min_chars", DEFAULT_MIN_CHARS))
     cjk_chars, feats = extract_statistical_features(text)
+    thr = float(mdl["threshold"])
+    elev = float(mdl.get("elevated_threshold", max(thr - 0.18, 0.35)))
+    ngram_mdl = mdl.get("ngram_model")
+    using_ngram = isinstance(ngram_mdl, Mapping) and bool(ngram_mdl.get("weights"))
+    stylo_blend = float(ngram_mdl.get("stylo_blend", 0.0)) if using_ngram else 1.0
+    psych_boost_cfg = float(ngram_mdl.get("psych_wrap_boost", 0.0)) if using_ngram else 0.0
+    scoring_arch = {
+        "probability_driver": (
+            "sparse_char_2_3_gram_l2_logistic"
+            if (using_ngram and psych_boost_cfg == 0.0 and stylo_blend == 0.0)
+            else ("sparse_char_2_3_gram_l2_logistic+bounded_psych_wrap_prior" if using_ngram else "stylo_19_l2_logistic")
+        ),
+        "stylo_19_included_in_probability": (not using_ngram) or (stylo_blend != 0.0),
+        "stylo_19_role": "diagnostic_and_explanation_only" if (using_ngram and stylo_blend == 0.0) else "direct_probability_feature",
+        "psych_wrap_boost": psych_boost_cfg,
+    }
     if cjk_chars < min_chars:
         return {
             "schema_version": CLASSIFIER_SCHEMA_VERSION,
@@ -367,37 +423,30 @@ def score_flat_sketch(
             "cjk_chars": cjk_chars,
             "min_chars": min_chars,
             "probability": None,
-            "threshold": float(mdl["threshold"]),
+            "threshold": thr,
+            "elevated_threshold": elev,
             "band": "insufficient_length",
             "triggered": False,
             "feature_values": feats,
             "feature_contributions": [],
             "top_ai_ngrams": [],
-            "top_drivers_zh": f"正文字数 {cjk_chars} < {min_chars}，Layer 1.5 统计白描模型暂不判分。",
+            "scoring_architecture": scoring_arch,
+            "top_drivers_zh": f"正文字数 {cjk_chars} < {min_chars}，Layer 1.5 模型暂不判分。",
         }
 
     stylo_logit, contribs = _compute_stylo_logit(feats, mdl)
-    ngram_mdl = mdl.get("ngram_model")
     top_ng_cues: List[Tuple[str, float]] = []
-    using_ngram = isinstance(ngram_mdl, dict) and bool(ngram_mdl.get("weights"))
-    stylo_blend = float(ngram_mdl.get("stylo_blend", 0.0)) if using_ngram else 1.0
+    boost_term = 0.0
     if using_ngram:
         ng_logit, top_ng_cues = _score_ngram_model(text, ngram_mdl)
-        psych_boost = float(ngram_mdl.get("psych_wrap_boost", 0.0))
         psych_val = float(feats.get("psych_wrap_density", 0.0))
-        boost_term = min(2.5, psych_boost * psych_val) if (psych_boost > 0.0 and psych_val >= 2.0) else 0.0
+        boost_term = min(2.5, psych_boost_cfg * psych_val) if (psych_boost_cfg > 0.0 and psych_val >= 2.0) else 0.0
         final_logit = ng_logit + stylo_blend * stylo_logit + boost_term
     else:
         final_logit = stylo_logit
-    scoring_arch = {
-        "probability_driver": "sparse_char_2_3_gram_l2_logistic+bounded_psych_wrap_prior" if using_ngram else "stylo_19_l2_logistic",
-        "stylo_19_included_in_probability": (not using_ngram) or (stylo_blend != 0.0),
-        "stylo_19_role": "diagnostic_and_explanation_only" if (using_ngram and stylo_blend == 0.0) else "direct_probability_feature",
-    }
+    scoring_arch["psych_wrap_boost_applied"] = round(boost_term, 4)
 
     prob = round(_sigmoid(final_logit), 4)
-    thr = float(mdl["threshold"])
-    elev = float(mdl.get("elevated_threshold", max(thr - 0.18, 0.35)))
     if prob >= thr:
         band, triggered = "flat_ai_risk", True
     elif prob >= elev:
@@ -419,7 +468,7 @@ def score_flat_sketch(
         "feature_contributions": sorted(contribs, key=lambda x: abs(x["contribution"]), reverse=True),
         "top_ai_ngrams": [{"ngram": ng, "weight": w} for ng, w in top_ng_cues[:6]],
         "scoring_architecture": scoring_arch,
-        "top_drivers_zh": _format_drivers_zh(contribs, top_ng_cues),
+        "top_drivers_zh": _format_drivers_zh(contribs, top_ng_cues, stylo_included=bool(scoring_arch["stylo_19_included_in_probability"])),
     }
 
 
@@ -430,36 +479,76 @@ def scan_paragraph_hotspots(
     max_hotspots: int = 5,
 ) -> List[Dict[str, Any]]:
     """Pinpoint high-AI-risk paragraphs/windows inside long chapters for surgical revision."""
+    if max_hotspots <= 0:
+        return []
     mdl = model if model is not None else load_model()
-    raw_paras = [p.strip() for p in re.split(r"\n\s*\n|\n", text or "") if p.strip()]
-    windows: List[Tuple[int, str]] = []
+    min_chars = int(mdl.get("min_chars", DEFAULT_MIN_CHARS))
+    eff_min_para = max(int(min_para_chars), min_chars)
+    raw_paras = [p.strip() for p in _PARA_SPLIT_RE.split(text or "") if p.strip()]
+    windows: List[Tuple[int, str, int]] = []
     buf: List[str] = []
+    buf_cjk = 0
     start_idx = 1
     for idx, para in enumerate(raw_paras, 1):
         if not buf:
             start_idx = idx
         buf.append(para)
-        merged = "\n".join(buf)
-        if len(_ZH_CHAR_RE.findall(merged)) >= min_para_chars:
-            windows.append((start_idx, merged))
+        buf_cjk += len(_ZH_CHAR_RE.findall(para))
+        if buf_cjk >= eff_min_para:
+            windows.append((start_idx, "\n".join(buf), buf_cjk))
             buf = []
-    if buf and len(_ZH_CHAR_RE.findall("\n".join(buf))) >= min_para_chars:
-        windows.append((start_idx, "\n".join(buf)))
+            buf_cjk = 0
+    if buf:
+        if windows:
+            prev_idx, prev_chunk, prev_cjk = windows[-1]
+            windows[-1] = (prev_idx, prev_chunk + "\n" + "\n".join(buf), prev_cjk + buf_cjk)
+        elif buf_cjk >= min_chars:
+            windows.append((start_idx, "\n".join(buf), buf_cjk))
+
+    thr = float(mdl.get("threshold", 0.60))
+    elev = float(mdl.get("elevated_threshold", max(thr - 0.18, 0.35)))
+    ng_mdl = mdl.get("ngram_model")
+    pure_ngram = (
+        isinstance(ng_mdl, Mapping)
+        and bool(ng_mdl.get("weights"))
+        and float(ng_mdl.get("stylo_blend", 0.0)) == 0.0
+        and float(ng_mdl.get("psych_wrap_boost", 0.0)) == 0.0
+    )
 
     hotspots: List[Dict[str, Any]] = []
-    for p_idx, chunk in windows:
-        res = score_flat_sketch(chunk, model=mdl)
-        prob = res.get("probability")
-        if prob is not None and prob >= float(mdl.get("elevated_threshold", 0.42)):
+    for p_idx, chunk, cjk_n in windows:
+        if pure_ngram:
+            if cjk_n < min_chars:
+                continue
+            ng_logit, top_ng_cues = _score_ngram_model(chunk, ng_mdl)
+            prob = round(_sigmoid(ng_logit), 4)
+            if prob < elev:
+                continue
+            triggered = prob >= thr
+            band = "flat_ai_risk" if triggered else "elevated_watch"
+            drivers = _format_drivers_zh((), top_ng_cues, stylo_included=False)
             hotspots.append({
                 "paragraph_index": p_idx,
-                "cjk_chars": res["cjk_chars"],
+                "cjk_chars": cjk_n,
                 "probability": prob,
-                "band": res["band"],
-                "triggered": res["triggered"],
-                "top_drivers_zh": res["top_drivers_zh"],
+                "band": band,
+                "triggered": triggered,
+                "top_drivers_zh": drivers,
                 "excerpt": chunk[:90] + ("……" if len(chunk) > 90 else ""),
             })
+        else:
+            res = score_flat_sketch(chunk, model=mdl)
+            prob = res.get("probability")
+            if prob is not None and prob >= elev:
+                hotspots.append({
+                    "paragraph_index": p_idx,
+                    "cjk_chars": res["cjk_chars"],
+                    "probability": prob,
+                    "band": res["band"],
+                    "triggered": res["triggered"],
+                    "top_drivers_zh": res["top_drivers_zh"],
+                    "excerpt": chunk[:90] + ("……" if len(chunk) > 90 else ""),
+                })
     hotspots.sort(key=lambda x: x["probability"], reverse=True)
     return hotspots[:max_hotspots]
 
@@ -468,7 +557,7 @@ def summarize_book_flat_sketch(
     chapters_data: Sequence[Tuple[str, str]],
     model: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Run Layer 1.5 v3.0 advisory scoring across all chapters of a manuscript."""
+    """Run Layer 1.5 v3.3 advisory scoring across all chapters of a manuscript."""
     mdl = model if model is not None else load_model()
     per_chapter: List[Dict[str, Any]] = []
     triggered_chapters: List[str] = []

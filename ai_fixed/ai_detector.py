@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""WRITSEAL Unified Multi-Layer Heuristic AI Risk Assessment Engine (`writseal detect`, v2.20.0).
+"""WRITSEAL Unified Multi-Layer Heuristic AI Risk Assessment Engine (`writseal detect`).
 
 Pure Python >= 3.10 standard library, zero external dependencies, 100% local & offline.
-Fuses three independent, transparent evidence layers into a heuristic risk assessment
-with explicit interpretation guardrails and explainable evidence:
+Fuses deterministic core checks with an optional non-blocking statistical probe and
+explicit interpretation guardrails:
   - Layer 1   : Deterministic 22-rule Core cliché density (`sepia_lint`, 0/95 human guard)
-  - Layer 1.5 : v3.0 sparse char 2/3-gram L2 logistic model (+ bounded literary cliché prior)
-                with 19 transparent stylometric/entropy features for human-readable diagnostics
+  - Layer 1.5 : Optional non-blocking v3.3 pure paired sparse char 2/3-gram L2 logistic probe
+                (`stylo_blend=0.0`, `psych_wrap_boost=0.0`; 19 features diagnostic-only)
   - Layer 2   : Optional loopback-only local Ollama/llama.cpp perplexity & burstiness
 """
 
@@ -77,11 +77,12 @@ def _fuse_layers(
         active_layers.append("layer2_local_ml")
 
     if l1_review:
-        base = max(l1_score, (l15_prob or 0.0))
+        l15_eff = l15_prob if l15_prob is not None else l1_score
+        base = max(l1_score, l15_prob if l15_prob is not None else 0.0)
         if l2_score is not None:
-            fused = min(0.99, 0.55 * base + 0.25 * (l15_prob or base) + 0.20 * l2_score)
+            fused = min(0.99, 0.55 * base + 0.25 * (l15_prob if l15_prob is not None else base) + 0.20 * l2_score)
         else:
-            fused = min(0.99, max(base, 0.70 * l1_score + 0.30 * (l15_prob or l1_score)))
+            fused = min(0.99, max(base, 0.70 * l1_score + 0.30 * l15_eff))
     elif l15_prob is not None and l2_score is not None:
         fused = (0.72 * l2_score + 0.28 * l15_prob) if l2_triggered else (0.55 * l15_prob + 0.45 * l2_score)
     elif l15_prob is not None:
@@ -122,7 +123,7 @@ def detect_ai_prose(
     backend: str = "auto",
     config_path: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Run unified Layer 1 + Layer 1.5 v2.0 (+ optional Layer 2 local-ml) AI detection."""
+    """Run unified Layer 1 + Layer 1.5 v3.3 (+ optional Layer 2 local-ml) AI detection."""
     if not isinstance(text, str) or not text.strip():
         raise ValueError("待检测文本不能为空。")
 
@@ -202,7 +203,7 @@ def _format_detect_text(res: Dict[str, Any]) -> str:
         f"=== WRITSEAL // UNIFIED AI DETECTOR ({res['version']}, schema {res['schema_version']}) ===",
         f"Verdict: {res['verdict']} ({res['verdict_label_zh']}) | RiskScore={res['ai_risk_score']:.4f} | CJK={res['cjk_chars']}",
         f"  [Layer 1   Core 22] state={l1['state']} hits={l1['hit_count']} risk={l1['risk_score']:.2f}",
-        f"  [Layer 1.5 Stat-19] prob={l15['probability']} band={l15['band']} | {l15['top_drivers_zh']}",
+        f"  [Layer 1.5 N-gram ] prob={l15['probability']} band={l15['band']} | {l15['top_drivers_zh']}",
     ]
     l2 = res.get("layer2_local_ml")
     if isinstance(l2, dict):
@@ -275,7 +276,7 @@ def cmd_detect(args: argparse.Namespace) -> int:
 def add_detect_subparser(sub: argparse._SubParsersAction) -> None:
     p = sub.add_parser(
         "detect",
-        help="Unified multi-layer AI prose detector (Layer 1 Core + Layer 1.5 19-feature Stat/zlib + optional Layer 2 local-ml + paragraph hotspots).",
+        help="Unified multi-layer AI prose detector (Layer 1 Core + Layer 1.5 sparse N-gram + optional Layer 2 local-ml + paragraph hotspots).",
     )
     grp = p.add_mutually_exclusive_group(required=True)
     grp.add_argument("--file", default=None, help="Path to a local chapter .txt/.md file.")
