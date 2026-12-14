@@ -1,5 +1,5 @@
 {
-  "_schema_version": "3.0.0",
+  "_schema_version": "3.0.1",
   "_comment": "sepia_lint 默认检测配置（v8.0.0：新增句式结构 AI 特征与 flat_sketch_max_score=15 上限）。可通过 --config <自定义JSON路径> 做局部覆盖。",
   "score_weights": {
     "cliche": 40.0,

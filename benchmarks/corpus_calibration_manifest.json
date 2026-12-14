@@ -1,8 +1,8 @@
 {
   "manifest_schema_version": "1.0",
   "generated_date": "2026-12-13",
-  "engine_version": "3.0.0",
-  "lint_config_sha256": "fc361612b4df30d04f21faebaa6b4b000780a67658f10611f0394a2cf129ba5d",
+  "engine_version": "3.0.1",
+  "lint_config_sha256": "8e0bc4c0438b3a4bb46dbfc0c8e59bb6393e605bb390b2b9832cedbc6bd1dcc3",
   "environment": {
     "python_version": "3.11.2",
     "platform": "Linux",

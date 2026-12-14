@@ -2,6 +2,11 @@
 
 仅记录已实装并交付的真实变更，不包含未落地的规划项。
 
+## [v3.0.1] - 2026-12-14
+
+### Documentation Sync (`README.md`)
+- Updated `README.md` to reflect `v3.0` Architecture Consolidation (`novel_state_core.py`, `writseal quality-report`, `writseal longform-bench`, `writseal blind-pack`/`blind-score`) and all **36** registered authors (`19` public domain + `17` `technique_only`).
+
 ## [v3.0.0] - 2026-12-14
 
 ### Architecture Consolidation (4-Layer Core & Unified Interfaces)

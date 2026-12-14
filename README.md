@@ -1,4 +1,4 @@
-# WRITSEAL (`v3.0.0`) — Model-Agnostic Fiction Quality Assurance Engine
+# WRITSEAL (`v3.0.1`) — Model-Agnostic Fiction Quality Assurance Engine
 
 > *Every unverified LLM draft is Schrödinger's cat. Only a deterministic operator collapses it.*
 >
@@ -6,7 +6,13 @@
 
 **中文定位**：**WRITSEAL（墨契）**的核心是一套**确定性结构与连贯性门禁（Deterministic Core Gate）**＋**45 套 `SKILL.md` 作家技法包 + 44 张即用指令卡**，并附带一层**可选、永不阻断的统计辅助探针（Layer 1.5 Non-Blocking Statistical Probe）**——纯 Python `>= 3.10` 标准库零依赖运行、零上传、默认只提醒不拦截（退出码 `0`）。
 
-## 一、三层质量保障架构
+## 一、v3.0 架构收敛：四层质量核心 + 统一出口
+
+- **统一小说状态核心（`ai_fixed/novel_state_core.py`）**：将 `novel_memory`、`narrative_state`、`narrative_state_v2`、`semantic_memory`、`semantic_v3` 与 `brief_compiler` 6 个模块收敛至单一编排接口 `audit_chapters_unified()` / `compile_state_brief()`，保留旧模块向后兼容导入。
+- **统一质量检测出口（`writseal quality-report` / `ai_fixed/quality_report.py`）**：输出单一 `writseal.quality_report.v3` 协议（`deterministic_errors`、`continuity_issues`、`style_deviations`、非阻断 `ai_risk_advisory`、`review_adjudication`）。
+- **30 章跨章冲突基准与双盲评测（`writseal longform-bench` / `writseal blind-pack` & `blind-score`）**：内置 30 章跨章冲突注入回归锁（干净对照组 `0` 误报，全书 Recall `1.0` vs 5 章滑动窗口 `0.25`）与零品牌泄露 6 维加权匿名双盲套件（支持 3+ 评委 Light's Kappa，严禁伪造真人标注）。
+
+### 分层能力明细
 
 1. **Layer 1 · 核心确定性门禁（`sepia-lint` / `writseal check`）**
    - 22 条核心外部化规则 + 1 条 advisory 提醒规则（唯一真源 `ai_fixed/data/lint_config.json`，单向同步至 `config/lint_config.json`），毫秒级标出明显 AI 套话、情绪宣判与 6 类句式结构套路行号。
@@ -43,7 +49,7 @@
 ## 三、核心创作资产（与磁盘 1:1 实时对齐）
 
 - **45 套 `SKILL.md` 进阶技法包**（[`03-进阶Skills完整版/`](03-进阶Skills完整版/)）：
-  - **20 位已故经典作家技法包（零在世，明标语料边界）**：12 位公版作家（鲁迅、简·奥斯汀、艾米莉·勃朗特、夏洛蒂·勃朗特、欧·亨利、王尔德、狄更斯、卡夫卡、托尔斯泰、陀思妥耶夫斯基、马克·吐温、契诃夫）+ 8 位版权期作家（仅保留公开叙事技法描述，严禁抓取原文：加缪、马尔克斯、海明威、汪曾祺、沈从文、金庸、阿西莫夫、博尔赫斯；依据见 [`corpus/COPYRIGHT_AUDIT.md`](corpus/COPYRIGHT_AUDIT.md)）。
+  - **36 位经典作家技法包（19 位公版 + 17 位版权保护 `technique_only`，零在世）**：19 位公版作家（鲁迅、曹雪芹、萧红、简·奥斯汀、艾米莉·勃朗特、夏洛蒂·勃朗特、欧·亨利、王尔德、狄更斯、卡夫卡、托尔斯泰、陀思妥耶夫斯基、马克·吐温、契诃夫、爱伦·坡、太宰治、芥川龙之介、菲茨杰拉德、弗吉尼亚·伍尔夫）+ 17 位版权保护作家（严禁抓取原文，仅保留技法约束：张爱玲、老舍、王小波、钱钟书、古龙、汪曾祺、沈从文、金庸、加缪、马尔克斯、海明威、阿西莫夫、博尔赫斯、阿加莎·克里斯蒂、雷蒙德·钱德勒、雷·布拉德伯里、伊塔洛·卡尔维诺；依据见 [`corpus/COPYRIGHT_AUDIT.md`](corpus/COPYRIGHT_AUDIT.md)）。
   - **9 套故事与语言底层工具**：总纲内功 [`story-chinese-ai-logic`](03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md) + 8 套专项工具（`story-blueprint`、`story-continuity`、`story-dialogue-voice`、`story-fresh-editor`、`story-opening-hook`、`story-review`、`story-scene-polish`、`story-short-write`）。
 - **44 张小白复制即用指令卡**（[`01-小白复制即用指令卡/`](01-小白复制即用指令卡/)）：
   - **9 张通用与审校卡**（`01`–`09`，含 [`09-独立无上下文审校卡.md`](01-小白复制即用指令卡/09-独立无上下文审校卡.md)）
@@ -58,7 +64,8 @@
 ```bash
 pip install -e .
 
-# 1. 统一三层质检流水线（Core + Ledger Memory + 可选 --evaluate-dry-run）
+# 1. v3.0 统一质量报告（Layer 1 + Style + Layer 1.5 advisory + Novel State Core）
+writseal quality-report --chapters-dir ./chapters --style 鲁迅
 writseal check --dir ./chapters --json
 writseal check --dir ./chapters --strict
 
@@ -80,7 +87,7 @@ python3 -B -m ai_fixed.semantic_memory --dir ./chapters --cache .writseal_cache.
 ```yaml
 repos:
   - repo: https://github.com/yandizxx/WRITSEAL
-    rev: v3.0.0
+    rev: v3.0.1
     hooks:
       - id: sepia-lint
 ```
@@ -148,6 +155,11 @@ writseal author-check --strict
 python3 -B -m ai_fixed.release_audit --check-tree
 python3 -B benchmark_semantic.py --check-gate
 writseal benchmark-v2 --dataset benchmarks/semantic_v2/starter_seed.jsonl --check-schema
+
+# v3.0 Architecture Consolidation: 30ch conflict-injection gate & anonymous double-blind suite
+writseal longform-bench --check-gate
+writseal blind-pack --use-builtin-demo --out-csv sheet.csv --out-md packet.md --key-out key.json
+writseal blind-score --key key.json --scores r1.csv r2.csv
 ```
 
 ### End-to-End Reproduction (`v2.24.0`)
