@@ -316,10 +316,14 @@ def cmd_polish(args: argparse.Namespace) -> int:
     print(f"输入来源: {source_label} | 完整指南: {plan['workflow_doc']}")
     print()
     print("【1. 检测定位】")
-    print(
-        f"  语言 AI 味分: {sc['total']}/100 ({sc['verdict']}) | "
-        f"四维工艺分: {sc['overall_craft']}/100 | 命中条数: {sc['total_hits']}"
-    )
+    meter = sc.get("meter") if isinstance(sc.get("meter"), dict) else {}
+    if meter.get("state") == "unscored":
+        print(f"  语言 AI 味分: 暂不判分（不足 {meter.get('min_score_chars', 200)} 字，{sc['verdict']}） | 命中条数: {sc['total_hits']}")
+    else:
+        print(
+            f"  语言 AI 味分: {sc['total']}/100 ({sc['verdict']}) | "
+            f"四维工艺分: {sc['overall_craft']}/100 | 命中条数: {sc['total_hits']}"
+        )
     if hits:
         for idx, h in enumerate(hits[:10], 1):
             print(f"  {idx}. [{h['category_cn']}] 「{h['matched']}」 -> {h['suggestion']}")
@@ -327,6 +331,8 @@ def cmd_polish(args: argparse.Namespace) -> int:
         print("  未命中硬套话规则（若需风格强化，可按下方配方润色）。")
     print()
     print("【2. 推荐配方与提示词重量（结构型必带完整指纹 / 减法型可轻量）】")
+    if getattr(args, "style", None):
+        print(f"  指定作家/流派: {args.style}（已附加双轨焦点约束）")
     print(f"  主推组合: {combo['name']}")
     for t in tiers:
         print(f"  - [{t['role']}] {t['author']} | {t['tier']} | {t['prompt_weight']} | {t['skill_path']}")

@@ -16,18 +16,34 @@ def _read(path: str) -> str:
 
 
 class TestSkillsAndABFramework(unittest.TestCase):
-    def test_01_all_28_skills_present_with_references_and_thick_story_tools(self):
+    def test_01_all_skills_present_with_references_and_negentropy_gates(self):
         skills_dir = os.path.join(ROOT, "03-进阶Skills完整版")
         skill_mds = sorted(glob.glob(os.path.join(skills_dir, "*", "SKILL.md")))
         _reg_authors = len(json.loads(_read(os.path.join(ROOT, 'ai_fixed', 'data', 'authors_config.json')))['author_profiles'])
-        self.assertEqual(len(skill_mds), _reg_authors + 9)
+        self.assertEqual(len(skill_mds), _reg_authors + 10)
         story_mds = [p for p in skill_mds if os.path.basename(os.path.dirname(p)).startswith("story-")]
-        self.assertEqual(len(story_mds), 9)
+        self.assertEqual(len(story_mds), 10)
         for p in story_mds:
-            lines = _read(p).splitlines()
-            self.assertGreaterEqual(len(lines), 80, f"{p} has only {len(lines)} lines")
+            txt = _read(p)
+            sname = os.path.basename(os.path.dirname(p))
             refs = glob.glob(os.path.join(os.path.dirname(p), "references", "*.md"))
             self.assertTrue(refs, f"{p} missing references/*.md")
+            if sname == "story-chinese-ai-logic":
+                from ai_fixed import brief_compiler
+                self.assertLessEqual(len(txt), 2200, f"{p} exceeded negentropy cap ({len(txt)} chars)")
+                self.assertIn(brief_compiler.RULE_PRECEDENCE_STACK, txt)
+                for sm_key in brief_compiler.SCENE_MODE_PROFILES:
+                    self.assertIn(f"`{sm_key}`", txt, f"SKILL.md missing scene_mode `{sm_key}`")
+                dt_path = os.path.join(os.path.dirname(p), "references", "deep_theory.md")
+                self.assertTrue(os.path.exists(dt_path))
+                dt_txt = _read(dt_path)
+                for author_name in json.loads(_read(os.path.join(ROOT, "ai_fixed", "data", "authors_config.json")))["author_profiles"]:
+                    self.assertIn(f"| **{author_name}** |", dt_txt, f"deep_theory.md missing exemption row for {author_name}")
+            else:
+                lines = txt.splitlines()
+                self.assertGreaterEqual(len(lines), 80, f"{p} has only {len(lines)} lines")
+        for sp in sorted(glob.glob(os.path.join(skills_dir, "sepia-*", "SKILL.md"))):
+            self.assertNotIn("叠加在 `story-short-write` / `story-scene-polish` 之上", _read(sp), f"{sp} has conflicting skill-stacking instruction")
 
     def test_02_ab_eval_framework_runs_and_reports_honest_live_status(self):
         res = subprocess.run(
@@ -1658,7 +1674,7 @@ class TestSkillsAndABFramework(unittest.TestCase):
         cards_dir = root / "01-小白复制即用指令卡"
         card_count = len([p for p in cards_dir.rglob("*.md") if p.name != "README.md"])
         _reg_n = len(json.loads(_read(os.path.join(ROOT, "ai_fixed", "data", "authors_config.json")))["author_profiles"])
-        self.assertEqual(skill_count, _reg_n + 9, f"Expected {_reg_n + 9} SKILL.md on disk, found {skill_count}")
+        self.assertEqual(skill_count, _reg_n + 10, f"Expected {_reg_n + 10} SKILL.md on disk, found {skill_count}")
         self.assertGreaterEqual(card_count, 28, f"Expected >=28 cards on disk, found {card_count}")
 
         readme = _read(os.path.join(ROOT, "README.md"))

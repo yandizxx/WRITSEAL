@@ -157,5 +157,90 @@ class TestBriefCompiler(unittest.TestCase):
             self.assertNotIn("陆沉舟", sc["prompt_markdown"])
 
 
+    def test_06_scene_mode_style_dial_precedence_and_budget(self):
+        from ai_fixed import novel_state_core
+
+        with tempfile.TemporaryDirectory() as td:
+            ch_dir = self._make_sample_chapters(Path(td))
+            b_trans = brief_compiler.compile_prewrite_brief(
+                str(ch_dir), next_chapter=3, style="鲁迅", scene_mode="transition"
+            )
+            self.assertEqual(b_trans["style_lock"]["scene_mode"]["mode"], "transition")
+            self.assertEqual(b_trans["style_lock"]["scene_mode"]["style_intensity"], "20%")
+            md_trans = b_trans["prompt_markdown"]
+            self.assertIn(brief_compiler.RULE_PRECEDENCE_STACK, md_trans)
+            self.assertIn("过渡场严禁强行硬拗比喻", md_trans)
+            self.assertNotIn("核心抓手", md_trans)
+            self.assertLessEqual(md_trans.count("  - 约束："), 1)
+
+            b_climax = brief_compiler.compile_prewrite_brief(
+                str(ch_dir), next_chapter=3, style="鲁迅", scene_mode="climax"
+            )
+            self.assertEqual(b_climax["style_lock"]["scene_mode"]["style_intensity"], "80%")
+            self.assertIn("核心抓手", b_climax["prompt_markdown"])
+            self.assertLessEqual(b_climax["prompt_markdown"].count("  - 约束："), 3)
+
+            # Force 600-char truncation and verify author_profile is NEVER dropped
+            oversized_lock = {
+                "core_rule_count": 22,
+                "precedence_stack": brief_compiler.RULE_PRECEDENCE_STACK,
+                "scene_mode": brief_compiler.SCENE_MODE_PROFILES["climax"],
+                "author_profile": {
+                    "sample_count": 5, "sentence_length_cv": 0.62, "sentence_length_entropy": 2.4,
+                    "dialogue_ratio": 0.35, "sensory_density": 0.18, "narrator_explanation_ratio": 0.05, "lexical_diversity": 0.71,
+                },
+                "style_guidance": {
+                    "requested": "自定义", "label": "长测试",
+                    "focus": "甲" * 80,
+                    "checklist": ["乙" * 70, "丙" * 70, "丁" * 70],
+                },
+            }
+            rendered_lines = brief_compiler._render_style_section(oversized_lock)
+            rendered_str = "\n".join(rendered_lines)
+            self.assertLessEqual(len(rendered_str), brief_compiler.MAX_STYLE_SECTION_CHARS)
+            self.assertIn("6D 作者文风基线", rendered_str)
+            self.assertLess(rendered_str.count("  - 约束："), 3)
+
+            # novel_state_core.compile_state_brief pass-through
+            b_core = novel_state_core.compile_state_brief(ch_dir, next_chapter=3, style="鲁迅", scene_mode="dialogue")
+            self.assertEqual(b_core["style_lock"]["scene_mode"]["mode"], "dialogue")
+
+            # CLI valid + invalid + empty scene-mode
+            buf_ok = io.StringIO()
+            with contextlib.redirect_stdout(buf_ok):
+                rc_ok = pipeline.main(["brief", "--dir", str(ch_dir), "--next-chapter", "3", "--scene-mode", "transition"])
+            self.assertEqual(rc_ok, 0)
+            self.assertIn("过渡/交代场", buf_ok.getvalue())
+
+            for bad_mode in ("invalid_mode", ""):
+                err_buf = io.StringIO()
+                with contextlib.redirect_stderr(err_buf):
+                    rc_bad = pipeline.main(["brief", "--dir", str(ch_dir), "--next-chapter", "3", "--scene-mode", bad_mode])
+                self.assertEqual(rc_bad, 2)
+                self.assertIn("scene_mode", err_buf.getvalue())
+
+            # MCP valid + malformed types must NEVER crash
+            call_resp = mcp_server.handle_jsonrpc_message({
+                "jsonrpc": "2.0", "id": 12, "method": "tools/call",
+                "params": {"name": "writseal_brief", "arguments": {"dir": str(ch_dir), "next_chapter": 3, "style": "鲁迅", "scene_mode": "action"}},
+            })
+            self.assertFalse(call_resp["result"]["isError"])
+            self.assertEqual(call_resp["result"]["structuredContent"]["style_lock"]["scene_mode"]["mode"], "action")
+
+            for idx_b, bad_args in enumerate([
+                {"dir": str(ch_dir), "focus": 123},
+                {"dir": str(ch_dir), "style": 123},
+                {"dir": str(ch_dir), "next_chapter": True},
+                {"dir": str(ch_dir), "unreliable_chapters": "1,2"},
+                {"dir": str(ch_dir), "scene_mode": ""},
+                {"dir": str(ch_dir), "scene_mode": "bogus"},
+            ], 20):
+                bad_resp = mcp_server.handle_jsonrpc_message({
+                    "jsonrpc": "2.0", "id": idx_b, "method": "tools/call",
+                    "params": {"name": "writseal_brief", "arguments": bad_args},
+                })
+                self.assertTrue(bad_resp["result"]["isError"], f"Expected isError for {bad_args}")
+
+
 if __name__ == "__main__":
     unittest.main()

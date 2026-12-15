@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WRITSEAL Pre-Write Context Compiler (`writseal brief`, v2.15.0).
+"""WRITSEAL Pre-Write Context Compiler (`writseal brief`, v3.2.6).
 
 Pure Python >= 3.10 standard library, zero external dependencies, 100% local & offline.
 Compiles a deterministic, zero-future-leakage pre-write context brief for Chapter N
@@ -18,9 +18,6 @@ from typing import Any, Dict, List, Optional, Tuple
 
 if __package__:
     from . import (
-        narrative_state,
-        narrative_state_v2,
-        novel_memory,
         semantic_memory,
         sepia_lint,
         style_profile,
@@ -28,9 +25,6 @@ if __package__:
     from .chapter_discovery import discover_chapters, ensure_no_symlink_in_path, read_chapter_text
     from .config_loader import ConfigValidationError, get_package_version
 else:
-    import narrative_state  # type: ignore
-    import narrative_state_v2  # type: ignore
-    import novel_memory  # type: ignore
     import semantic_memory  # type: ignore
     import sepia_lint  # type: ignore
     import style_profile  # type: ignore
@@ -39,6 +33,59 @@ else:
 
 BRIEF_SCHEMA_VERSION = "1.0"
 DEFAULT_TAIL_CHARS = 240
+DEFAULT_SCENE_MODE = "balanced"
+MAX_STYLE_SECTION_CHARS = 600
+RULE_PRECEDENCE_STACK = "剧情推进与结构完整 > 连续性硬禁区 > 人物对话自然 > 去 AI 套话 > 大师修辞"
+SCENE_MODE_PROFILES: Dict[str, Dict[str, Any]] = {
+    "balanced": {
+        "mode": "balanced",
+        "label": "平衡默认",
+        "style_intensity": "50%",
+        "max_checklist_items": 3,
+        "restraint_rule": "常规节拍保持自然流畅，避免每句炫技；仅在情绪转折处适度使用指定文风。",
+    },
+    "transition": {
+        "mode": "transition",
+        "label": "过渡/交代场",
+        "style_intensity": "20%",
+        "max_checklist_items": 1,
+        "restraint_rule": "过渡场严禁强行硬拗比喻、刻意断行或高浓度抒情；只保叙事顺滑、信息清晰与零 AI 套话。",
+    },
+    "dialogue": {
+        "mode": "dialogue",
+        "label": "对白/博弈场",
+        "style_intensity": "50%",
+        "max_checklist_items": 2,
+        "restraint_rule": "以人物口语腔调与潜台词为主，叙述退后；禁止在对话间隙堆砌冗长心理剖析。",
+    },
+    "action": {
+        "mode": "action",
+        "label": "动作/冲突场",
+        "style_intensity": "40%",
+        "max_checklist_items": 2,
+        "restraint_rule": "短句与具体动词推进物理动作，禁止慢节奏感官堆砌与大段抽象心理独白。",
+    },
+    "climax": {
+        "mode": "climax",
+        "label": "情绪爆点/高光场",
+        "style_intensity": "80%",
+        "max_checklist_items": 3,
+        "restraint_rule": "允许在 1–2 个核心节拍释放大师标志性笔法与意象，打完即收，不拖泥带水。",
+    },
+}
+
+
+def _resolve_scene_mode(scene_mode: Optional[str]) -> Dict[str, Any]:
+    if scene_mode is None:
+        return dict(SCENE_MODE_PROFILES[DEFAULT_SCENE_MODE])
+    if not isinstance(scene_mode, str) or not scene_mode.strip():
+        allowed = ", ".join(SCENE_MODE_PROFILES)
+        raise ValueError(f"scene_mode 必须为非空字符串且仅支持 {allowed}，实际为: {scene_mode!r}")
+    key = scene_mode.strip().lower()
+    if key not in SCENE_MODE_PROFILES:
+        allowed = ", ".join(SCENE_MODE_PROFILES)
+        raise ValueError(f"scene_mode 仅支持 {allowed}，实际为: {scene_mode!r}")
+    return dict(SCENE_MODE_PROFILES[key])
 
 
 def _parse_unreliable_arg(raw: Optional[str]) -> Optional[List[int]]:
@@ -59,11 +106,15 @@ def _parse_unreliable_arg(raw: Optional[str]) -> Optional[List[int]]:
 def _build_style_lock(
     author_profile_path: Optional[str],
     style: Optional[str],
+    scene_mode: Optional[str] = None,
 ) -> Dict[str, Any]:
     cfg = sepia_lint.load_runtime_config(None)
     core_rules = getattr(cfg, "rule_patterns", None) or getattr(cfg, "core_rules", None) or getattr(cfg, "rules", None) or []
+    scene_profile = _resolve_scene_mode(scene_mode)
     lock: Dict[str, Any] = {
         "core_rule_count": len(core_rules),
+        "precedence_stack": RULE_PRECEDENCE_STACK,
+        "scene_mode": scene_profile,
         "style_guidance": None,
         "author_profile": None,
     }
@@ -115,26 +166,38 @@ def _collect_memory_highlights(mem: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _render_style_section(style_lock: Dict[str, Any]) -> List[str]:
+    sm = style_lock.get("scene_mode") if isinstance(style_lock.get("scene_mode"), dict) else SCENE_MODE_PROFILES[DEFAULT_SCENE_MODE]
+    max_items = int(sm.get("max_checklist_items", 3))
     lines = ["## 4. 文风锁定与去 AI 味护栏"]
-    lines.append(f"- 核心确定性门禁：{style_lock.get('core_rule_count', 22)} 条高频 AI 套话规则（写后请运行 `writseal check` 验收）。")
+    lines.append(f"- 冲突裁决优先级：{style_lock.get('precedence_stack') or RULE_PRECEDENCE_STACK}")
+    lines.append(f"- 场景浓度阀：`{sm.get('mode', DEFAULT_SCENE_MODE)}`（{sm.get('label', '平衡默认')} · 浓度 {sm.get('style_intensity', '50%')}）— {sm.get('restraint_rule', '')}")
+    lines.append(f"- 核心确定性门禁：{style_lock.get('core_rule_count', 22)} 条高频 AI 套话规则（起草保骨架，写后运行 `writseal check` 刀口精修）。")
+    ap = style_lock.get("author_profile")
+    if isinstance(ap, dict):
+        lines.append(
+            f"- 6D 作者文风基线（{ap.get('sample_count', 0)} 篇）："
+            f"句长CV={ap.get('sentence_length_cv')} | 句长熵={ap.get('sentence_length_entropy')} | "
+            f"对话比={ap.get('dialogue_ratio')} | 感官={ap.get('sensory_density')} | "
+            f"解释比={ap.get('narrator_explanation_ratio')} | TTR={ap.get('lexical_diversity')}"
+        )
     sg = style_lock.get("style_guidance")
     if isinstance(sg, dict):
         req = sg.get("requested") or sg.get("track") or "custom"
         lbl = sg.get("label") or sg.get("track") or ""
         lines.append(f"- 指定文风：`{req}`（{lbl}）" if lbl else f"- 指定文风：`{req}`")
-        if sg.get("focus"):
-            lines.append(f"  - 核心抓手：{sg['focus']}")
-        for item in (sg.get("checklist") or [])[:4]:
-            lines.append(f"  - 约束：{item}")
-    ap = style_lock.get("author_profile")
-    if isinstance(ap, dict):
-        lines.append(
-            f"- 6D 作者文风基线（{ap.get('sample_count', 0)} 篇参考）："
-            f"句长CV={ap.get('sentence_length_cv')} | 句长熵={ap.get('sentence_length_entropy')} | "
-            f"对话比={ap.get('dialogue_ratio')} | 感官密度={ap.get('sensory_density')} | "
-            f"叙述解释比={ap.get('narrator_explanation_ratio')} | 词汇多样性(TTR)={ap.get('lexical_diversity')}"
-        )
-    return lines
+        if sg.get("focus") and sm.get("mode") != "transition":
+            lines.append(f"  - 核心抓手：{str(sg['focus'])[:80]}")
+        for item in (sg.get("checklist") or [])[:max_items]:
+            lines.append(f"  - 约束：{str(item)[:70]}")
+    out: List[str] = []
+    used = 0
+    for ln in lines:
+        sep = 1 if out else 0
+        if out and used + sep + len(ln) > MAX_STYLE_SECTION_CHARS:
+            break
+        out.append(ln)
+        used += sep + len(ln)
+    return out
 
 
 def render_brief_markdown(brief: Dict[str, Any]) -> str:
@@ -142,9 +205,10 @@ def render_brief_markdown(brief: Dict[str, Any]) -> str:
     nxt = brief["next_chapter"]
     inc = brief["included_chapters"]
     exc = brief["excluded_future_chapters"]
+    scope_str = f"第 1–{inc} 章（共 {inc} 章" if inc > 0 else "无（共 0 章"
     lines: List[str] = [
         f"# WRITSEAL 写前上下文简报 — 第 {nxt} 章",
-        f"> 版本：{brief['version']} | 纳入前文：第 1–{inc} 章（共 {inc} 章；严格隔离未来章节：{exc} 章）",
+        f"> 版本：{brief['version']} | 纳入前文：{scope_str}；严格隔离未来章节：{exc} 章）",
         "",
     ]
     if inc == 0:
@@ -161,7 +225,7 @@ def render_brief_markdown(brief: Dict[str, Any]) -> str:
     if brief["active_state_advisories"]:
         lines.append("- 前文待核查状态提示：")
         for adv in brief["active_state_advisories"][:5]:
-            lines.append(f"  - [{adv.get('type', 'state')}] {adv.get('message') or adv.get('evidence') or adv}")
+            lines.append(f"  - [{adv.get('type', 'state')}] {adv.get('message') or adv.get('detail') or adv.get('evidence') or adv}")
     lines.append("")
 
     lines.append("## 2. 未回收伏笔与语义上下文")
@@ -234,18 +298,22 @@ def _extract_prior_chapter_state(
     _, last_text = prior_data[-1]
     query_parts = [focus.strip()] if (focus and focus.strip()) else []
     query_parts.append(last_text[-400:])
-    sem = semantic_memory.build_semantic_memory(
+    if __package__:
+        from . import novel_state_core
+    else:
+        import novel_state_core  # type: ignore
+    unified = novel_state_core.audit_chapters_unified(
+        prior_data,
+        include_v1_state=True,
         chapters_dir=chapters_dir,
         top_k=top_k,
-        target_chapter=prior_count,
         query_text="\n".join(query_parts),
-        chapters_data=prior_data,
+        unreliable_chapters=filtered_unrel,
     )
-    st = narrative_state.build_narrative_state(
-        prior_data, sem, target_chapter=prior_count, unreliable_chapters=filtered_unrel
-    )
-    ns2 = narrative_state_v2.analyze_narrative_state_v2(prior_data, st)
-    mem = novel_memory.extract_memory(chapters_dir, chapters_data=prior_data)
+    sem = unified["_v1_semantic_graph"]
+    st = unified["_v1_narrative_state"]
+    ns2 = unified["_v2_narrative_state"]
+    mem = unified["_v1_novel_memory"]
     snaps = ns2.get("chapter_snapshots") or []
     latest = snaps[-1] if snaps else {}
     char_statuses = dict(latest.get("character_statuses") or {})
@@ -273,11 +341,18 @@ def compile_prewrite_brief(
     author_profile: Optional[str] = None,
     style: Optional[str] = None,
     unreliable_chapters: Optional[List[int]] = None,
+    scene_mode: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Compile a zero-future-leakage pre-write context brief for `next_chapter`."""
-    if top_k < 1:
+    if focus is not None and not isinstance(focus, str):
+        raise ValueError(f"focus 必须为字符串，实际为: {type(focus).__name__}")
+    if style is not None and not isinstance(style, str):
+        raise ValueError(f"style 必须为字符串，实际为: {type(style).__name__}")
+    if author_profile is not None and not isinstance(author_profile, str):
+        raise ValueError(f"author_profile 必须为字符串，实际为: {type(author_profile).__name__}")
+    if isinstance(top_k, bool) or top_k < 1:
         raise ValueError(f"--top-k 必须为正整数（>= 1），实际为: {top_k}")
-    if tail_chars < 0:
+    if isinstance(tail_chars, bool) or tail_chars < 0:
         raise ValueError(f"--tail-chars 不能为负数，实际为: {tail_chars}")
 
     require_non_empty = next_chapter is None or int(next_chapter) > 1
@@ -289,7 +364,7 @@ def compile_prewrite_brief(
 
     prior_count = min(available, max(0, target_next - 1))
     excluded_future = available - prior_count
-    style_lock = _build_style_lock(author_profile, style)
+    style_lock = _build_style_lock(author_profile, style, scene_mode=scene_mode)
     version_tag = f"v{get_package_version()}"
     if prior_count == 0:
         return _build_empty_brief_payload(
@@ -338,6 +413,7 @@ def run_brief_cli(
     author_profile: Optional[str] = None,
     style: Optional[str] = None,
     unreliable_chapters: Optional[str] = None,
+    scene_mode: Optional[str] = None,
     out_path: Optional[str] = None,
     as_json: bool = False,
 ) -> int:
@@ -353,6 +429,7 @@ def run_brief_cli(
             author_profile=author_profile,
             style=style,
             unreliable_chapters=unrel,
+            scene_mode=scene_mode,
         )
     except (FileNotFoundError, ValueError, ConfigValidationError, OSError, UnicodeDecodeError) as exc:
         print(f"写前上下文编译错误：{exc}", file=sys.stderr)
@@ -392,6 +469,7 @@ def cmd_brief(args: argparse.Namespace) -> int:
         author_profile=getattr(args, "author_profile", None),
         style=getattr(args, "style", None),
         unreliable_chapters=getattr(args, "unreliable_chapters", None),
+        scene_mode=getattr(args, "scene_mode", None),
         out_path=getattr(args, "out", None),
         as_json=bool(getattr(args, "json", False)),
     )
@@ -409,6 +487,11 @@ def add_brief_subparser(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--tail-chars", type=int, default=DEFAULT_TAIL_CHARS, help="Trailing chars from Chapter N-1 for continuity bridge (default: 240).")
     p.add_argument("--author-profile", default=None, help="Optional path to author_profile.json (from `writseal profile`).")
     p.add_argument("--style", default=None, help="Optional style track or master author name.")
+    p.add_argument(
+        "--scene-mode",
+        default=DEFAULT_SCENE_MODE,
+        help="Scene style intensity dial: balanced (default), transition, dialogue, action, climax.",
+    )
     p.add_argument("--unreliable-chapters", default=None, help="Comma-separated 1-based chapter numbers marked as unreliable narrator.")
     p.add_argument("--out", default=None, help="Optional file path to save the compiled Markdown or JSON brief.")
     p.add_argument("--json", action="store_true", help="Emit structured JSON (including prompt_markdown).")

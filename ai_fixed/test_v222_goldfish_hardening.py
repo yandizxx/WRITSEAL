@@ -1058,5 +1058,59 @@ class TestV300ArchitectureConsolidation(unittest.TestCase):
             cli_rep = json.loads(proc.stdout)
             self.assertEqual(cli_rep["schema_version"], "writseal.quality_report.v3")
 
+
+    def test_v303_quality_report_gate_strict_and_errors(self) -> None:
+        import json
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        from ai_fixed import quality_report
+
+        cliche_unit = Path("examples/00_orig_107.txt").read_text(encoding="utf-8")
+        long_cliche = "\n".join([cliche_unit] * 5)
+        clean_long = "沈砚推开旧木门，门环轻响了一声。" * 35
+
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            (td_p / "ch01_clean.txt").write_text(clean_long, encoding="utf-8")
+            (td_p / "ch02_clean.txt").write_text(clean_long, encoding="utf-8")
+            (td_p / "ch03_cliche.txt").write_text(long_cliche, encoding="utf-8")
+
+            # Per-chapter scoring catches ch03 without dilution
+            rep = quality_report.build_unified_quality_report(chapters_dir=td_p)
+            self.assertFalse(rep["gate_passed"])
+            self.assertEqual(rep["deterministic_errors"]["review_files"], 1)
+            self.assertEqual(rep["deterministic_errors"]["verdict"], "建议人工复核")
+            self.assertIsNotNone(rep["deterministic_errors"]["score"])
+            self.assertGreater(rep["deterministic_errors"]["score"], 0.0)
+
+            # Default remind-only returns 0; --strict returns 1
+            p_default = subprocess.run(
+                [sys.executable, "-B", "-m", "ai_fixed.pipeline", "quality-report", "--chapters-dir", str(td_p), "--json"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(p_default.returncode, 0, p_default.stderr)
+            p_strict = subprocess.run(
+                [sys.executable, "-B", "-m", "ai_fixed.pipeline", "quality-report", "--chapters-dir", str(td_p), "--strict"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(p_strict.returncode, 1, p_strict.stderr)
+
+            # Malformed / missing / invalid --style / 0-byte -> exit 2 (no traceback)
+            empty_f = td_p / "empty.txt"
+            empty_f.write_text("", encoding="utf-8")
+            for cmd_args in (
+                ["--input", str(empty_f)],
+                ["--chapters-dir", str(td_p / "missing_dir")],
+                ["--input", str(td_p / "ch01_clean.txt"), "--style", "不存在作家"],
+            ):
+                p_err = subprocess.run(
+                    [sys.executable, "-B", "-m", "ai_fixed.pipeline", "quality-report", *cmd_args],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(p_err.returncode, 2, p_err.stderr + p_err.stdout)
+                self.assertNotIn("Traceback", p_err.stderr)
+
 if __name__ == "__main__":
     unittest.main()

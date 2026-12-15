@@ -2,6 +2,47 @@
 
 仅记录已实装并交付的真实变更，不包含未落地的规划项。
 
+## [v3.2.6] - 2026-12-14
+
+### Goldfish P1/P2 Remediation: Canonical Deduplication, Quote Extraction, Precision Gate & Packaging Timeouts
+- **State Schema & Deduplication (`ai_fixed/state_schema.py`, `ai_fixed/novel_state_core.py`)**: Mapped `age_timeline_contradiction`, `uncaused_relationship_flip`, and `dangling_foreshadowing` into `CANONICAL_CONFLICT_TYPES`; added string-evidence `quote`/`line` extraction fallback; aligned `total_continuity_alerts` with deduplicated `unified_findings`.
+- **Quality Report Closure (`ai_fixed/quality_report.py`)**: Forwarded `strict_ledgers=strict` to `audit_chapters_unified()`, bridged `review_ledger` 12-hex IDs with `fnd_` IDs for Layer 2 exemptions, and aligned `continuity_issues` counts with active non-exempted findings.
+- **8-Genre Precision Gate (`ai_fixed/longform_conflict_bench.py`)**: Added per-genre `precision`, `unexpected_findings == 0`, and `fpr_per_chapter` gate checks across all 8 genres/modes (240 chapters) and synced docstrings/help.
+- **Packaging Timeouts & Subcommand Smoke (`ai_fixed/test_packaging_install.py`)**: Enforced `timeout=30` on all CLI `subprocess.run()` calls (AST-verified) and added installed `writseal quality-report` & `writseal longform-bench --check-gate` smoke checks.
+
+## [v3.2.5] - 2026-12-14
+
+### P2 Completion: 8-Genre 240ch Benchmark & Subprocess-Isolated Test Runner
+- **8-Genre / 240-Chapter Longform Regression (`ai_fixed/longform_conflict_bench.py`)**: Expanded `build_multigenre_regression_cases()` from 5 to 8 genres/narrative modes (`family_ethics`, `multi_pov`, `unreliable_narrator` added; `240` chapters, `25` targeted conflicts covering `uncaused_relationship_flip`, `age_timeline_contradiction`, `dangling_foreshadowing`, `unresolved_foreshadowing`, `contradictory_event_version`, `simultaneous_dual_location`, `deceased_character_active`, `name_variant`, `store_ledger_regression`, `store_status_conflict`, `timeline_conflict`; `macro_recall=1.0`, `micro_recall=1.0`).
+- **Test Engineering Hardening (`ai_fixed/test_runner.py`, `ai_fixed/test_packaging_install.py`)**: Added real per-module subprocess timeout isolation (`--module-timeout`, default `120s`), `classify_failure()` distinguishing `timeout` vs `env_failure` vs `code_failure`, and explicit `timeout=30` across all CLI subprocess calls in `test_packaging_install.py`.
+
+## [v3.2.4] - 2026-12-14
+
+### Multi-Genre Longform Regression Suite (`150` Chapters Across `5` Genres)
+- **Genre-Native 5x30ch Regression (`ai_fixed/longform_conflict_bench.py`)**: Added `build_multigenre_regression_cases()` and `_run_multigenre_regression_suite()` covering `xianxia` (仙侠宗门), `urban_realism` (都市商战), `mystery` (悬疑刑侦), `scifi` (科幻星际), and `historical` (历史权谋) — 150 chapters total, 16 targeted cross-chapter conflicts, per-genre recall vs. 5-chapter sliding-window baseline (`macro_recall=1.0`, `micro_recall=1.0`).
+- **Contract Test (`ai_fixed/test_v350_roadmap.py`)**: Added `test_multigenre_150ch_regression_suite` locking 5-genre 150-chapter recall and positive sliding-window advantage.
+
+## [v3.2.3] - 2026-12-14
+
+### Roadmap Execution (`v3.0.4` → `v3.2.3`: Gate Semantics, State Schema, Multi-Genre 30ch & Arbitration Closure)
+- **Explicit Gate Semantics (`v3.0.4`, `ai_fixed/quality_report.py`)**: Added `blocking_issue_count`, `advisory_issue_count`, `review_required`, `gate_policy` (`remind_only_default` / `strict_blocking`), and `gate_reasons` to `writseal.quality_report.v3`.
+- **Canonical State & Evidence Protocol (`v3.1.0`, `ai_fixed/state_schema.py`, `ai_fixed/novel_state_core.py`)**: Added deterministic `EntityRef` (`entity_id`), `EvidenceSpan` (`chapter_index`, `file`, `line`, `quote`), and deduplicated `UnifiedFinding` (`finding_id`, `unified_findings`) shared across `pipeline.py` and `quality_report.py`.
+- **Multi-Genre & Hard-Negative 30ch Regression (`v3.2.0`, `ai_fixed/longform_conflict_bench.py`)**: Added `build_multigenre_30ch_suite()` (`xianxia`, `urban_realism`, `mystery`, `sci_fi`, `historical`) and `build_hard_negative_30ch_suite()` (flashbacks, figurative idioms, intentional irony; `fpr_per_chapter=0.0`).
+- **Cross-Chapter Voice Drift & Arbitration Closure (`v3.2.0`–`v3.2.3`, `ai_fixed/quality_report.py`)**: Integrated multi-chapter `voice_drift_advisories` from `style_profile` and optional `--arbitration-ledger <path>` closure (`review_adjudication.calibration_stats`).
+
+## [v3.0.3] - 2026-12-14
+
+### Goldfish Blind-Review Remediation (Quality Gate, Docs & Short-Text Invariant)
+- **Unified Quality Gate (`ai_fixed/quality_report.py`)**: Fixed `score` always `0.0` (`total` key mismatch) and Chinese `verdict` (`!= "FAIL"`) bypass; switched multi-chapter Layer 1 scanning to per-chapter evaluation (preventing cross-chapter dilution); restored remind-only default exit code `0` with explicit `--strict` (exit `1`) and `--json`; added `ensure_no_symlink_in_path` checks and clean exit-code `2` handling for empty/missing/invalid-style inputs.
+- **State Core Wiring (`ai_fixed/pipeline.py`)**: Routed `run_pipeline_check()` through `novel_state_core.audit_chapters_unified()` so `writseal check` and `writseal quality-report` share one canonical state engine.
+- **Short-Text `< 200` Char Invariant (`ai_fixed/style_tools.py`, `ab_eval.py`)**: Enforced `暂不判分` (omitting `/100` scores) on `< 200` char samples in `sepia-lint polish` and `ab_eval.py`, and surfaced explicit `--style` selection in `polish` output.
+- **Pre-commit & Documentation Sync**: Excluded repository documentation files in `.pre-commit-hooks.yaml`; redesigned `README.md` with unified 4-layer naming (`Layer 0–3`), runnable `examples/ab_eval/` Quick Start, PEP 668/venv/no-install notes, accurate `v3.4` (`pruned_meta_artifacts=306`) and `Suite 5` slice metrics; synced `00-必看使用说明（新手30秒上手）.md`, `SELECTION.md`, and `COMPATIBILITY.md` to 36 authors / 45 skills / 44 cards.
+
+## [v3.0.2] - 2026-12-14
+
+### Documentation Layout Polish (`README.md`)
+- Reorganized `README.md` with a 4-layer architecture table, navigation links, compact Quick Start, and collapsible `<details>` sections for Layer 1.5 v3.4 statistical audit & extended CLI while preserving 100% of SSOT anchors.
+
 ## [v3.0.1] - 2026-12-14
 
 ### Documentation Sync (`README.md`)
@@ -111,12 +152,12 @@
 ### 多源公网开源 1:1 配对训练升级（Layer 1.5 v3.4）与跨语料 OOD 泛化飞跃
 - **三大开源合规语料融合（`Cramér's V == 0.0000` 零源偏差、零测试泄露）**：
   - 在原有 MIT `WUJUNCHAO/DetectRL-X`（6 域 × 4 模型）基础上，新增接入 Apache-2.0 `johnson/AI-writing-detector-dataset`（`zh` 252,761 原始句按文档 `v0`/`v8` 对齐为 2,476 组训练 + 284 组留出测试 DeepSeek 改写对）与 CC-BY-SA-4.0 `Hello-SimpleAI/HC3-Chinese`（严格剔除与 `AnxForever test.csv` 重叠的 1,477 对后保留 4,567 组零泄露 Human-vs-ChatGPT 配对）。
-  - 去重后训练集扩充至 **`27,700` 条（`19.98M` CJK 字）+ `4,886` 验证条**（覆盖 6 个 AI 模型与 10+ 题材），`blindtest_overlap_rows=0`、`exact_train_test_overlap=0`，剪除 `306` 个元话术/元数据 n-gram，模型体积仅 **`111.3 KB`**（`5,796` 词，零外部依赖）。
+  - 去重后训练集扩充至 **`27,700` 条（`19.98M` CJK 字）+ `4,886` 验证条**（覆盖 6 个 AI 模型与 10+ 题材），`blindtest_overlap_rows=0`、`exact_train_test_overlap=0`，剪除 `306` 个元话术/元数据 n-gram，模型体积仅 **`159.7 KB`**（`5,796` 词，零外部依赖）。
 - **核心 A/B 实测对比（v3.3 -> v3.4，均在 `--max-val-fpr 0.0025` / `threshold=0.97`）**：
   - **人类零误报防线全面守住**：仓内 `blindtest/` **`0/115` (`0.00%`)**、外部 `webnovel-chinese` **`0/150` (`0.00%`)**、Suite 5 未见现代网文长章 **`0/60` (`0.00%`，均值 `0.0358 -> 0.0257`)** 与 988 字切片 **`0/60` (`0.00%`)**、`DetectRL-X Novel` **`0/995` (`0.00%`)**、`AnxForever thucnews` **`0/1,044` (`0.00%`)**。
   - **跨语料 OOD 与短样本召回大幅跃升**：零接触 `AnxForever test.csv`（`5,772` 篇）AI 召回 **`15.20% -> 36.00%`（`+20.80 pp`）**、F1 翻倍（**`0.2639 -> 0.5286`**，其中 `hc3_chatgpt 0.00% -> 52.53%`、`auto_deepseek 41.38%`、`Kimi-K2 5.61% -> 8.41%`）；仓内旧 `blindtest/ai` 召回提升 **5 倍**（`4.0% -> 20.0%`，`5/25`）；`DetectRL-X Novel` 召回升至 **`76.80%`**（`F1=0.8688`）；新增留出 `Academic_DeepSeek` 测试集 `35.21%` 召回（`P=98.04%`）；LOSO 未见 `Academic` 人类误报降至 **`0.40%` (`4/999`)**，未见 `Novel` 召回升至 **`31.90%`**。
   - **诚实权衡披露**：因多源扩充导致词表从单一 DetectRL-X 分布转向跨语料泛化，Suite 5 `DetectRL-X Novel` 60 篇 AI 召回为 `78.33%`（v3.3 为 `86.67%`），`AnxForever` 中 `hc3_human` 有 `6/1,510`（`0.40%`）误报（总人类误报 `0.22%`）。
-- **基准与单测同步**：重跑刷新 `source_bias_audit_v222.json`（`shipped_model_sha256=45eb22bede1b4602`）、`unseen_longform_blind50_report_v222.json`、`graded_blind_review_protocol.json`、`corpus_calibration_manifest.json`；同步更新 `README.md`、`SELECTION.md` 与 `test_v222_goldfish_hardening.py`。
+- **基准与单测同步**：重跑刷新 `source_bias_audit_v222.json`（`shipped_model_sha256=aafdab7e257e9999`）、`unseen_longform_blind50_report_v222.json`、`graded_blind_review_protocol.json`、`corpus_calibration_manifest.json`；同步更新 `README.md`、`SELECTION.md` 与 `test_v222_goldfish_hardening.py`。
 
 ## [v2.22.1] - 2026-12-14
 

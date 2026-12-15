@@ -83,6 +83,7 @@ def _measure_text(text: str, pair: str = "camus_vs_chekhov") -> Dict[str, object
         "structure_hits": sc["category_counts"].get("sentence_structure", 0),
         "emotion_per_1k": round(float(st.get("emotion_density_per_1k", 0.0)), 2),
         "sent_len_cv": round(cv, 3),
+        "scored": (sc.get("meter") or {}).get("state") != "unscored",
         "reference_score": round(float(sc["total"]), 1),
         "style_pair": pair,
         "style_predicted": style["predicted_author"],
@@ -149,7 +150,8 @@ def render_markdown(report: Dict[str, object]) -> str:
         lines.append(
             f"| {label_map[e['stage']]} | `{Path(e['file']).name}` | {e['chars']} | "
             f"{e['hit_count']} ({e['cliche_hits']}套/{e['structure_hits']}构) | "
-            f"{e['emotion_per_1k']:.2f} | {e['sent_len_cv']:.3f} | {e['reference_score']:.1f} | "
+            f"{e['emotion_per_1k']:.2f} | {e['sent_len_cv']:.3f} | "
+            + (f"{e['reference_score']:.1f}" if e.get("scored", True) else "暂不判分(<200字)") + " | "
             f"{e['style_predicted']} |"
         )
     d = report["delta_with_vs_without"]
@@ -214,13 +216,28 @@ def _safe_repo_path(rel_path: str) -> Path:
     return resolved
 
 
+def _lookup_author_exemption(base_logic_file: Path, author_name: str) -> str:
+    if not author_name:
+        return ""
+    deep = base_logic_file.parent / "references" / "deep_theory.md"
+    if not deep.exists():
+        return ""
+    for ln in sepia_lint.read_text(str(deep)).splitlines():
+        if ln.startswith("|") and f"**{author_name}**" in ln:
+            return ln.strip()
+    return ""
+
+
 def _build_skill_system_prompt(task: Dict[str, str]) -> str:
-    base_logic = sepia_lint.read_text(str(_safe_repo_path(task["base_logic_path"])))
+    base_path = _safe_repo_path(task["base_logic_path"])
+    base_logic = sepia_lint.read_text(str(base_path))
     author_skill = sepia_lint.read_text(str(_safe_repo_path(task["skill_path"])))
+    exemption = _lookup_author_exemption(base_path, str(task.get("author") or "").strip())
+    ex_block = f"\n\n=== 本作家风格豁免条目 ===\n{exemption}" if exemption else ""
     return (
         "你是一位严格遵循以下写作技法规范的中文小说编辑。请先遵守底层去AI味总纲，再按目标作家技法改写用户原稿；"
         "保留核心事件与信息，字数与原稿大致相当。只输出改写后的正文，不要输出任何分析、标签或说明。\n\n"
-        f"=== 底层去AI味总纲 ===\n{base_logic}\n\n"
+        f"=== 底层去AI味总纲 ===\n{base_logic}{ex_block}\n\n"
         f"=== 目标作家技法规范 ===\n{author_skill}"
     )
 

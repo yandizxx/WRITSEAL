@@ -357,28 +357,45 @@ def detect_near_kin_notes(bone: str, flesh: str, flavor: str) -> List[str]:
     return notes
 
 
+_HEMINGWAY_ARENA_KW = ("战争", "战地", "狙击", "二战", "停火", "弹药", "前线", "战场", "战队", "联赛", "赛场")
+
+
+def _feature_label_set(features: Dict[str, List[Dict[str, object]]], key: str) -> set:
+    return {str(x["label"]) for x in features.get(key, [])}
+
+
+def _author_specific_bone_gate(
+    author: str,
+    hit_genres: set,
+    hit_structs: set,
+    hit_rels: set,
+    text: str,
+) -> float:
+    if author == "卡夫卡":
+        return -16.0 if "荒诞" not in hit_genres else 0.0
+    if author == "博尔赫斯":
+        ok = bool(hit_genres & {"悬疑", "科幻", "魔幻", "荒诞"} or hit_structs & {"伪考证", "时间循环"})
+        return 0.0 if ok else -16.0
+    if author == "海明威":
+        return 14.0 if any(k in text for k in _HEMINGWAY_ARENA_KW) else 0.0
+    if author == "陀思妥耶夫斯基":
+        ok = bool(hit_genres & {"心理", "家庭"} or "对话驱动" in hit_structs or hit_rels & {"心理", "情感", "权力", "家庭"})
+        return 0.0 if ok else -12.0
+    return 0.0
+
+
 def _apply_bone_structural_gates(
     author: str,
     tr: Dict[str, object],
     features: Dict[str, List[Dict[str, object]]],
     text: str,
 ) -> float:
-    adj = 0.0
-    hit_genres = {str(x["label"]) for x in features.get("genre", [])}
-    hit_structs = {str(x["label"]) for x in features.get("structure", [])}
-    hit_rels = {str(x["label"]) for x in features.get("relationship", [])}
-    hit_moods = {str(x["label"]) for x in features.get("mood", [])}
+    hit_genres = _feature_label_set(features, "genre")
+    hit_structs = _feature_label_set(features, "structure")
+    hit_rels = _feature_label_set(features, "relationship")
+    hit_moods = _feature_label_set(features, "mood")
 
-    if author == "卡夫卡" and "荒诞" not in hit_genres:
-        adj -= 16.0
-    if author == "博尔赫斯" and not (hit_genres & {"悬疑", "科幻", "魔幻", "荒诞"} or hit_structs & {"伪考证", "时间循环"}):
-        adj -= 16.0
-    if author == "海明威" and any(k in text for k in ("战争", "战地", "狙击", "二战", "停火", "弹药", "前线", "战场", "战队", "联赛", "赛场")):
-        adj += 14.0
-    if author == "陀思妥耶夫斯基" and not (
-        hit_genres & {"心理", "家庭"} or "对话驱动" in hit_structs or hit_rels & {"心理", "情感", "权力", "家庭"}
-    ):
-        adj -= 12.0
+    adj = _author_specific_bone_gate(author, hit_genres, hit_structs, hit_rels, text)
     if hit_genres and not (hit_genres & set(tr["genres"])):
         adj -= 12.0
     if "都市" in hit_genres and "权力" in hit_rels and "荒诞" not in hit_genres:
@@ -606,6 +623,44 @@ def _genre_anchor_adj(
     return adj
 
 
+def _score_combo_base(
+    b: str,
+    fl: str,
+    fv: str,
+    chk: Dict[str, object],
+    role_scores: Dict[str, Dict[str, float]],
+    top_genres: set,
+    primary_genre: str,
+    is_modern_era: bool,
+) -> float:
+    return (
+        role_scores["bone"][b] * 1.45
+        + role_scores["flesh"][fl] * 1.0
+        + role_scores["flavor"][fv] * 0.90
+        + min(len(chk["axes"]), 3) * 1.5
+        + _genre_anchor_adj(b, fl, fv, top_genres, primary_genre, is_modern_era)
+    )
+
+
+def _build_role_pools(
+    role_scores: Dict[str, Dict[str, float]],
+    author_scores: Dict[str, Tuple[float, str, str]],
+) -> Tuple[List[str], List[str], List[str]]:
+    def _top_authors(scored: List[Tuple[str, float]]) -> List[str]:
+        return [a for a, _ in sorted(scored, key=lambda x: (-x[1], x[0]))[:8]]
+
+    bone_pool = _top_authors(
+        [(a, role_scores["bone"][a]) for a in AUTHOR_TRAITS if "bone" in AUTHOR_TRAITS[a]["roles"]]
+    )
+    flesh_pool = _top_authors(
+        [(a, author_scores[a][0] + (5.0 if "flesh" in AUTHOR_TRAITS[a]["roles"] else 0.0)) for a in AUTHOR_TRAITS]
+    )
+    flavor_pool = _top_authors(
+        [(a, author_scores[a][0] + (5.0 if "flavor" in AUTHOR_TRAITS[a]["roles"] else 0.0)) for a in AUTHOR_TRAITS]
+    )
+    return bone_pool, flesh_pool, flavor_pool
+
+
 def _collect_preset_and_dynamic_combos(
     features: Dict[str, List[Dict[str, object]]],
     text: str,
@@ -630,30 +685,12 @@ def _collect_preset_and_dynamic_combos(
         chk = check_complementarity(b, fl, fv)
         if not chk["valid"]:
             continue
-        pscore = (
-            role_scores["bone"][b] * 1.45
-            + role_scores["flesh"][fl] * 1.0
-            + role_scores["flavor"][fv] * 0.90
-            + min(len(chk["axes"]), 3) * 1.5
-            + _genre_anchor_adj(b, fl, fv, top_genres, primary_genre, is_modern_era)
-            + (10.0 if top_genres & set(p["genres"]) else 0.0)
-        )
+        pscore = _score_combo_base(b, fl, fv, chk, role_scores, top_genres, primary_genre, is_modern_era)
+        pscore += 10.0 if top_genres & set(p["genres"]) else 0.0
         seen_triples.add((b, fl, fv))
         candidates.append((pscore, str(p["name"]), str(p["source"]), b, fl, fv))
 
-    bone_pool = [a for a, _ in sorted(
-        [(a, role_scores["bone"][a]) for a in AUTHOR_TRAITS if "bone" in AUTHOR_TRAITS[a]["roles"]],
-        key=lambda x: (-x[1], x[0]),
-    )[:8]]
-    flesh_pool = [a for a, _ in sorted(
-        [(a, author_scores[a][0] + (5.0 if "flesh" in AUTHOR_TRAITS[a]["roles"] else 0.0)) for a in AUTHOR_TRAITS],
-        key=lambda x: (-x[1], x[0]),
-    )[:8]]
-    flavor_pool = [a for a, _ in sorted(
-        [(a, author_scores[a][0] + (5.0 if "flavor" in AUTHOR_TRAITS[a]["roles"] else 0.0)) for a in AUTHOR_TRAITS],
-        key=lambda x: (-x[1], x[0]),
-    )[:8]]
-
+    bone_pool, flesh_pool, flavor_pool = _build_role_pools(role_scores, author_scores)
     for b in bone_pool:
         for fl in flesh_pool:
             if fl == b:
@@ -665,16 +702,10 @@ def _collect_preset_and_dynamic_combos(
                 chk = check_complementarity(b, fl, fv)
                 if not chk["valid"]:
                     continue
-                dscore = (
-                    role_scores["bone"][b] * 1.45
-                    + role_scores["flesh"][fl] * 1.0
-                    + role_scores["flavor"][fv] * 0.90
-                    + min(len(chk["axes"]), 3) * 1.5
-                    + _genre_anchor_adj(b, fl, fv, top_genres, primary_genre, is_modern_era)
-                    + (3.0 if "bone" in AUTHOR_TRAITS[b]["roles"] else 0.0)
-                    + (2.5 if "flesh" in AUTHOR_TRAITS[fl]["roles"] else 0.0)
-                    + (2.5 if "flavor" in AUTHOR_TRAITS[fv]["roles"] else 0.0)
-                )
+                dscore = _score_combo_base(b, fl, fv, chk, role_scores, top_genres, primary_genre, is_modern_era)
+                dscore += (3.0 if "bone" in AUTHOR_TRAITS[b]["roles"] else 0.0)
+                dscore += (2.5 if "flesh" in AUTHOR_TRAITS[fl]["roles"] else 0.0)
+                dscore += (2.5 if "flavor" in AUTHOR_TRAITS[fv]["roles"] else 0.0)
                 seen_triples.add(triple)
                 candidates.append((dscore, f"动态互补（{b}骨 + {fl}肉 + {fv}味）", "动态互补生成", b, fl, fv))
 

@@ -10,31 +10,39 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-SEMANTIC_V3_SCHEMA_VERSION = "3.0"
+if __package__:
+    from .state_schema import (
+        FIGURATIVE_EXPR_RE,
+        extract_alias_map,
+        extract_known_characters as _extract_known_characters,
+        is_figurative_expression,
+        split_nonempty_lines as _split_lines_with_no,
+    )
+else:
+    from state_schema import (  # type: ignore
+        FIGURATIVE_EXPR_RE,
+        extract_alias_map,
+        extract_known_characters as _extract_known_characters,
+        is_figurative_expression,
+        split_nonempty_lines as _split_lines_with_no,
+    )
 
-# Figurative / simile / idiom patterns that MUST NOT trigger literal state flips
-FIGURATIVE_EXPR_RE = re.compile(
-    r"(?:像|好像|仿佛|宛如|犹如|好似|如同|似已|简直像|差点|几乎要)"
-    r"[^，。！？；\n]{0,12}"
-    r"(?:死了一样|死了似的|死去|死人|断气|丧命|身亡|毁了|碎了|丢了魂|置身|沉入|杀死|杀掉)"
-    r"|心如死灰|万念俱灰|生不如死|死灰复燃|魂飞魄散|把心丢在|丢了魂|气死了|累死了|笑死了|急死了|吓死了|冻死了|热死了|疼死了"
-    r"|(?:寒光|眼神|目光|寂静|沉默|恐惧|羞愧|疲惫)[^，。！？；\n]{0,6}(?:杀死|杀掉|扼死|冻死)"
-)
+SEMANTIC_V3_SCHEMA_VERSION = "3.0"
 
 # Explicit day/session anchor + explicit clock unit (prevents bare-digit & cross-day FP)
 TIME_LOC_PRESENCE_RE = re.compile(
     r"(?P<time>(?:当晚|次日|那天|同日|翌日|昨晚|今夜|凌晨|正午|午夜|次日清晨|当夜)[零一二三四五六七八九十\d]{1,2}(?:点半?|时|刻))"
-    r"[，,\s]{0,3}(?P<actor>[\u4e00-\u9fff]{2,4})"
+    r"[，,\s]{0,3}(?P<actor>[\u4e00-\u9fff]{2,4}?)"
     r"(?:正|一直|独自|还在|身处|待在|留在|赶到|现身)?(?:在|于)(?P<loc>[\u4e00-\u9fff]{2,8}?)(?:里|内|外|中|旁|前|后|上|下|等|看|写|喝|谈|坐|站|走|查|找|睡|开会|见面|交谈|等候|喝酒|[，。！？；])"
 )
 
 # Destructive affirmation vs intact/never-seen denial (excludes negated affirmations)
 EVENT_DESTROY_RE = re.compile(
-    r"(?<![没未不])(?P<actor>[\u4e00-\u9fff]{2,3}?)(?:亲手|当场|连夜|悄悄|彻底)?(?P<verb>烧毁了|销毁了|撕毁了|砸碎了)(?:那[本封把张件只个块条]|这[本封把张件只个块条])?(?P<obj>[\u4e00-\u9fff]{2,4})"
+    r"(?<![没未不])(?P<actor>[\u4e00-\u9fff]{2,3}?)(?:亲手|当场|连夜|悄悄|彻底)?(?P<verb>烧毁了|销毁了|撕毁了|砸碎了)(?:那[本封把张件只个块条]|这[本封把张件只个块条])?(?P<obj>[\u4e00-\u9fff]{2,4}?)(?=[后时并又便就才却的，。！？；\s]|$)"
 )
 EVENT_INTACT_OR_DENY_RE = re.compile(
     r"(?P<actor>[\u4e00-\u9fff]{2,3}?)(?:从未见过|从未碰过|从未拿到过|根本没见过|压根没碰过)(?:那[本封把张件只个块条]|这[本封把张件只个块条])?(?P<obj>[\u4e00-\u9fff]{2,4})"
-    r"|(?P<obj2>[\u4e00-\u9fff]{2,4}?)(?:一直|始终|从来都)?(?:完好无损|毫发无伤|原封不动)"
+    r"|(?P<obj2>(?:(?![的这那])[\u4e00-\u9fff]){2,4}?)(?:一直|始终|从来都)?(?:完好无损|毫发无伤|原封不动)"
 )
 
 ALIAS_LINK_RE = re.compile(
@@ -45,39 +53,6 @@ _PRONOUN_RE = re.compile(r"(?:他|她)(?=[\u4e00-\u9fff]{1,8})")
 _NEG_PREFIX_RE = re.compile(r"(?:并没有|并未|没有|从未|压根没|根本没)$")
 
 
-def is_figurative_expression(clause: str) -> bool:
-    """Return True if a clause uses simile/metaphor/hyperbole rather than literal state change."""
-    return bool(FIGURATIVE_EXPR_RE.search(clause or ""))
-
-
-def _split_lines_with_no(text: str) -> List[Tuple[int, str]]:
-    return [(idx, ln.strip()) for idx, ln in enumerate((text or "").splitlines(), 1) if ln.strip()]
-
-
-def _extract_known_characters(semantic_mem: Optional[Dict[str, Any]]) -> List[str]:
-    """Extract canonical character names from real semantic_memory output (and fallback dicts)."""
-    if not isinstance(semantic_mem, dict):
-        return []
-    found: List[str] = []
-    seen = set()
-
-    sg = semantic_mem.get("semantic_graph")
-    if isinstance(sg, dict):
-        for node in sg.get("nodes") or []:
-            if isinstance(node, dict) and node.get("entity_type") == "character":
-                name = str(node.get("id") or node.get("name") or "").strip()
-                if name and name not in seen:
-                    seen.add(name)
-                    found.append(name)
-
-    ent = semantic_mem.get("entities")
-    if isinstance(ent, dict):
-        for item in ent.get("characters") or []:
-            name = str(item.get("name") if isinstance(item, dict) else item).strip()
-            if name and name not in seen:
-                seen.add(name)
-                found.append(name)
-    return found
 
 
 def resolve_cross_chapter_coref(
@@ -302,8 +277,7 @@ def analyze_semantic_v3(
 
     coref = resolve_cross_chapter_coref(chapters_data, chars)
     merged_aliases = dict(coref["alias_map"])
-    if isinstance(semantic_mem, dict) and isinstance(semantic_mem.get("alias_map"), dict):
-        merged_aliases.update(semantic_mem["alias_map"])
+    merged_aliases.update(extract_alias_map(semantic_mem))
     intervals = build_entity_state_intervals(state_result or {}, len(chapters_data))
     conflicts = detect_semantic_conflicts(chapters_data, chars, alias_map=merged_aliases)
 

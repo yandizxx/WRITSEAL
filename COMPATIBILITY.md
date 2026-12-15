@@ -1,6 +1,6 @@
-# 多模型适配、语言边界与实测状态表（COMPATIBILITY · v3.0.1）
+# 多模型适配、语言边界与实测状态表（COMPATIBILITY · v3.2.6）
 
-本文件记录 **WRITSEAL (`v3.0.1`)**（**45 套 `SKILL.md` 作家技法包 + 44 张即用指令卡** + 零依赖确定性引擎统一 CLI：`writseal` / `sepia-lint` / `novel-memory` / `ai-fixed`）在 **Claude / GPT / Gemini / Ollama** 等平台上的加载方式、工具调用映射、语言覆盖边界与实测验证状态。
+本文件记录 **WRITSEAL (`v3.2.6`)**（**46 套 `SKILL.md` 作家技法包 + 45 张即用指令卡** + 零依赖确定性引擎统一 CLI：`writseal` / `sepia-lint` / `novel-memory` / `ai-fixed`）在 **Claude / GPT / Gemini / Ollama** 等平台上的加载方式、工具调用映射、语言覆盖边界与实测验证状态。
 
 > **诚实声明**：本仓库绝不用模拟数据冒充实测。凡当前离线沙盒未配置外部 API 密钥的平台，一律标明 **`未验证`**，并附上 1 分钟可复制本地实跑命令与对照表模板。
 
@@ -13,11 +13,11 @@
 | **零依赖运行环境** | Python 3.10+ 标准库直跑（`dependencies = []`） | Python 3.10+ 标准库直跑（`dependencies = []`） | Python 3.10+ 标准库直跑（`dependencies = []`） |
 | **已知文风漂移特征** | 未约束时容易堆砌氛围描写与柔和收尾；建议结合 `sepia-lint score` 复核 | 未约束时倾向文艺化总结与心理独白；建议在润色阶段跑四维与文风基线检查 | 未约束时高频出现排比句、破折号解释与「终于明白」式升华；建议开启 `scan` 逐句复核 |
 
-## 2. 三平台实测状态与预期对照表模板（同一 107 字原稿 × 20 位主样本 + 8 配方）
+## 2. 三平台实测状态与预期对照表模板（同一 107 字原稿 × 20 位核心代表样本 + 8 配方（36 位全集已接入注册表校验））
 
 | 模型平台 | 验证状态 | 20 位主样本 AI 味区间 / 均值 (↓) | 20 位四维均值 (↑) | 8 配方 AI 味均值 (↓) | 8 配方四维均值 (↑) | 文风漂移标注 / 复现依据 |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| **Gemini**（本仓实跑） | **已验证** | `0.0–11.0` / `2.7`（20/20 达标） | `89.2` | `3.8`（8/8 达标） | `91.6` | `voices_benchmark.json` + `recipes_route_benchmark.json`（均自动生成） |
+| **Gemini**（本仓实跑） | **已验证** | `0.0–11.0` / `2.7`（20/20 达标） | `89.2` | `3.8`（8/8 达标） | `91.6` | `benchmarks/run_five_benchmarks.py` + `examples/ab_eval/` |
 | **Claude**（外部 API） | **未验证** | — | — | — | — | 离线环境无 `ANTHROPIC_API_KEY`，拒造模拟分；见下方本地实跑命令 |
 | **GPT**（外部 API） | **未验证** | — | — | — | — | 离线环境无 `OPENAI_API_KEY`，拒造模拟分；见下方本地实跑命令 |
 
@@ -50,7 +50,7 @@ GEMINI_API_KEY=AIza... python3 -B ab_eval.py --provider gemini
 
 运行完成后将自动生成 `examples_<provider>/` 逐字稿件与 `cross_model_<provider>.json`（含每位作家与每套配方的 `ai_score`、`overall_craft` 与 `drift` 漂移标注），可直接回填上表提交社区对比。
 
-## `v3.0.1` 本地 A/B 对照实跑命令（无 Key 时静态对照，绝不伪造在线分数）
+## `v3.2.6` 本地 A/B 对照实跑命令（无 Key 时静态对照，绝不伪造在线分数）
 
 ```bash
 python3 -B ab_eval.py

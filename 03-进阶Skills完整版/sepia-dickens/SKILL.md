@@ -47,7 +47,7 @@ description: Write or revise Chinese fiction in the style of Charles Dickens (�
 ## Pack Integration & Calibration（组合与联动）
 
 - **组合推荐**：常作「肉」位搭档托尔斯泰（时代群像）或欧·亨利（市井反转）。
-- **工作流协同**：可作为文风层叠加在 `story-short-write` / `story-scene-polish` 之上；交付前配合 `story-chinese-ai-logic` 查豁免表，底线层（零套话、零主题升华）全员 0 豁免。
+- **工作流协同**：起草阶段作为唯一主笔法 Skill 挂载（不与其他大师或精修 Skill 同轮叠挂）；精修阶段按需切至 `story-scene-polish` 做局部微调；交付前配合 `story-chinese-ai-logic` 查 36 位大师豁免表，底线层（零套话、零主题升华）全员 0 豁免。
 
 ## 叙事结构层（v5.3.0 后训练）
 

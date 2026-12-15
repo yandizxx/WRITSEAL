@@ -12,16 +12,13 @@ import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 if __package__:
-    from .semantic_v3 import is_figurative_expression
+    from . import state_schema
+    from .state_schema import is_figurative_expression, parse_cn_or_int as _parse_cn_or_int
 else:
-    from semantic_v3 import is_figurative_expression  # type: ignore
+    import state_schema  # type: ignore
+    from state_schema import is_figurative_expression, parse_cn_or_int as _parse_cn_or_int  # type: ignore
 
 NARRATIVE_V2_SCHEMA_VERSION = "2.0"
-
-_CN_NUM_MAP = {
-    "零": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4,
-    "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10,
-}
 
 _DIALOGUE_STRIP_RE = re.compile(r"[“「『\"][^”」』\"\n]{0,300}[”」』\"]")
 _FLASHBACK_LINE_RE = re.compile(r"回想|回忆|想起|从前|往昔|小时候|幼时|(?:\d+|[一二两三四五六七八九十]+)年前")
@@ -31,8 +28,14 @@ AGE_MENTION_RE = re.compile(
     r"(?P<actor>[\u4e00-\u9fff]{2,4})(?:今年|年方|时年|刚满|已经|已满)(?P<age>\d{1,3}|[一二两三四五六七八九十]{1,3})岁"
 )
 ELAPSED_YEARS_RE = re.compile(
-    r"(?P<years>\d{1,2}|[一二两三四五六七八九十]{1,2})年(?:后|之后|过去了|转眼过去|眨眼过去)"
+    r"(?P<years>\d{1,2}|[一二两三四五六七八九十]{1,3})年(?:后|之后|过去了|转眼过去|眨眼过去)"
     r"|(?P<next_year>次年|翌年|第二年)"
+)
+_FUTURE_PROMISE_PREFIX_RE = re.compile(
+    r"(?:约定|发誓|立誓|打算|计划|准备|预计|希望|争取|若|如果|要是|等)[^，。！？；\n]{0,8}$"
+)
+_FUTURE_PROMISE_SUFFIX_RE = re.compile(
+    r"^(?:再见|重逢|清算|再回来|再算账|再续|再会|再聚)"
 )
 
 REL_FLIP_TO_ENEMY_RE = re.compile(
@@ -50,7 +53,8 @@ FORESHADOW_SETUP_RE = re.compile(
     r"[^。！？\n]{0,20}"
 )
 FORESHADOW_ANCHOR_RE = re.compile(
-    r"(?:那[枚把封张块件只个本条]|这[枚把封张块件只个本条]|(?:藏起|收起|埋下|留下)(?:了)?)(?P<anchor>[\u4e00-\u9fff]{2,6})"
+    r"(?:那[枚把封张块件只个本条]|这[枚把封张块件只个本条]|(?:藏起|收起|埋下|留下)(?:了)?)"
+    r"(?P<anchor>(?:(?![并又就便才却而和与跟在把将被让给的了着过暗悄偷终])[\u4e00-\u9fff]){2,6})"
 )
 FORESHADOW_PAYOFF_CUE_RE = re.compile(
     r"终于派上用场|兑现了|应验了|派上了用场|取出|拿出|掏出|揭开|揭晓|真相大白|如约|赴约"
@@ -61,23 +65,6 @@ def _clean_actor_name(raw: str) -> str:
     cleaned = _LEADING_ADVERB_RE.sub("", (raw or "").strip())
     return cleaned if len(cleaned) >= 2 else (raw or "").strip()
 
-
-def _parse_cn_or_int(token: str) -> Optional[int]:
-    token = (token or "").strip()
-    if not token:
-        return None
-    if token.isdigit():
-        return int(token)
-    if token == "十":
-        return 10
-    if "十" in token:
-        parts = token.split("十", 1)
-        tens = _CN_NUM_MAP.get(parts[0], 1) if parts[0] else 1
-        ones = _CN_NUM_MAP.get(parts[1], 0) if parts[1] else 0
-        return tens * 10 + ones
-    if len(token) == 1 and token in _CN_NUM_MAP:
-        return _CN_NUM_MAP[token]
-    return None
 
 
 def audit_age_timeline_consistency(
@@ -95,18 +82,27 @@ def audit_age_timeline_consistency(
                 continue
             narration_only = _DIALOGUE_STRIP_RE.sub("", line)
             is_flashback = bool(_FLASHBACK_LINE_RE.search(narration_only))
-            if not is_flashback:
-                for em in ELAPSED_YEARS_RE.finditer(narration_only):
-                    if em.group("next_year"):
+            if is_flashback:
+                continue
+            events = [(m.start(), "elapsed", m) for m in ELAPSED_YEARS_RE.finditer(narration_only)]
+            events.extend((m.start(), "age", m) for m in AGE_MENTION_RE.finditer(narration_only))
+            events.sort(key=lambda item: item[0])
+            for _, kind, m in events:
+                if kind == "elapsed":
+                    if _FUTURE_PROMISE_PREFIX_RE.search(narration_only[: m.start()]) or _FUTURE_PROMISE_SUFFIX_RE.match(
+                        narration_only[m.end() :]
+                    ):
+                        continue
+                    if m.group("next_year"):
                         cumulative_years += 1
                     else:
-                        yrs = _parse_cn_or_int(em.group("years") or "")
+                        yrs = _parse_cn_or_int(m.group("years") or "")
                         if yrs and 0 < yrs <= 80:
                             cumulative_years += yrs
-            for am in AGE_MENTION_RE.finditer(narration_only):
-                actor = _clean_actor_name(am.group("actor"))
-                age = _parse_cn_or_int(am.group("age") or "")
-                if age is None or age <= 0 or age > 150 or is_flashback:
+                    continue
+                actor = _clean_actor_name(m.group("actor"))
+                age = _parse_cn_or_int(m.group("age") or "")
+                if age is None or age <= 0 or age > 150:
                     continue
                 if actor not in first_age:
                     first_age[actor] = (age, cumulative_years, f"第{ch_idx}章:{line[:40]}")
@@ -216,6 +212,8 @@ def track_foreshadowing_payoffs(
             "type": "dangling_foreshadowing",
             "severity": "advisory",
             "setup_chapter": s["setup_chapter"],
+            "file": s["chapter_name"],
+            "line_no": s["line_no"],
             "anchor": s["anchor"],
             "quote": s["quote"],
             "message": f"第{s['setup_chapter']}章埋下的伏笔「{s['anchor']}」在后续章节尚未回收",
@@ -236,7 +234,11 @@ def _entity_status_at_chapter(info: Dict[str, Any], ch_idx: int) -> Optional[str
         eligible = [t for t in transitions if int(t["chapter"]) <= ch_idx]
         if not eligible:
             return None
-        return str(eligible[-1].get("state") or "active")
+        if any(str(t.get("state") or "") == "deceased" for t in eligible):
+            return "deceased"
+        non_role = [t for t in eligible if not str(t.get("state") or "").startswith("role:")]
+        chosen = non_role[-1] if non_role else eligible[-1]
+        return str(chosen.get("state") or "active")
     since = info.get("since_chapter")
     if isinstance(since, int) and since <= ch_idx:
         return str(info.get("vital_status") or info.get("current_state") or info.get("status") or "active")
@@ -273,16 +275,18 @@ def build_chapter_snapshots(
                 if st is not None:
                     item_snap[name] = st
         ch_advs = [a for a in advisories if int(a.get("chapter") or 0) == ch_idx]
-        snapshots.append({
-            "chapter": ch_idx,
-            "chapter_name": ch_name,
-            "char_count": len(text),
-            "tracked_characters": sorted(char_snap.keys()),
-            "character_statuses": char_snap,
-            "tracked_items": sorted(item_snap.keys()),
-            "item_statuses": item_snap,
-            "advisory_count": len(ch_advs),
-        })
+        snapshots.append(
+            state_schema.make_chapter_snapshot(
+                chapter_index=ch_idx,
+                file_name=ch_name,
+                char_count=len(text or ""),
+                tracked_characters=sorted(char_snap.keys()),
+                character_statuses=char_snap,
+                tracked_items=sorted(item_snap.keys()),
+                item_statuses=item_snap,
+                advisory_count=len(ch_advs),
+            )
+        )
     return snapshots
 
 

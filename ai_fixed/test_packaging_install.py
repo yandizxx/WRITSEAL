@@ -92,6 +92,7 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
             r = subprocess.run(
                 [str(self.lint_bin), *sub],
                 cwd=self.tmp_cwd, capture_output=True, text=True, check=False,
+            timeout=30,
             )
             self.assertEqual(r.returncode, 0, f"Installed sepia-lint {sub} failed from /tmp: {r.stderr}")
 
@@ -99,15 +100,16 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
         ch_dir = self.td / "ws_chapters"
         ch_dir.mkdir(exist_ok=True)
         (ch_dir / "ch01.txt").write_text("武松接过碗，一饮而尽，把碗往桌上一墩，起身拿了哨棒往冈上走。", encoding="utf-8")
-        r_ws_ver = subprocess.run([str(self.writseal_bin), "--version"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False)
+        r_ws_ver = subprocess.run([str(self.writseal_bin), "--version"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False, timeout=30)
         self.assertEqual(r_ws_ver.returncode, 0, f"Installed writseal --version failed: {r_ws_ver.stderr}")
-        r_ws_chk = subprocess.run([str(self.writseal_bin), "check", "--dir", str(ch_dir), "--json"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False)
+        r_ws_chk = subprocess.run([str(self.writseal_bin), "check", "--dir", str(ch_dir), "--json"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False, timeout=30)
         self.assertEqual(r_ws_chk.returncode, 0, f"Installed writseal check failed: {r_ws_chk.stderr}")
         ws_data = json.loads(r_ws_chk.stdout)
         self.assertEqual(ws_data["summary"]["chapter_count"], 1)
         r_ws_v3 = subprocess.run(
             [str(self.writseal_bin), "check", "--dir", str(ch_dir), "--semantic-dry-run", "--state-check", "--json"],
             cwd=self.tmp_cwd, capture_output=True, text=True, check=False,
+        timeout=30,
         )
         self.assertEqual(r_ws_v3.returncode, 0, f"Installed writseal check --state-check failed: {r_ws_v3.stderr}")
         v3_data = json.loads(r_ws_v3.stdout)
@@ -116,20 +118,33 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
         self.assertIn("narrative_state_v2", v3_data)
         self.assertIn("voice_preservation", v3_data)
         self.assertIn("flat_sketch_v15", v3_data)
-        r_mcp = subprocess.run([str(self.writseal_bin), "mcp", "--info"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False)
+        r_qr = subprocess.run([str(self.writseal_bin), "quality-report", "--chapters-dir", str(ch_dir)], cwd=self.tmp_cwd, capture_output=True, text=True, check=False, timeout=30)
+        self.assertEqual(r_qr.returncode, 0, f"Installed writseal quality-report failed: {r_qr.stderr}")
+        self.assertEqual(json.loads(r_qr.stdout)["schema_version"], "writseal.quality_report.v3")
+        r_lb = subprocess.run([str(self.writseal_bin), "longform-bench", "--check-gate"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False, timeout=30)
+        self.assertEqual(r_lb.returncode, 0, f"Installed writseal longform-bench failed: {r_lb.stderr}")
+        self.assertTrue(json.loads(r_lb.stdout)["ok"])
+        r_mcp = subprocess.run([str(self.writseal_bin), "mcp", "--info"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False, timeout=30)
         self.assertEqual(r_mcp.returncode, 0, f"Installed writseal mcp --info failed: {r_mcp.stderr}")
         self.assertIn("mcpServers", json.loads(r_mcp.stdout))
+        r_br = subprocess.run([str(self.writseal_bin), "brief", "--dir", str(ch_dir), "--json"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False, timeout=30)
+        self.assertEqual(r_br.returncode, 0, f"Installed writseal brief failed: {r_br.stderr}")
+        self.assertIn("prompt_markdown", json.loads(r_br.stdout))
         venv_root = str(self.venv_dir.resolve())
         r_imp = subprocess.run(
             [
                 str(self.py_bin), "-c",
                 "from pathlib import Path; import ai_fixed; "
                 "from ai_fixed import llm_client, pipeline, sepia_lint, semantic_v3, narrative_state_v2, style_profile, model_reliability; "
+                "pkg_dir = Path(ai_fixed.__file__).resolve().parent; "
+                "leaked = sorted(p.name for p in pkg_dir.glob('test_*.py')); "
+                "assert not leaked, f'test files leaked into installed package: {leaked}'; "
                 f"assert str(Path(ai_fixed.__file__).resolve()).startswith({venv_root!r}), ai_fixed.__file__; "
                 "assert callable(llm_client.validate_url) and callable(semantic_v3.analyze_semantic_v3) "
                 "and callable(narrative_state_v2.analyze_narrative_state_v2)",
             ],
             cwd=self.tmp_cwd, capture_output=True, text=True, check=False,
+        timeout=30,
         )
         self.assertEqual(r_imp.returncode, 0, f"Installed ai_fixed venv import/origin check failed: {r_imp.stderr}")
 
@@ -139,6 +154,7 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
         r = subprocess.run(
             [str(self.lint_bin), "score", "--text", "测试文本", "--config", str(bad_cfg)],
             cwd=self.tmp_cwd, capture_output=True, text=True, check=False,
+        timeout=30,
         )
         self.assertEqual(r.returncode, 2, f"Expected exit 2, got {r.returncode}: {r.stderr}")
         self.assertNotIn("Traceback", r.stderr)
@@ -164,8 +180,8 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
         )
 
         # Single-file strict discrimination
-        r_ai = subprocess.run([str(self.lint_bin), "score", "--strict", "--file", str(f_ai)], cwd=self.tmp_cwd, capture_output=True, text=True)
-        r_hum = subprocess.run([str(self.lint_bin), "score", "--strict", "--file", str(f_h1)], cwd=self.tmp_cwd, capture_output=True, text=True)
+        r_ai = subprocess.run([str(self.lint_bin), "score", "--strict", "--file", str(f_ai)], cwd=self.tmp_cwd, capture_output=True, text=True, timeout=30)
+        r_hum = subprocess.run([str(self.lint_bin), "score", "--strict", "--file", str(f_h1)], cwd=self.tmp_cwd, capture_output=True, text=True, timeout=30)
         self.assertEqual(r_ai.returncode, 1)
         self.assertEqual(r_hum.returncode, 0)
 
@@ -173,24 +189,28 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
         r_multi_clean = subprocess.run(
             [str(self.lint_bin), "score", "--strict", "--file", str(f_h1), str(f_h2)],
             cwd=self.tmp_cwd, capture_output=True, text=True,
+        timeout=30,
         )
         self.assertEqual(r_multi_clean.returncode, 0, f"Multi-file clean failed: {r_multi_clean.stdout}\n{r_multi_clean.stderr}")
 
         r_multi_mixed = subprocess.run(
             [str(self.lint_bin), "score", "--strict", "--file", str(f_h1), str(f_ai)],
             cwd=self.tmp_cwd, capture_output=True, text=True,
+        timeout=30,
         )
         self.assertEqual(r_multi_mixed.returncode, 1, f"Multi-file mixed should exit 1: {r_multi_mixed.stdout}")
 
         r_scan_mixed = subprocess.run(
             [str(self.lint_bin), "scan", "--strict", "--file", str(f_h1), str(f_ai)],
             cwd=self.tmp_cwd, capture_output=True, text=True,
+        timeout=30,
         )
         self.assertEqual(r_scan_mixed.returncode, 1, f"Multi-file scan mixed should exit 1: {r_scan_mixed.stdout}")
 
         r_multi_missing = subprocess.run(
             [str(self.lint_bin), "score", "--strict", "--file", str(f_h1), str(self.td / "no_such_file.md")],
             cwd=self.tmp_cwd, capture_output=True, text=True,
+        timeout=30,
         )
         self.assertEqual(r_multi_missing.returncode, 2)
 
@@ -211,6 +231,7 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
             r1 = subprocess.run(
                 [str(self.mem_bin), "extract", "--dir", str(ch_dir), "--out", str(mem_p)],
                 cwd=self.tmp_cwd, capture_output=True, text=True, check=False,
+            timeout=30,
             )
             self.assertEqual(r1.returncode, 0, r1.stderr)
             mem_data = json.loads(mem_p.read_text(encoding="utf-8"))
@@ -219,13 +240,14 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
             r2 = subprocess.run(
                 [str(self.mem_bin), "check", "--memory", str(mem_p)],
                 cwd=self.tmp_cwd, capture_output=True, text=True, check=False,
+            timeout=30,
             )
             has_conflict = "timeline_conflict" in r2.stdout
             self.assertEqual(has_conflict, expect_conflict, f"{label}: unexpected conflict={has_conflict}\n{r2.stdout}")
 
         bad_struct = self.td / "bad_types.json"
         bad_struct.write_text('{"timeline": "not_a_list", "characters": 123}', encoding="utf-8")
-        r_bad = subprocess.run([str(self.mem_bin), "check", "--memory", str(bad_struct)], cwd=self.tmp_cwd, capture_output=True, text=True)
+        r_bad = subprocess.run([str(self.mem_bin), "check", "--memory", str(bad_struct)], cwd=self.tmp_cwd, capture_output=True, text=True, timeout=30)
         self.assertEqual(r_bad.returncode, 2)
         self.assertNotIn("Traceback", r_bad.stderr)
 
@@ -244,15 +266,15 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
         self.assertEqual(ver, pkg_ver)
         self.assertEqual(pkg_cfg["_schema_version"], ver)
 
-        r_ver = subprocess.run([str(self.lint_bin), "--version"], cwd=self.tmp_cwd, capture_output=True, text=True)
+        r_ver = subprocess.run([str(self.lint_bin), "--version"], cwd=self.tmp_cwd, capture_output=True, text=True, timeout=30)
         self.assertEqual(r_ver.returncode, 0)
         self.assertIn(f"v{ver}", r_ver.stdout)
 
-        r_mver = subprocess.run([str(self.mem_bin), "--version"], cwd=self.tmp_cwd, capture_output=True, text=True)
+        r_mver = subprocess.run([str(self.mem_bin), "--version"], cwd=self.tmp_cwd, capture_output=True, text=True, timeout=30)
         self.assertEqual(r_mver.returncode, 0)
         self.assertIn(f"v{ver}", r_mver.stdout)
 
-        r_help = subprocess.run([str(self.lint_bin), "--help"], cwd=self.tmp_cwd, capture_output=True, text=True)
+        r_help = subprocess.run([str(self.lint_bin), "--help"], cwd=self.tmp_cwd, capture_output=True, text=True, timeout=30)
         self.assertIn(f"v{ver}", r_help.stdout)
 
         hooks = (ROOT / ".pre-commit-hooks.yaml").read_text(encoding="utf-8")
@@ -270,6 +292,7 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
         r_3k = subprocess.run(
             [str(self.lint_bin), "score", "--strict", "--json", "--file", str(f_3k)],
             cwd=self.tmp_cwd, capture_output=True, text=True,
+        timeout=30,
         )
         self.assertEqual(r_3k.returncode, 1, f"3000-char 18-cliche chapter must exit 1: {r_3k.stdout}")
         data = json.loads(r_3k.stdout)
@@ -285,6 +308,7 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
         r_20 = subprocess.run(
             [str(self.lint_bin), "score", "--strict", "--file", *[str(p) for p in ch_files]],
             cwd=self.tmp_cwd, capture_output=True, text=True,
+        timeout=30,
         )
         self.assertEqual(r_20.returncode, 0, f"Human 20 chapters had FP:\n{r_20.stdout}")
 

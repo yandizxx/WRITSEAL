@@ -19,31 +19,29 @@ import sys
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 if __package__:
-    from . import ai_detector, annotation_pipeline, author_registry_check, blind_eval, brief_compiler, longform_conflict_bench, quality_report
+    from . import ai_detector, annotation_pipeline, author_registry_check, blind_eval, brief_compiler, longform_conflict_bench, novel_state_core, quality_report
     from . import benchmark_v2
     from . import evaluator
     from . import model_reliability
     from . import narrative_state
-    from . import novel_memory
     from . import review_ledger
     from . import semantic_memory
     from . import sepia_lint
-    from . import flat_sketch_classifier, narrative_state_v2, semantic_v3, style_profile
+    from . import flat_sketch_classifier, style_profile
     from .chapter_discovery import count_visible_chars, discover_chapters, read_chapter_text
     from .config_loader import ConfigValidationError, get_package_version
 else:
-    import annotation_pipeline, blind_eval, longform_conflict_bench, quality_report  # type: ignore
+    import annotation_pipeline, author_registry_check, blind_eval, longform_conflict_bench, novel_state_core, quality_report  # type: ignore
     import ai_detector  # type: ignore
     import brief_compiler  # type: ignore
     import benchmark_v2  # type: ignore
     import evaluator  # type: ignore
     import model_reliability  # type: ignore
     import narrative_state  # type: ignore
-    import novel_memory  # type: ignore
     import review_ledger  # type: ignore
     import semantic_memory  # type: ignore
     import sepia_lint  # type: ignore
-    import flat_sketch_classifier, narrative_state_v2, semantic_v3, style_profile  # type: ignore
+    import flat_sketch_classifier, style_profile  # type: ignore
     from chapter_discovery import count_visible_chars, discover_chapters, read_chapter_text  # type: ignore
     from config_loader import ConfigValidationError, get_package_version  # type: ignore
 
@@ -146,6 +144,7 @@ def _attach_v212_insights(
     sem_report: Optional[Dict[str, Any]],
     state_report: Optional[Dict[str, Any]],
     baseline_prof: Optional[Dict[str, Any]],
+    state_core_res: Optional[Dict[str, Any]] = None,
 ) -> None:
     """Attach additive advisories (voice_preservation always; semantic_v3 & narrative_state_v2 when opted in)."""
     if not chapters_data:
@@ -157,39 +156,14 @@ def _attach_v212_insights(
     payload["flat_sketch_v15"] = fs15
     payload["summary"]["flat_sketch_v15_flagged_count"] = int(fs15["flagged_count"])
     if sem_report is not None or state_report is not None:
-        sem_v3 = semantic_v3.analyze_semantic_v3(chapters_data, sem_report, state_report)
-        ns_v2 = narrative_state_v2.analyze_narrative_state_v2(chapters_data, state_report)
-        payload["semantic_v3"] = sem_v3
-        payload["narrative_state_v2"] = ns_v2
-        payload["summary"]["semantic_v3_conflict_count"] = len(sem_v3["semantic_conflicts"])
-        payload["summary"]["narrative_v2_advisory_count"] = len(ns_v2["advisories"])
-
-def _run_optional_semantic_and_state(
-    chapters_dir: str,
-    chapters_data: List[Tuple[str, str]],
-    last_text: str,
-    semantic_dry_run: bool,
-    state_check: bool,
-    semantic_cache: Optional[str],
-    top_k: int,
-    unreliable_chapters: Optional[List[int]],
-) -> Tuple[Optional[Dict[str, Any]], str, Optional[Dict[str, Any]], str]:
-    if not (semantic_dry_run or state_check):
-        return None, "", None, ""
-    sem_report = semantic_memory.build_semantic_memory(
-        chapters_dir=chapters_dir,
-        cache_path=semantic_cache,
-        top_k=top_k,
-        target_chapter=len(chapters_data),
-        query_text=last_text[:400],
-        chapters_data=chapters_data,
-    )
-    sem_ctx = semantic_memory.format_semantic_context(sem_report["context_window"]) if semantic_dry_run else ""
-    state_report = narrative_state.build_narrative_state(
-        chapters_data, sem_report, target_chapter=len(chapters_data), unreliable_chapters=unreliable_chapters
-    )
-    state_advs = narrative_state.format_narrative_state_advisories(state_report, max_items=5)
-    return sem_report, sem_ctx, state_report, state_advs
+        sem_v3 = (state_core_res or {}).get("_v3_semantic")
+        ns_v2 = (state_core_res or {}).get("_v2_narrative_state")
+        if sem_v3 is not None:
+            payload["semantic_v3"] = sem_v3
+            payload["summary"]["semantic_v3_conflict_count"] = len(sem_v3["semantic_conflicts"])
+        if ns_v2 is not None:
+            payload["narrative_state_v2"] = ns_v2
+            payload["summary"]["narrative_v2_advisory_count"] = len(ns_v2["advisories"])
 
 
 def _build_evaluator_dry_run_block(
@@ -241,13 +215,34 @@ def run_pipeline_check(
         core_files, total_hits, core_review_files, advisory_triggered,
         last_text, last_label, chapters_data,
     ) = _scan_chapters(chapter_paths, chapters_dir, config=cfg)
-    mem_report = novel_memory.check_consistency(
-        novel_memory.extract_memory(chapters_dir, chapters_data=chapters_data),
+    need_v1 = bool(semantic_dry_run or state_check)
+    state_core_res = novel_state_core.audit_chapters_unified(
+        chapters_data,
         strict_ledgers=strict_ledgers,
+        include_v1_state=need_v1,
+        enable_deep_state=need_v1,
+        chapters_dir=chapters_dir,
+        semantic_cache=(semantic_cache if semantic_dry_run else None),
+        top_k=top_k,
+        query_text=last_text[:400],
+        unreliable_chapters=unreliable_chapters,
     )
-    sem_report, semantic_context_text, state_report, state_advisories_text = _run_optional_semantic_and_state(
-        chapters_dir, chapters_data, last_text, semantic_dry_run, state_check, semantic_cache, top_k, unreliable_chapters
-    )
+    mem_report = state_core_res["novel_memory"]
+    if need_v1:
+        sem_report = state_core_res.get("_v1_semantic_graph")
+        state_report = state_core_res.get("_v1_narrative_state")
+        semantic_context_text = (
+            semantic_memory.format_semantic_context(sem_report["context_window"])
+            if (semantic_dry_run and sem_report is not None)
+            else ""
+        )
+        state_advisories_text = (
+            narrative_state.format_narrative_state_advisories(state_report, max_items=5)
+            if state_report is not None
+            else ""
+        )
+    else:
+        sem_report, semantic_context_text, state_report, state_advisories_text = None, "", None, "" 
     style_prof_block, baseline_prof = _build_style_profile_block(chapters_data, last_text, author_profile)
 
     core_failed = (total_hits > 0) if strict_zero_hits else (core_review_files > 0)
@@ -258,6 +253,7 @@ def run_pipeline_check(
         "core_brand_advisories": advisory_triggered,
         "memory_error_count": int(mem_report["error_count"]),
         "memory_warning_count": int(mem_report["warning_count"]),
+        "unified_finding_count": int(state_core_res.get("unified_finding_count", 0)),
         "strict_mode": "zero_hits" if strict_zero_hits else "density",
         "strict_failed": bool(core_failed or int(mem_report["error_count"]) > 0),
     }
@@ -282,6 +278,11 @@ def run_pipeline_check(
             "files": core_files,
         },
         "memory": mem_report,
+        "continuity": {
+            "unified_finding_count": int(state_core_res.get("unified_finding_count", 0)),
+            "unified_findings": list(state_core_res.get("unified_findings", [])),
+            "detected_types": list(state_core_res.get("detected_types", [])),
+        },
         "style_profile": style_prof_block,
     }
     if style_guidance is not None:
@@ -297,7 +298,7 @@ def run_pipeline_check(
         }
     if state_report is not None:
         payload["narrative_state"] = state_report
-    _attach_v212_insights(payload, chapters_data, sem_report, state_report, baseline_prof)
+    _attach_v212_insights(payload, chapters_data, sem_report, state_report, baseline_prof, state_core_res=state_core_res)
     if evaluate_dry_run:
         payload["evaluator"] = _build_evaluator_dry_run_block(
             core_files, mem_report, last_label, last_text, semantic_context_text, state_advisories_text, style_guidance

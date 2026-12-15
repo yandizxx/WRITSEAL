@@ -245,17 +245,39 @@ def build_protocol_from_unseen50(report_path: Path = DEFAULT_UNSEEN50_PATH) -> D
     }
 
 
+def _load_texts_lookup(texts_jsonl: Optional[Path]) -> Dict[str, str]:
+    if texts_jsonl is None:
+        return {}
+    lookup: Dict[str, str] = {}
+    for line in texts_jsonl.read_text(encoding="utf-8").splitlines():
+        raw = line.strip()
+        if not raw:
+            continue
+        obj = json.loads(raw)
+        if not isinstance(obj, dict):
+            continue
+        txt = str(obj.get("text") or obj.get("content") or "")
+        for k in (obj.get("case_id"), obj.get("text_sha256")):
+            if k and txt:
+                lookup[str(k)] = txt
+    return lookup
+
+
 def export_blind_csv(
     protocol: Dict[str, Any],
     out_csv: Path,
     seed: int = 20261213,
     key_out: Optional[Path] = None,
+    texts_jsonl: Optional[Path] = None,
+    out_md: Optional[Path] = None,
 ) -> int:
     """Export shuffled, opaque-ID (`BLIND_001`..`BLIND_N`), CWE-1236-sanitized blind grading sheet."""
     rows = list(protocol.get("cases") or [])
     rng = random.Random(seed)
     rng.shuffle(rows)
+    text_lookup = _load_texts_lookup(texts_jsonl)
     key_map: Dict[str, str] = {}
+    md_lines = ["# WRITSEAL 匿名双盲分级评审卷", ""]
     out_csv.parent.mkdir(parents=True, exist_ok=True)
     with out_csv.open("w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh)
@@ -264,12 +286,18 @@ def export_blind_csv(
             bid = f"BLIND_{idx:03d}"
             key_map[bid] = r["case_id"]
             w.writerow([sanitize_csv_cell(bid), sanitize_csv_cell(r["text_sha256"]), "", ""])
+            if out_md is not None:
+                txt = text_lookup.get(r["case_id"]) or text_lookup.get(r["text_sha256"]) or f"[未提供正文，sha256={r['text_sha256']}]"
+                md_lines.extend([f"## {bid}", "", txt, ""])
     key_path = key_out if key_out is not None else out_csv.with_suffix(".key.json")
     key_path.parent.mkdir(parents=True, exist_ok=True)
     key_path.write_text(
         json.dumps({"seed": seed, "blind_to_case_id": key_map}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    if out_md is not None:
+        out_md.parent.mkdir(parents=True, exist_ok=True)
+        out_md.write_text("\n".join(md_lines), encoding="utf-8")
     return len(rows)
 
 
@@ -321,7 +349,40 @@ def score_human_blind_csvs(
         "target_min_kappa_w": target_min_kw,
         "quadratic_weighted_kappa": kw,
         "human_vs_writseal_spearman_rho": rho,
+        "_reviewer_a": ra,
+        "_reviewer_b": rb,
     }
+
+
+def record_human_blind_csvs(
+    protocol: Dict[str, Any],
+    csv_a: Path,
+    csv_b: Path,
+    key_path: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Ingest 2 real human reviewer CSVs, populate consensus tiers, and re-seal protocol."""
+    scored = score_human_blind_csvs(protocol, csv_a, csv_b, key_path=key_path)
+    ra = scored.pop("_reviewer_a")
+    rb = scored.pop("_reviewer_b")
+    updated = json.loads(json.dumps(protocol))
+    ord_to_grade = {v: k for k, v in GRADE_TO_ORD.items()}
+    for c in updated["cases"]:
+        cid = c["case_id"]
+        g1, g2 = ra[cid], rb[cid]
+        c["human_tier_r1"] = g1
+        c["human_tier_r2"] = g2
+        avg_ord = round(0.5 * (GRADE_TO_ORD[g1] + GRADE_TO_ORD[g2]))
+        c["human_consensus_tier"] = ord_to_grade.get(int(avg_ord), g1)
+    hs = dict(updated.get("human_double_blind_status") or {})
+    hs["human_blind_review_completed"] = True
+    hs["human_reviewers_submitted"] = 2
+    hs["human_kappa_w"] = scored["quadratic_weighted_kappa"].get("kappa_w")
+    hs["human_vs_writseal_spearman_rho"] = scored["human_vs_writseal_spearman_rho"]
+    updated["human_double_blind_status"] = hs
+    updated["protocol_seal_sha256"] = _compute_protocol_seal(
+        updated["cases"], updated.get("mapping_rule") or {}, hs
+    )
+    return updated
 
 
 def _compute_protocol_seal(
@@ -398,7 +459,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_exp.add_argument("--out-csv", required=True)
     p_exp.add_argument("--key-out", default=None, help="Private blind_id -> case_id JSON mapping path.")
     p_exp.add_argument("--seed", type=int, default=20261213)
+    p_exp.add_argument("--texts-jsonl", default=None, help="Optional JSONL with case_id/text_sha256 and text for --out-md.")
+    p_exp.add_argument("--out-md", default=None, help="Optional anonymized Markdown review packet path.")
     p_sc = sub.add_parser("score-human-blind", help="Compute quadratic weighted kappa_w & Spearman rho from 2 reviewer CSVs.")
+    p_rec = sub.add_parser("record-human-blind", help="Write 2 real human reviewer CSVs into protocol JSON and re-seal.")
+    p_rec.add_argument("--protocol", default=str(DEFAULT_PROTOCOL_PATH))
+    p_rec.add_argument("--csv-a", required=True)
+    p_rec.add_argument("--csv-b", required=True)
+    p_rec.add_argument("--key", default=None)
+    p_rec.add_argument("--out", default=str(DEFAULT_PROTOCOL_PATH))
     p_sc.add_argument("--protocol", default=str(DEFAULT_PROTOCOL_PATH))
     p_sc.add_argument("--csv-a", required=True)
     p_sc.add_argument("--csv-b", required=True)
@@ -418,11 +487,30 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0 if res.get("ok") else 1
     if args.cmd == "export-blind-sheet":
         proto = json.loads(Path(args.protocol).read_text(encoding="utf-8"))
-        n = export_blind_csv(proto, Path(args.out_csv), seed=args.seed, key_out=Path(args.key_out) if args.key_out else None)
+        n = export_blind_csv(
+            proto,
+            Path(args.out_csv),
+            seed=args.seed,
+            key_out=Path(args.key_out) if args.key_out else None,
+            texts_jsonl=Path(args.texts_jsonl) if args.texts_jsonl else None,
+            out_md=Path(args.out_md) if args.out_md else None,
+        )
         print(json.dumps({"ok": True, "exported_rows": n, "out_csv": args.out_csv}, ensure_ascii=False))
+        return 0
+    if args.cmd == "record-human-blind":
+        proto = json.loads(Path(args.protocol).read_text(encoding="utf-8"))
+        updated = record_human_blind_csvs(
+            proto, Path(args.csv_a), Path(args.csv_b), key_path=Path(args.key) if args.key else None
+        )
+        out_p = Path(args.out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(updated, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        print(json.dumps({"ok": True, "human_double_blind_status": updated["human_double_blind_status"], "protocol_seal_sha256": updated["protocol_seal_sha256"]}, ensure_ascii=False, indent=2))
         return 0
     proto = json.loads(Path(args.protocol).read_text(encoding="utf-8"))
     res = score_human_blind_csvs(proto, Path(args.csv_a), Path(args.csv_b), key_path=Path(args.key) if args.key else None)
+    res.pop("_reviewer_a", None)
+    res.pop("_reviewer_b", None)
     print(json.dumps(res, ensure_ascii=False, indent=2, allow_nan=False))
     return 0 if res.get("ok") else 1
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "elapsed_ms": 4824.1,
   "seal_sha256": "3501757024585feb",
   "seal_scope": "16-hex-char SHA-256 prefix over canonical (case_id, label, text_sha256, l1_review, l15_prob, l15_triggered, unified_verdict) rows",

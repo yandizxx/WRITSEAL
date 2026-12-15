@@ -30,3 +30,4 @@ version = { attr = "ai_fixed.__version__" }
 
 [tool.setuptools.package-data]
 ai_fixed = ["data/*.json"]
+

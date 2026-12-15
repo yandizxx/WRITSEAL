@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WRITSEAL Local MCP (Model Context Protocol) JSON-RPC 2.0 Stdio Server (v2.16.0).
+"""WRITSEAL Local MCP (Model Context Protocol) JSON-RPC 2.0 Stdio Server (v3.2.6).
 
 Pure Python >= 3.10 standard library, zero external dependencies, 100% local & offline.
 Exposes 7 deterministic manuscript QA & continuity tools over standard MCP stdio transport:
@@ -133,6 +133,12 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 "tail_chars": {"type": "integer", "default": 240, "minimum": 0},
                 "author_profile": {"type": "string", "description": "Optional path to saved author_profile.json."},
                 "style": {"type": "string", "description": "Optional style track or master author name."},
+                "scene_mode": {
+                    "type": "string",
+                    "enum": ["balanced", "transition", "dialogue", "action", "climax"],
+                    "default": "balanced",
+                    "description": "Scene style intensity dial to prevent over-styled transitions.",
+                },
                 "unreliable_chapters": {"type": "array", "items": {"type": "integer"}},
             },
             "required": ["dir"],
@@ -259,22 +265,45 @@ def _tool_local_ml(args: Dict[str, Any]) -> Dict[str, Any]:
     )
 
 
+def _opt_str_arg(args: Dict[str, Any], key: str) -> Optional[str]:
+    val = args.get(key)
+    if val is None:
+        return None
+    if not isinstance(val, str):
+        raise ValueError(f"参数 `{key}` 必须为字符串，实际为: {type(val).__name__}")
+    return val
+
+
+def _opt_int_arg(args: Dict[str, Any], key: str, default: Optional[int] = None) -> Optional[int]:
+    val = args.get(key)
+    if val is None:
+        return default
+    if isinstance(val, bool) or not isinstance(val, int):
+        raise ValueError(f"参数 `{key}` 必须为整数，实际为: {val!r}")
+    return val
+
+
 def _tool_brief(args: Dict[str, Any]) -> Dict[str, Any]:
-    chapters_dir = str(args.get("dir") or "").strip()
+    raw_dir = _opt_str_arg(args, "dir")
+    chapters_dir = (raw_dir or "").strip()
     if not chapters_dir:
         raise ValueError("参数 `dir` 不能为空。")
     raw_unrel = args.get("unreliable_chapters")
-    unrel = [int(x) for x in raw_unrel] if isinstance(raw_unrel, list) and raw_unrel else None
-    raw_next = args.get("next_chapter")
+    unrel: Optional[List[int]] = None
+    if raw_unrel is not None:
+        if not isinstance(raw_unrel, list) or any(isinstance(x, bool) or not isinstance(x, int) for x in raw_unrel):
+            raise ValueError("参数 `unreliable_chapters` 必须为整数列表。")
+        unrel = list(raw_unrel) if raw_unrel else None
     return brief_compiler.compile_prewrite_brief(
         chapters_dir=chapters_dir,
-        next_chapter=(int(raw_next) if raw_next is not None else None),
-        focus=args.get("focus"),
-        top_k=int(args.get("top_k", semantic_memory.DEFAULT_TOP_K)),
-        tail_chars=int(args.get("tail_chars", brief_compiler.DEFAULT_TAIL_CHARS)),
-        author_profile=args.get("author_profile"),
-        style=args.get("style"),
+        next_chapter=_opt_int_arg(args, "next_chapter", None),
+        focus=_opt_str_arg(args, "focus"),
+        top_k=_opt_int_arg(args, "top_k", semantic_memory.DEFAULT_TOP_K) or semantic_memory.DEFAULT_TOP_K,
+        tail_chars=_opt_int_arg(args, "tail_chars", brief_compiler.DEFAULT_TAIL_CHARS) if args.get("tail_chars") is not None else brief_compiler.DEFAULT_TAIL_CHARS,
+        author_profile=_opt_str_arg(args, "author_profile"),
+        style=_opt_str_arg(args, "style"),
         unreliable_chapters=unrel,
+        scene_mode=_opt_str_arg(args, "scene_mode"),
     )
 
 
@@ -329,7 +358,7 @@ def _handle_tool_call(req_id: Any, params: Dict[str, Any]) -> Dict[str, Any]:
                 "isError": False,
             },
         }
-    except (FileNotFoundError, ValueError, ConnectionError, ConfigValidationError, OSError, UnicodeDecodeError) as exc:
+    except (FileNotFoundError, ValueError, TypeError, ConnectionError, ConfigValidationError, OSError, UnicodeDecodeError) as exc:
         return {
             "jsonrpc": "2.0",
             "id": req_id,
