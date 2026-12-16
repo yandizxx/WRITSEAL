@@ -2,6 +2,14 @@
 
 仅记录已实装并交付的真实变更，不包含未落地的规划项。
 
+## [v3.2.7] - 2026-12-15
+
+### Added
+- **B-Tier 16D Contract Deepening (`benchmarks/calibrate_b_tier_contracts.py`)**: Extracted real language-agnostic `source_pd_structural_baseline` from `corpus/` for all 16 foreign public-domain authors (`B1_foreign_pd_structural=16`, `B2_copyright_technique_only=17`, `A_cn_pd_calibrated=3`); added `confusable_neighbors`, `differentiation_rule`, and bespoke `directive_templates` for all 36 authors (min B-to-B 16D centroid distance `0.1615`).
+- **Executable Bone-Flesh-Flavor Style Blend Engine (`ai_fixed/style_blend.py`, CLI `writseal style-blend`)**: Domain-owned 16D arbitration (`bone` 5D / `flesh` 4D / `flavor` 7D), automatic conflict arbitration log, 36-author near-kin deduplication, deterministic `scene_mode` threshold adjustments, real-owner trap attribution, and per-role `role_compliance` auditing (hardened via Elephant-Goldfish blind review).
+- **P0 Pipeline Integration (`ai_fixed/brief_compiler.py`, `ai_fixed/draft_loop.py`)**: Wired `--blend-preset` and `--bone/--flesh/--flavor` directly into `writseal brief`, `writseal draft-diff`, and `writseal draft-loop` with role-tagged revision feedback and strict `--style`/`--author` mutual exclusion.
+- **Multi-Domain Lexicon v3 (`ai_fixed/data/business_domain_lexicon.json`)**: Added `history_nonfiction` domain classifier keywords alongside `business` and `webnovel`; retained `l2=0.60` after verifying `l2=0.10` regresses the OOD 55 dev guard from `0/55` to `6/55` (accordingly downgraded OOD 55 from `zero_touch` to `touched_dev_guard`; only the new `n=15/15` business holdout remains `zero_touch_validation`).
+
 ## [v3.2.6] - 2026-12-14
 
 ### Goldfish P1/P2 Remediation: Canonical Deduplication, Quote Extraction, Precision Gate & Packaging Timeouts

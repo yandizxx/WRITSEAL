@@ -7,6 +7,7 @@ Consolidates WRITSEAL's multi-layer evaluation into a single structured report s
   3. style_deviations     — Style Engine + cross-chapter voice drift advisories
   4. ai_risk_advisory     — Layer 1.5 `ai_detector` per-chapter statistical probe (`advisory_only=True`)
   5. review_adjudication  — Optional external arbitration-ledger summary & exemption closure
+  6. structure_advisory   — Optional Layer 4 deterministic structural proxy (`advisory_only=True`)
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 if __package__:
-    from . import ai_detector, chapter_discovery, novel_state_core, review_ledger, sepia_lint, style_profile
+    from . import ai_detector, chapter_discovery, novel_state_core, review_ledger, sepia_lint, structure_probe, style_profile
     from .config_loader import get_package_version
 else:
     import ai_detector  # type: ignore[no-redef]
@@ -26,6 +27,7 @@ else:
     import novel_state_core  # type: ignore[no-redef]
     import review_ledger  # type: ignore[no-redef]
     import sepia_lint  # type: ignore[no-redef]
+    import structure_probe  # type: ignore[no-redef]
     import style_profile  # type: ignore[no-redef]
     from config_loader import get_package_version  # type: ignore[no-redef]
 
@@ -180,6 +182,7 @@ def build_unified_quality_report(
     style: Optional[str] = None,
     adjudication: Optional[Dict[str, Any]] = None,
     strict: bool = False,
+    enable_structure_probe: bool = False,
 ) -> Dict[str, Any]:
     """Run Layer 1, Style Engine, Layer 1.5 (advisory), and Layer 2 into one unified report."""
     if text is None and chapters_dir is None:
@@ -257,6 +260,11 @@ def build_unified_quality_report(
             "flagged_chapters": ai_probe.get("flagged_chapters", []),
         },
         "review_adjudication": adj_out,
+        **(
+            {"structure_advisory": structure_probe.analyze_book_structure(chapters_data, state_audit=state_res)}
+            if enable_structure_probe
+            else {}
+        ),
     }
 
 
@@ -273,6 +281,7 @@ def add_quality_report_subparser(subparsers: Any) -> None:
     p.add_argument("--arbitration-ledger", help="Optional arbitration ledger JSON for calibration stats & exemptions.")
     p.add_argument("--json", action="store_true", help="Emit JSON output (always JSON; kept for CLI compatibility).")
     p.add_argument("--out-json", help="Optional output JSON report path.")
+    p.add_argument("--structure-probe", action="store_true", help="Include optional Layer 4 deterministic structural proxy advisory (always non-blocking).")
     p.add_argument("--strict", action="store_true", help="Exit with code 1 when gate_passed is false.")
     p.set_defaults(func=cmd_quality_report)
 
@@ -284,14 +293,16 @@ def cmd_quality_report(args: argparse.Namespace) -> int:
         adjudication, _ = _load_adjudication_summary(getattr(args, "arbitration_ledger", None))
         if getattr(args, "chapters_dir", None):
             rep = build_unified_quality_report(
-                chapters_dir=Path(args.chapters_dir), style=args.style, adjudication=adjudication, strict=strict_mode
+                chapters_dir=Path(args.chapters_dir), style=args.style, adjudication=adjudication, strict=strict_mode,
+                enable_structure_probe=bool(getattr(args, "structure_probe", False)),
             )
         else:
             in_path = Path(args.input)
             chapter_discovery.ensure_no_symlink_in_path(str(in_path))
             txt = chapter_discovery.read_chapter_text(str(in_path))
             rep = build_unified_quality_report(
-                text=txt, style=args.style, adjudication=adjudication, strict=strict_mode
+                text=txt, style=args.style, adjudication=adjudication, strict=strict_mode,
+                enable_structure_probe=bool(getattr(args, "structure_probe", False)),
             )
         rendered = json.dumps(rep, ensure_ascii=False, indent=2, allow_nan=False)
         if getattr(args, "out_json", None):

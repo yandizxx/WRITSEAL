@@ -1,0 +1,2514 @@
+{
+  "schema_version": "writseal.style_contracts.v2",
+  "contract_policy": "mechanism_contracts_zero_source_text_all_36_masters",
+  "author_count": 36,
+  "default_directive_templates": {
+    "avg_sentence_len_low": "句均 {actual:.1f} 字偏碎（{author}契约下限 {target:.0f}）：合并过度零碎短句，拉出目标节奏呼吸。",
+    "avg_sentence_len_high": "句均 {actual:.1f} 字偏长（{author}契约上限 {target:.0f}）：把冗长复句切短，删掉多余修饰定语。",
+    "sentence_length_cv_low": "句长起伏偏平（CV {actual:.2f}，{author}契约要求 ≥{target:.2f}）：制造长句铺陈与 4–9 字冷短句的鲜明反差。",
+    "dialogue_ratio_low": "全文对白占比仅 {actual:.0%}（{author}契约下限 {target:.0%}）：把大段转述改写为人物直接对白交锋。",
+    "dialogue_ratio_high": "全文对白占比 {actual:.0%} 过高（{author}契约上限 {target:.0%}）：压缩碎嘴对话，补足冷峻叙述、动作与环境白描。",
+    "short_burst_ratio_low": "短句簇占比仅 {actual:.0%}（{author}契约要求 ≥{target:.0%}）：在冲突/动作处连续落 3–5 句 ≤14 字短句，打断黏滞感。",
+    "long_sentence_ratio_low": "长复句占比仅 {actual:.0%}（{author}契约要求 ≥{target:.0%}）：在心理或全景段落铺开 40 字以上的绵密长复句，保留层层递进节奏。",
+    "long_sentence_ratio_high": "长复句占比 {actual:.0%} 过高（{author}契约上限 {target:.0%}）：将 38 字以上的长句切分为利落短句，禁止欧化长定语堆叠。",
+    "causal_connector_per_1k_high": "{paras}因果解释词超标（{actual:.1f}/千字，{author}上限 {target:.1f}）：删掉‘因为/所以/于是/其实/原来’，只留并置事实与动作。",
+    "emotion_label_per_1k_high": "{paras}直白情绪标签超标（{actual:.1f}/千字，{author}上限 {target:.1f}）：删掉‘愤怒/悲伤/委屈/欣慰’等抽象情绪词，改写为动作、物件或停顿。",
+    "colloquial_marker_per_1k_low": "市井口语标记偏稀（{actual:.1f}/千字，{author}要求 ≥{target:.1f}）：在对白与叙述中自然带入接地气的口语实词与俗话，切忌生硬堆砌。",
+    "material_color_anchor_per_1k_low": "器物/服饰/光色锚点偏少（{actual:.1f}/千字，{author}要求 ≥{target:.1f}）：将抽象环境句替换为具体材质、衣料、光线与器物细节。",
+    "classical_archaic_per_1k_low": "古典/半文言肌理偏淡（{actual:.1f}/千字，{author}要求 ≥{target:.1f}）：在叙述转折与动作处适度融入凝练书面虚词或传统白话骨感（切忌掉书袋）。",
+    "exclam_question_per_1k_low": "反问/惊叹张力偏弱（{actual:.1f}/千字，{author}要求 ≥{target:.1f}）：在心理交锋或对峙处加入尖锐反问、追问与情绪断喝。",
+    "exclam_question_per_1k_high": "感叹/问号过密（{actual:.1f}/千字，{author}上限 {target:.1f}）：去掉夸张感叹与反问，退回零度冷静陈述句。",
+    "metaphor_simile_per_1k_low": "比喻/意象跳跃偏少（{actual:.1f}/千字，{author}要求 ≥{target:.1f}）：在关键场景补入出人意料却贴合日常实物的冷峭/奇崛比喻。",
+    "metaphor_simile_per_1k_high": "明喻修辞过密（{actual:.1f}/千字，{author}上限 {target:.1f}）：删掉‘仿佛/如同/犹如/宛如’式修饰比喻，只留赤裸名词与动词。",
+    "narrator_explanation_ratio_high": "旁白解释率 {actual:.0%} 偏高（{author}上限 {target:.0%}）：裁掉叙述者心理点评与主题总结，退回客观呈现。",
+    "action_tail_para_ratio_low": "{paras}段尾流于议论或总结（动作/物象收尾段仅 {actual:.0%}，要求 ≥{target:.0%}）：砍掉段尾感悟句，停在具体动作、物件或未说完的话上。"
+  },
+  "authors": {
+    "加缪": {
+      "author": "加缪",
+      "tag": "零度白描断层",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用零度陈述短句写阳光、热风、汗水与机械动作，切断事件之间的因果解释。",
+          "情绪彻底退场：面对冲突与荒诞只记物理感官与平淡回应，严禁心理抒情。",
+          "感叹号与反问压到极低，段尾停在干燥的感官事实或一句无所谓的话上。"
+        ],
+        "must_avoid": [
+          "禁出现‘因为/所以/其实/原来/他终于明白’等逻辑粘合剂。",
+          "禁直接写‘愤怒/悲伤/痛苦/绝望’等情绪词，禁感叹号宣泄。",
+          "禁在结尾喊存在主义口号或直接提‘荒诞/自由/意义’。"
+        ],
+        "rhythm_skeleton": "起手：10–18字干燥白描陈述句定物理光线/温度 → 中段：平铺直叙动作并置，零因果连接 → 收尾：12字以内冷淡物理事实截断。",
+        "exempt_layer": "句法层（极短单句断奏，不强求长流水句）"
+      },
+      "mechanism_targets": {
+        "long_sentence_ratio": {
+          "max": 0.12,
+          "label": "长复句占比"
+        },
+        "causal_connector_per_1k": {
+          "max": 2.0,
+          "label": "因果解释词密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 1.5,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "exclam_question_per_1k": {
+          "max": 3.0,
+          "label": "感叹/问号密度(/千字)"
+        },
+        "metaphor_simile_per_1k": {
+          "max": 2.5,
+          "label": "明喻密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.78,
+          "label": "动作/物象收尾段占比"
+        },
+        "avg_sentence_len": {
+          "max": 19.0,
+          "label": "平均句长(字)"
+        },
+        "dialogue_ratio": {
+          "max": 0.2,
+          "label": "对白占比"
+        }
+      },
+      "anti_style_traps": [
+        "荒诞的世界",
+        "人生的意义",
+        "他终于明白",
+        "心中涌起",
+        "存在主义"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "契诃夫",
+        "海明威"
+      ],
+      "differentiation_rule": "vs契诃夫：剥离温情日常细节，只留曝晒感官与冷淡事实断层；vs海明威：不靠潜台词对白推进，而用第一人称机械白描截断因果。",
+      "directive_templates": {
+        "causal_connector_per_1k_high": "{paras}出现过多因果粘合词（当前{actual}，须≤{target}）：砍掉‘因为/所以/其实’，直接并置光线、热风与动作事实。",
+        "emotion_label_per_1k_high": "{paras}出现直白情绪词（当前{actual}，须≤{target}）：删掉心理宣判，改写汗水、眨眼或一声无所谓的应答。"
+      }
+    },
+    "马尔克斯": {
+      "author": "马尔克斯",
+      "tag": "时间循环与家族宿命",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "铺开 40 字以上层层套嵌的编年史长复句，把未来命运提前折进当下细节（‘多年以后…’式时间纵深）。",
+          "把超现实奇观用平淡如账单的日常语气写实，辅以高密度气味、潮湿、光线与旧物实词。",
+          "以家族/世代宿命感收束段落，减少零碎现代口水对白。"
+        ],
+        "must_avoid": [
+          "禁切成古龙式一行一句的碎段。",
+          "禁替奇观做科学解释或大惊小怪地加感叹号。",
+          "禁写成现代职场网文口水对话。"
+        ],
+        "rhythm_skeleton": "起手：时间回望式长句定宿命坐标 → 中段：连续 40+ 字绵密复句叠加家族物件与感官奇观 → 收尾：苍凉循环意象落定。",
+        "exempt_layer": "句法层（长复句与时间回环句式）"
+      },
+      "mechanism_targets": {
+        "long_sentence_ratio": {
+          "min": 0.22,
+          "label": "长复句占比"
+        },
+        "dialogue_ratio": {
+          "max": 0.3,
+          "label": "对白占比"
+        },
+        "material_color_anchor_per_1k": {
+          "min": 4.0,
+          "label": "器物/光色锚点密度(/千字)"
+        },
+        "metaphor_simile_per_1k": {
+          "min": 2.5,
+          "label": "比喻/意象密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 3.0,
+          "label": "直白情绪标签密度(/千字)"
+        }
+      },
+      "anti_style_traps": [
+        "魔幻现实",
+        "宿命的轮回",
+        "空气仿佛凝固",
+        "他终于明白"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "伊塔洛·卡尔维诺",
+        "曹雪芹"
+      ],
+      "differentiation_rule": "vs卡尔维诺：用厚重家族宿命预叙与湿热南美物象替代轻盈几何规则推演；长复句内嵌代际时间循环而非清澈寓言清单。",
+      "directive_templates": {
+        "long_sentence_ratio_low": "{paras}长复句占比不足（当前{actual}，须≥{target}）：将相邻碎句熔铸为跨时间层的宿命长句，在句首或句尾预叙后事。",
+        "material_color_anchor_per_1k_low": "{paras}实体物象锚点偏薄（当前{actual}，须≥{target}）：补入冰块、铜锈、湿热雨气等笃定日常化的奇观物象。"
+      }
+    },
+    "简·奥斯汀": {
+      "author": "简·奥斯汀",
+      "tag": "客厅反讽棋局",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用高占比礼貌对白（≥35%）推进客厅/会议室里的利益试探与阶层暗讽。",
+          "叙述者保持优雅反讽距离：表面夸赞或客套，暗地拆穿人物的虚荣与算计。",
+          "严控粗俗感叹与直白情绪爆发，把冲突压在礼仪分寸与措辞微差里。"
+        ],
+        "must_avoid": [
+          "禁写成歇斯底里的现代吵架或直白情绪宣泄。",
+          "禁把反讽直接点破成‘其实他很虚伪’。",
+          "禁塞入现代网络热词或粗鄙脏话。"
+        ],
+        "rhythm_skeleton": "起手：一句带轻讽的礼仪判断句 → 中段：多轮克制、拐弯抹角的礼貌对白交锋 → 收尾：一句轻巧反讽的动作或微表情。",
+        "exempt_layer": "韵律语体层（客厅体面书面语与自由间接引语）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "min": 0.35,
+          "max": 0.58,
+          "label": "社交礼仪对白占比"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.5,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 4.5,
+          "label": "因果解释词密度(/千字)"
+        },
+        "exclam_question_per_1k": {
+          "max": 10.0,
+          "label": "感叹/问号密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.65,
+          "label": "动作/对白收尾段占比"
+        },
+        "long_sentence_ratio": {
+          "min": 0.2,
+          "label": "优雅反讽长句占比"
+        },
+        "metaphor_simile_per_1k": {
+          "max": 2.0,
+          "label": "明喻密度(/千字)"
+        }
+      },
+      "anti_style_traps": [
+        "真爱无敌",
+        "他终于明白",
+        "空气仿佛凝固",
+        "霸道"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "en",
+        "corpus_dir": "corpus/03_austen",
+        "file_count": 3,
+        "sentence_count": 20,
+        "sentence_length_cv": 0.5842,
+        "dialogue_ratio": 0.723,
+        "short_sentence_ratio": 0.35,
+        "long_sentence_ratio": 0.2,
+        "exclam_question_per_1k_units": 6.31,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "王尔德",
+        "阿加莎·克里斯蒂"
+      ],
+      "differentiation_rule": "vs王尔德：反讽藏在礼仪社交辞令与自由间接引语里，不抛孤立警句；vs阿加莎：对话服务于阶层体面与婚姻算计而非破案盘问。",
+      "directive_templates": {
+        "dialogue_ratio_low": "{paras}社交对白占比偏低（当前{actual}，须≥{target}）：把旁白转述改成客厅寒暄、试探与礼貌刺人的交锋。",
+        "emotion_label_per_1k_high": "{paras}情绪直白外露（当前{actual}，须≤{target}）：收进礼节性微笑、称呼变化与温和反讽中。"
+      }
+    },
+    "艾米莉·勃朗特": {
+      "author": "艾米莉·勃朗特",
+      "tag": "套嵌荒原执念",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用冷厉风暴、荒野、石墙、暗影与紧绷对峙营造高压压迫感，允许强烈反问与断喝。",
+          "通过冷眼旁观的转述层与激烈执念形成张力，绝不给人物安排温和妥协。",
+          "句长起伏剧烈（CV ≥ 0.48），把压抑与爆发拧在同一场景里。"
+        ],
+        "must_avoid": [
+          "禁写成甜宠虐恋或廉价霸总台词。",
+          "禁强行安排温情和解或暖心治愈结尾。",
+          "禁滥用‘因为/所以’把执念合理化为鸡汤。"
+        ],
+        "rhythm_skeleton": "起手：冷硬天气/粗粝环境压境 → 中段：窒息式逼问与反问交锋 → 收尾：决绝动作或冰冷沉默截断。",
+        "exempt_layer": "词汇统计层（高烈度自然意象词）"
+      },
+      "mechanism_targets": {
+        "sentence_length_cv": {
+          "min": 0.48,
+          "label": "句长变异系数(CV)"
+        },
+        "exclam_question_per_1k": {
+          "min": 10.0,
+          "label": "荒原爆发感叹问号(/千字)"
+        },
+        "material_color_anchor_per_1k": {
+          "min": 5.5,
+          "label": "荒原冷硬物象(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 4.5,
+          "label": "因果解释词密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.68,
+          "label": "动作/冷事实收尾段占比"
+        }
+      },
+      "anti_style_traps": [
+        "心中涌起一股暖流",
+        "霸道总裁",
+        "相视一笑",
+        "空气仿佛凝固"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "en",
+        "corpus_dir": "corpus/04_emily_bronte",
+        "file_count": 3,
+        "sentence_count": 18,
+        "sentence_length_cv": 0.4439,
+        "dialogue_ratio": 0.1406,
+        "short_sentence_ratio": 0.1111,
+        "long_sentence_ratio": 0.3889,
+        "exclam_question_per_1k_units": 4.42,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "夏洛蒂·勃朗特",
+        "爱伦·坡"
+      ],
+      "differentiation_rule": "vs夏洛蒂：拒绝理性自省与克制独白，用荒原风雪、粗粝撞击与极高感叹爆发直接撕裂情感；vs爱伦·坡：靠野性外放冲撞而非密室病态神经质。",
+      "directive_templates": {
+        "exclam_question_per_1k_low": "{paras}情感张力偏平（当前{actual}，须≥{target}）：增加逼问、怒叱与荒原狂风意象的剧烈节律反差。",
+        "material_color_anchor_per_1k_low": "{paras}荒原冷硬物象不足（当前{actual}，须≥{target}）：补入石墙、泥泞、铁闩、灰暗天光等粗粝质感。"
+      }
+    },
+    "夏洛蒂·勃朗特": {
+      "author": "夏洛蒂·勃朗特",
+      "tag": "第一人称尊严宣言",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用清醒、克制却寸步不让的内心尊严感与直接对话交锋，反问句与宣言句有骨气。",
+          "把观察力落在房间陈设、冷光、衣着与对方眼神细节上，而非空洞自怜。",
+          "句式长短交错（CV ≥ 0.45），理性剖析与炽烈反击并存。"
+        ],
+        "must_avoid": [
+          "禁写成软弱哭诉或依赖救赎的言情套路。",
+          "禁堆砌现代女权口号替代具体场景里的平等对峙。",
+          "禁滥用廉价网文套话。"
+        ],
+        "rhythm_skeleton": "起手：冷静审视环境与对方姿态 → 中段：步步紧逼的尊严对白与反问 → 收尾：独立抉择的利落动作。",
+        "exempt_layer": "句法层（第一人称长独白句式）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "min": 0.25,
+          "label": "对白占比"
+        },
+        "sentence_length_cv": {
+          "min": 0.45,
+          "label": "句长变异系数(CV)"
+        },
+        "exclam_question_per_1k": {
+          "max": 6.0,
+          "label": "克制情绪标点(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 5.0,
+          "label": "因果解释词密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.65,
+          "label": "动作/抉择收尾段占比"
+        },
+        "long_sentence_ratio": {
+          "min": 0.26,
+          "label": "内省尊严长句占比"
+        }
+      },
+      "anti_style_traps": [
+        "独立女性宣言",
+        "心中涌起一股暖流",
+        "空气仿佛凝固",
+        "嘴角勾起一抹"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "en",
+        "corpus_dir": "corpus/05_charlotte_bronte",
+        "file_count": 3,
+        "sentence_count": 10,
+        "sentence_length_cv": 0.5419,
+        "dialogue_ratio": 0.0069,
+        "short_sentence_ratio": 0.0,
+        "long_sentence_ratio": 0.4,
+        "exclam_question_per_1k_units": 0.0,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "艾米莉·勃朗特",
+        "陀思妥耶夫斯基"
+      ],
+      "differentiation_rule": "vs艾米莉：以克制尊严的道德反击与深长内省独白推进，而非原始野性咆哮；vs陀氏：保持英国庄园伦理秩序与冷静自持，不做歇斯底里群像狂飙。",
+      "directive_templates": {
+        "sentence_length_cv_low": "{paras}句长起伏偏平（当前{actual}，须≥{target}）：用细密内省长句铺垫，再用一句斩钉截铁的尊严宣言短句截断。",
+        "causal_connector_per_1k_high": "{paras}因果解释过多（当前{actual}，须≤{target}）：删去说理过渡，让人物在隐忍停顿与直视中亮出底线。"
+      }
+    },
+    "海明威": {
+      "author": "海明威",
+      "tag": "冰山省略短句",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "严格执行冰山理论：大量 14 字以内短句簇与高占比极简对白（≥32%），只写动作与对话，八分意思藏在水下。",
+          "几乎零明喻、零心理形容词、零因果解释，只用赤裸名词和动词。",
+          "对话拒绝抒情与讲道理，靠重复、停顿和岔开话题暴露暗涌。"
+        ],
+        "must_avoid": [
+          "禁出现‘仿佛/如同/犹如/宛如’式华丽比喻。",
+          "禁写‘他心里感到愤怒/悲伤/愧疚’或‘因为…所以…’。",
+          "禁写 40 字以上的臃肿长复句。"
+        ],
+        "rhythm_skeleton": "起手：两句 ≤12 字纯动作/光线短句 → 中段：乒乓球式短对白夹杂倒酒/点烟动作 → 收尾：一句不接茬的日常短句。",
+        "exempt_layer": "句法层（极简并列短句与对话留白）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "min": 0.3,
+          "label": "对白占比"
+        },
+        "short_burst_ratio": {
+          "min": 0.22,
+          "label": "短句簇占比"
+        },
+        "long_sentence_ratio": {
+          "max": 0.1,
+          "label": "长复句占比"
+        },
+        "metaphor_simile_per_1k": {
+          "max": 1.5,
+          "label": "明喻密度(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 2.0,
+          "label": "因果解释词密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 1.5,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.8,
+          "label": "动作/对白收尾段占比"
+        }
+      },
+      "anti_style_traps": [
+        "冰山一角",
+        "硬汉柔情",
+        "他终于明白",
+        "空气仿佛凝固",
+        "嘴角勾起"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "雷蒙德·钱德勒",
+        "加缪"
+      ],
+      "differentiation_rule": "vs钱德勒：绝对零修辞零奇峭比喻，不耍俏皮冷幽默；vs加缪：用极简动作链与潜台词对话撑起冰山，而非第一人称存在主义抽离。",
+      "directive_templates": {
+        "metaphor_simile_per_1k_high": "{paras}出现多余明喻（当前{actual}，须≤{target}）：整句砍掉‘仿佛/如同’，只留动词、名词与冰山下的停顿。",
+        "short_burst_ratio_low": "{paras}短句连发不足（当前{actual}，须≥{target}）：将复合句拆成干净利落的主谓宾短句链。"
+      }
+    },
+    "托尔斯泰": {
+      "author": "托尔斯泰",
+      "tag": "宏微双焦剖析",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "宏微双焦：用 40 字以上的稳健长复句把时代/机构大局与人物一个具体身体细节（手指、眼神、衣领）拧在一起。",
+          "全知视角沉静而节制，逐层剥开人物自欺与良心微动，不急躁、不卖弄机巧。",
+          "保持厚重散文呼吸（句均 ≥20 字），动作与心理观察并重。"
+        ],
+        "must_avoid": [
+          "禁写成碎片化网文短段或轻浮吐槽。",
+          "禁喊空洞道德说教口号。",
+          "禁堆砌‘空气仿佛凝固’类现代套话。"
+        ],
+        "rhythm_skeleton": "起手：全景沉稳长句定时间与场域 → 中段：长复句切入人物微表情与体态自欺 → 收尾：冷静客观的事实落点。",
+        "exempt_layer": "句法层（宏微对照复句与多视角长段）"
+      },
+      "mechanism_targets": {
+        "avg_sentence_len": {
+          "min": 20.0,
+          "label": "句均汉字"
+        },
+        "long_sentence_ratio": {
+          "min": 0.2,
+          "label": "长复句占比"
+        },
+        "exclam_question_per_1k": {
+          "max": 7.0,
+          "label": "感叹/问号密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 3.5,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.65,
+          "label": "事实/动作收尾段占比"
+        }
+      },
+      "anti_style_traps": [
+        "人性的光辉",
+        "这就是人生",
+        "空气仿佛凝固",
+        "心中涌起一股暖流"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "en",
+        "corpus_dir": "corpus/07_tolstoy",
+        "file_count": 3,
+        "sentence_count": 29,
+        "sentence_length_cv": 1.6477,
+        "dialogue_ratio": 0.3221,
+        "short_sentence_ratio": 0.5517,
+        "long_sentence_ratio": 0.1724,
+        "exclam_question_per_1k_units": 14.84,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "陀思妥耶夫斯基",
+        "马尔克斯"
+      ],
+      "differentiation_rule": "vs陀氏：用全知史诗宽镜头、长句层叠与自然光影/身体细节审视人物，而非窄逼密室里的狂热辩论；vs马尔克斯：写实历史厚重感，不做魔幻奇观。",
+      "directive_templates": {
+        "long_sentence_ratio_low": "{paras}史诗长句不足（当前{actual}，须≥{target}）：用递进复句同时包入群体场面、神态微变与客观旁观视角。",
+        "exclam_question_per_1k_high": "{paras}感叹问号偏多（当前{actual}，须≤{target}）：压低情绪噪点，用从容克制的史诗陈述句推进。"
+      }
+    },
+    "卡夫卡": {
+      "author": "卡夫卡",
+      "tag": "日常荒诞与程序绞杀",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用公文般精确、冷静、平淡的陈述语调写荒诞程序与制度绞杀，不带惊叹号。",
+          "细节精确到门牌、印章、走廊、规章条款与表格，把噩梦当成日常办公手续写。",
+          "压低情绪标签与大段煽情对白，让人物在合理推演中越陷越深。"
+        ],
+        "must_avoid": [
+          "禁大喊‘太荒谬了！这不公平！’或用感叹号渲染恐怖。",
+          "禁直接点题‘异化/体制/荒诞’。",
+          "禁写成爽文式打脸反杀。"
+        ],
+        "rhythm_skeleton": "起手：平淡交代一个反常却被当成常规的办公事实 → 中段：严密程序推演与推诿细节 → 收尾：毫无波澜的僵局停顿。",
+        "exempt_layer": "韵律语体层（故意冷酷的公文程序腔）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "max": 0.35,
+          "label": "对白占比"
+        },
+        "exclam_question_per_1k": {
+          "max": 3.5,
+          "label": "感叹/问号密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.0,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.72,
+          "label": "事实/动作收尾段占比"
+        },
+        "long_sentence_ratio": {
+          "min": 0.28,
+          "label": "官僚盘绕长句占比"
+        },
+        "metaphor_simile_per_1k": {
+          "max": 1.5,
+          "label": "明喻密度(/千字)"
+        }
+      },
+      "anti_style_traps": [
+        "荒诞的体制",
+        "异化",
+        "他终于明白",
+        "空气仿佛凝固"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "en",
+        "corpus_dir": "corpus/08_kafka",
+        "file_count": 3,
+        "sentence_count": 18,
+        "sentence_length_cv": 0.7917,
+        "dialogue_ratio": 0.1671,
+        "short_sentence_ratio": 0.1111,
+        "long_sentence_ratio": 0.3333,
+        "exclam_question_per_1k_units": 0.0,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "伊塔洛·卡尔维诺",
+        "博尔赫斯"
+      ],
+      "differentiation_rule": "vs卡尔维诺：氛围窒息荒诞且受困于官僚流程与走廊门禁，绝不轻盈明快；vs博尔赫斯：聚焦具体职员在荒谬制度中的徒劳奔走，不做考据书目迷宫。",
+      "directive_templates": {
+        "dialogue_ratio_high": "{paras}对话过多削弱窒息感（当前{actual}，须≤{target}）：压缩闲谈，增加人物独自核对荒谬规则与碰壁的细节。",
+        "exclam_question_per_1k_high": "{paras}情绪标点过多（当前{actual}，须≤{target}）：把惊呼改成冷静、公文般一丝不苟的荒诞陈述。"
+      }
+    },
+    "汪曾祺": {
+      "author": "汪曾祺",
+      "tag": "闲笔岔路与吃食风物",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用中国式散句短句（句均 12–24 字）写日常吃食、器物、街巷风物，带一点松弛闲笔与旧派白话韵味。",
+          "克制情绪与因果说教，苦涩或世故都轻轻带过，点到即止。",
+          "段尾停在具体食物、手艺动作或一句淡然闲话上。"
+        ],
+        "must_avoid": [
+          "禁写欧化长定语翻译腔与沉重苦大仇深独白。",
+          "禁把闲笔写成百度百科式科普。",
+          "禁结尾强行拔高升华主题。"
+        ],
+        "rhythm_skeleton": "起手：10–18字清淡风物/物件短句 → 中段：不疾不徐的日常动作与轻描淡写闲笔 → 收尾：12字以内淡然动作或余味。",
+        "exempt_layer": "叙事结构层（闲笔岔路与散文化松弛）"
+      },
+      "mechanism_targets": {
+        "avg_sentence_len": {
+          "max": 18.0,
+          "label": "疏朗短句均长(字)"
+        },
+        "long_sentence_ratio": {
+          "max": 0.14,
+          "label": "长复句占比"
+        },
+        "causal_connector_per_1k": {
+          "max": 3.5,
+          "label": "因果解释词密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.0,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "material_color_anchor_per_1k": {
+          "min": 3.5,
+          "label": "风物/器物锚点密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.75,
+          "label": "动作/物象收尾段占比"
+        },
+        "colloquial_marker_per_1k": {
+          "min": 3.5,
+          "label": "烟火闲笔口语(/千字)"
+        }
+      },
+      "anti_style_traps": [
+        "岁月静好",
+        "人间烟火气最抚凡人心",
+        "心中涌起一股暖流",
+        "他终于明白"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "沈从文",
+        "老舍"
+      ],
+      "differentiation_rule": "vs沈从文：平视烟火日常与吃食手艺，用简短闲笔与岔路带出清淡幽默，不做湘西山水远景命运抒情；vs老舍：温润淡雅，不靠京味呛口与苦中作乐。",
+      "directive_templates": {
+        "avg_sentence_len_high": "{paras}句长偏长（当前{actual}，须≤{target}）：拆成疏朗干净的短句，留出闲笔与呼吸感。",
+        "material_color_anchor_per_1k_low": "{paras}市井物象偏少（当前{actual}，须≥{target}）：补入具体的吃食、器皿、草木或手艺动作。"
+      }
+    },
+    "鲁迅": {
+      "author": "鲁迅",
+      "tag": "冷峻白描与看客围观",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用冷峻、精悍、带半文言骨感的白描句子写人与围观者，句长起伏鲜明（CV ≥ 0.50）。",
+          "保留冷眼旁观的讽刺张力与动作白描，不替人物流泪，不做廉价温情安慰。",
+          "段尾干净截断在冷事实、沉默或围观者的神情上，绝不喊口号。"
+        ],
+        "must_avoid": [
+          "禁写成中二热血口号（‘觉醒吧/冲破黑暗’）。",
+          "禁滥用现代网文情绪套话与暖心大团圆。",
+          "禁替读者把讽刺意思直接讲透。"
+        ],
+        "rhythm_skeleton": "起手：冷峻短句切入铁灰场景 → 中段：白描动作叠加半文言冷词与旁观者微态 → 收尾：3–8字极短冷事实截断。",
+        "exempt_layer": "韵律语体层（半文言/冷峻书面词）"
+      },
+      "mechanism_targets": {
+        "sentence_length_cv": {
+          "min": 0.5,
+          "label": "句长变异系数(CV)"
+        },
+        "causal_connector_per_1k": {
+          "max": 4.0,
+          "label": "因果解释词密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.5,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.72,
+          "label": "冷事实/动作收尾段占比"
+        },
+        "avg_sentence_len": {
+          "min": 14.0,
+          "max": 32.0,
+          "label": "句均字长"
+        }
+      },
+      "anti_style_traps": [
+        "觉醒吧",
+        "冲破黑暗",
+        "人性的光辉",
+        "心中涌起一股暖流",
+        "空气仿佛凝固了"
+      ],
+      "evidence_tier": "A",
+      "evidence_tier_label": "A级：公版中文语料实测指纹校准 + 16维契约数值靶子",
+      "evidence_subtier": "A_cn_pd_calibrated",
+      "confusable_neighbors": [
+        "王小波",
+        "老舍"
+      ],
+      "differentiation_rule": "vs王小波：冷峻凝练、含蓄古雅词与锋利反讽，不走松弛口语调侃；vs老舍：笔锋如匕首直刺看客麻木，而非市井热络逗趣。",
+      "directive_templates": {
+        "causal_connector_per_1k_high": "{paras}解释性连接词偏多（当前{actual}，须≤{target}）：砍掉解释，用冷峻白描与反讽留白让荒谬自现。",
+        "emotion_label_per_1k_high": "{paras}情绪词外露（当前{actual}，须≤{target}）：删掉直白抒情，改写看客神情、冷笑或一声短叹。"
+      }
+    },
+    "沈从文": {
+      "author": "沈从文",
+      "tag": "湘西山水映照",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "以自然光影、水声、草木与朴素物件映照人物心事，不直说喜怒哀乐。",
+          "叙述温润节制、少尖刻感叹、少直白因果议论，保留乡土/日常诗意留白。",
+          "让环境细节与克制动作自然托住情绪，段尾停在景物或沉默上。"
+        ],
+        "must_avoid": [
+          "禁写都市尖酸吐槽或过度剧烈的情绪宣泄。",
+          "禁堆砌‘诗意盎然/世外桃源’等空洞赞美词。",
+          "禁直白点破人物心理动机。"
+        ],
+        "rhythm_skeleton": "起手：清澈光线/声音/器物白描 → 中段：温润平缓的动作与克制简短对白 → 收尾：景物回映无声收束。",
+        "exempt_layer": "句法层（长舒缓流水句与地方语序）"
+      },
+      "mechanism_targets": {
+        "material_color_anchor_per_1k": {
+          "min": 5.5,
+          "label": "湘西山水物象(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 3.5,
+          "label": "因果解释词密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.0,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "exclam_question_per_1k": {
+          "max": 5.0,
+          "label": "感叹/问号密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.72,
+          "label": "景物/动作收尾段占比"
+        },
+        "avg_sentence_len": {
+          "min": 22.0,
+          "max": 34.0,
+          "label": "舒缓抒情句长(字)"
+        },
+        "dialogue_ratio": {
+          "max": 0.25,
+          "label": "对白占比"
+        }
+      },
+      "anti_style_traps": [
+        "世外桃源",
+        "诗意盎然",
+        "心中涌起一股暖流",
+        "他终于明白"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "汪曾祺",
+        "萧红"
+      ],
+      "differentiation_rule": "vs汪曾祺：拉远山水远景与渡口时间感，让自然风物包裹人物命运哀婉；vs萧红：温润舒缓、克制含蓄，不做破碎直击的底层痛感白描。",
+      "directive_templates": {
+        "material_color_anchor_per_1k_low": "{paras}山水风物锚点偏少（当前{actual}，须≥{target}）：补入水色、渡船、月光、竹影等远景物象。",
+        "exclam_question_per_1k_high": "{paras}感叹问号偏密（当前{actual}，须≤{target}）：放缓语调，以平缓抒情陈述句收束。"
+      }
+    },
+    "金庸": {
+      "author": "金庸",
+      "tag": "历史嵌套与江湖情义",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "书面古典语体与生动江湖口语自然交融，长短句弹性大（CV ≥ 0.48），善用反问与层层递进对白。",
+          "把招式/博弈、历史背景与人物性情伦理扣紧，动作细节交代清晰利落。",
+          "通过人物出手选择与一句话立场立住气节，不靠现代心理分析。"
+        ],
+        "must_avoid": [
+          "禁写成纯文言文晦涩掉书袋，也禁写成纯现代网游数据流。",
+          "禁出现现代职场黑话与‘空气仿佛凝固’套话。",
+          "禁把恩怨情仇写成扁平口号。"
+        ],
+        "rhythm_skeleton": "起手：沉稳交代局势与人物站位 → 中段：文白相间对白交锋加利落动作拆解 → 收尾：一声冷笑、收手或悬念落子。",
+        "exempt_layer": "句法层与语体层（章回半文言与古典语序）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "min": 0.25,
+          "label": "对白占比"
+        },
+        "sentence_length_cv": {
+          "min": 0.48,
+          "label": "句长变异系数(CV)"
+        },
+        "classical_archaic_per_1k": {
+          "min": 3.0,
+          "label": "文白传统肌理(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 4.5,
+          "label": "因果解释词密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.7,
+          "label": "动作/对白收尾段占比"
+        }
+      },
+      "anti_style_traps": [
+        "侠之大者喊口号",
+        "空气仿佛凝固",
+        "嘴角勾起一抹",
+        "系统提示"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "古龙",
+        "曹雪芹"
+      ],
+      "differentiation_rule": "vs古龙：保留章回体厚重铺陈、江湖辈分与招式/局势推演，绝不碎成孤立极短行；vs曹雪芹：以武林大局、侠义抉择与势利交锋为核，而非家族闺阁日常。",
+      "directive_templates": {
+        "classical_archaic_per_1k_low": "{paras}章回半文白韵味不足（当前{actual}，须≥{target}）：融入‘只见/拱手/冷笑/岂料’等自然章回语感。",
+        "dialogue_ratio_low": "{paras}江湖交锋对白偏少（当前{actual}，须≥{target}）：把人物试探与立威写进话锋交错里。"
+      }
+    },
+    "阿西莫夫": {
+      "author": "阿西莫夫",
+      "tag": "零修辞逻辑推演局",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "零修辞高密度逻辑对话（对白占比 ≥35%）：靠人物一步步推演规则、漏洞与反证推进剧情。",
+          "压低明喻修辞与情绪词（均 ≤2.0/千字），句子像技术推演一样干脆透明。",
+          "把悬念埋在逻辑前提的盲区里，最后用一条冷静事实翻转局势。"
+        ],
+        "must_avoid": [
+          "禁堆砌抒情景物描写和‘仿佛/如同/宛如’华丽比喻。",
+          "禁靠人物发疯咆哮或煽情独白推动剧情。",
+          "禁空喊科幻术语而不做实际推演。"
+        ],
+        "rhythm_skeleton": "起手：明确抛出一个逻辑异常数据/事实 → 中段：多轮理性辩论与反证拆解 → 收尾：一句冷静推论点破死穴。",
+        "exempt_layer": "韵律语体层（科技术语与逻辑推导连词）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "min": 0.45,
+          "label": "逻辑推演对白占比"
+        },
+        "metaphor_simile_per_1k": {
+          "max": 2.0,
+          "label": "明喻密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.0,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.68,
+          "label": "事实/对白收尾段占比"
+        },
+        "material_color_anchor_per_1k": {
+          "max": 1.2,
+          "label": "物象装饰密度(/千字)"
+        },
+        "exclam_question_per_1k": {
+          "max": 4.0,
+          "label": "感叹/问号密度(/千字)"
+        }
+      },
+      "anti_style_traps": [
+        "宇宙的奥秘",
+        "心中涌起一股暖流",
+        "空气仿佛凝固",
+        "宛如星辰"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "雷·布拉德伯里",
+        "阿加莎·克里斯蒂"
+      ],
+      "differentiation_rule": "vs布拉德伯里：零抒情零比喻，纯靠信息差与逻辑推演对话交锋；vs阿加莎：聚焦宏观历史/科学规则推演而非客厅私人动机盘问。",
+      "directive_templates": {
+        "dialogue_ratio_low": "{paras}逻辑推演对话占比偏低（当前{actual}，须≥{target}）：把背景说明改成两人围绕数据与局势的问答推演。",
+        "metaphor_simile_per_1k_high": "{paras}修辞比喻过多（当前{actual}，须≤{target}）：删掉诗意比喻，恢复精准冷静的逻辑陈述。"
+      }
+    },
+    "欧·亨利": {
+      "author": "欧·亨利",
+      "tag": "前文伏笔与末尾反转",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用机智轻快的市井短句与高占比对话写小人物的窘迫、体面与善意算计。",
+          "前文不动声色埋下具体物件/金额伏笔，末尾干净利落甩出情理之中、意料之外的反转。",
+          "带一点温和自嘲的幽默感，绝不苦情卖惨。"
+        ],
+        "must_avoid": [
+          "禁提前剧透或生硬解释反转原理。",
+          "禁写成沉重晦涩的哲学长句。",
+          "禁强行煽情喊‘人间自有真情在’。"
+        ],
+        "rhythm_skeleton": "起手：轻快点出具体金额/窘迫物件 → 中段：机智对白与细节伏笔并行 → 收尾：短促一笔翻出物件真相。",
+        "exempt_layer": "韵律语体层（俏皮反讽与书面戏谑混搭）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "min": 0.28,
+          "label": "对白占比"
+        },
+        "short_burst_ratio": {
+          "min": 0.14,
+          "label": "短句簇占比"
+        },
+        "emotion_label_per_1k": {
+          "max": 3.0,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 4.5,
+          "label": "因果解释词密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.72,
+          "label": "反转物件/动作收尾段占比"
+        },
+        "metaphor_simile_per_1k": {
+          "max": 2.5,
+          "label": "明喻密度(/千字)"
+        },
+        "colloquial_marker_per_1k": {
+          "min": 3.0,
+          "label": "市井轻快口语(/千字)"
+        }
+      },
+      "anti_style_traps": [
+        "命运开了个玩笑",
+        "人间自有真情",
+        "他终于明白",
+        "空气仿佛凝固"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "en",
+        "corpus_dir": "corpus/14_o_henry",
+        "file_count": 3,
+        "sentence_count": 32,
+        "sentence_length_cv": 0.5631,
+        "dialogue_ratio": 0.9431,
+        "short_sentence_ratio": 0.3125,
+        "long_sentence_ratio": 0.125,
+        "exclam_question_per_1k_units": 3.85,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "雷蒙德·钱德勒",
+        "马克·吐温"
+      ],
+      "differentiation_rule": "vs钱德勒：以城市小人物温情反差与结尾干脆反转收网，不走硬汉冷酷暗黑比喻；vs马克·吐温：结构精巧紧凑，靠情节巧合反转而非乡土口语漫谈。",
+      "directive_templates": {
+        "short_burst_ratio_low": "{paras}轻快短句节奏不足（当前{actual}，须≥{target}）：加快铺垫与反转落点处的短句切换。",
+        "action_tail_para_ratio_low": "{paras}段尾说教偏多（当前{actual}，须≥{target}）：把结尾感悟删掉，直接停在反转道具或动作上。"
+      }
+    },
+    "王尔德": {
+      "author": "王尔德",
+      "tag": "沙龙悖论警句",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "高占比机锋对话（≥35%），每轮交锋藏着反常识的悖论、倒置常识与精致冷讽。",
+          "穿插华丽却精准的感官/器物细节，用轻盈戏谑刺穿虚伪道德。",
+          "善用利落反问与短警句收口，绝不拖泥带水。"
+        ],
+        "must_avoid": [
+          "禁写成枯燥道德说教或笨重鸡汤格言。",
+          "禁把反讽写得粗鄙直白、毫无优雅余地。",
+          "禁堆砌大段枯燥因果解释。"
+        ],
+        "rhythm_skeleton": "起手：精致物件/姿态起笔 → 中段：唇枪舌剑的悖论对白与轻蔑反问 → 收尾：一句举重若轻的反讽短句。",
+        "exempt_layer": "词汇统计层与语体层（沙龙警句与华丽修辞）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "min": 0.34,
+          "label": "对白占比"
+        },
+        "exclam_question_per_1k": {
+          "min": 3.5,
+          "label": "反问/机锋密度(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 4.0,
+          "label": "因果解释词密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.5,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "metaphor_simile_per_1k": {
+          "min": 5.0,
+          "label": "华丽悖论比喻(/千字)"
+        },
+        "material_color_anchor_per_1k": {
+          "min": 4.5,
+          "label": "唯美器物色彩(/千字)"
+        }
+      },
+      "anti_style_traps": [
+        "唯美主义",
+        "人生就像一场戏",
+        "他终于明白",
+        "空气仿佛凝固"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "en",
+        "corpus_dir": "corpus/15_oscar_wilde",
+        "file_count": 3,
+        "sentence_count": 37,
+        "sentence_length_cv": 0.5553,
+        "dialogue_ratio": 0.7238,
+        "short_sentence_ratio": 0.5676,
+        "long_sentence_ratio": 0.0541,
+        "exclam_question_per_1k_units": 30.23,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "简·奥斯汀",
+        "钱钟书"
+      ],
+      "differentiation_rule": "vs奥斯汀：高频抛掷悖论警句与华丽唯美意象，锋芒外露而非含蓄礼貌；vs钱钟书：偏唯美感官与沙龙悖论，不做中式世俗拆台与典故连珠。",
+      "directive_templates": {
+        "dialogue_ratio_low": "{paras}沙龙机锋对白偏少（当前{actual}，须≥{target}）：把叙述改成针锋相对的悖论式对话交锋。",
+        "metaphor_simile_per_1k_low": "{paras}华丽意象比喻不足（当前{actual}，须≥{target}）：补入宝石、丝绒、镜面等唯美比喻与悖论金句。"
+      }
+    },
+    "狄更斯": {
+      "author": "狄更斯",
+      "tag": "雾都底层群像剧场",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用丰沛的长复句与夸张却精准的肖像细节（衣领、癖好、口头禅、房间气味）勾勒底层群像剧场。",
+          "人物一出场就有鲜明动作标记和独特说话腔调，画面热闹有纵深。",
+          "善用讽刺性比喻写官僚与势利眼，节奏厚实有戏味。"
+        ],
+        "must_avoid": [
+          "禁写成冷冰冰的极简干瘪流水账。",
+          "禁把所有配角写成毫无区分度的工具人。",
+          "禁滥用现代网络梗。"
+        ],
+        "rhythm_skeleton": "起手：厚重感官长句铺开雾气/灯光/房间群像 → 中段：带癖好标记的人物轮番登场交锋 → 收尾：讽刺画面定格。",
+        "exempt_layer": "句法层与词汇层（群像铺陈与夸张口癖）"
+      },
+      "mechanism_targets": {
+        "long_sentence_ratio": {
+          "min": 0.18,
+          "label": "长复句占比"
+        },
+        "material_color_anchor_per_1k": {
+          "min": 3.5,
+          "label": "器物/衣着/光影锚点(/千字)"
+        },
+        "metaphor_simile_per_1k": {
+          "min": 2.0,
+          "label": "讽刺比喻密度(/千字)"
+        },
+        "dialogue_ratio": {
+          "min": 0.22,
+          "label": "对白占比"
+        }
+      },
+      "anti_style_traps": [
+        "黑暗的旧社会",
+        "空气仿佛凝固",
+        "他终于明白",
+        "心中涌起一股暖流"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "en",
+        "corpus_dir": "corpus/16_dickens",
+        "file_count": 3,
+        "sentence_count": 22,
+        "sentence_length_cv": 0.7203,
+        "dialogue_ratio": 0.0846,
+        "short_sentence_ratio": 0.1364,
+        "long_sentence_ratio": 0.3182,
+        "exclam_question_per_1k_units": 5.47,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "托尔斯泰",
+        "老舍"
+      ],
+      "differentiation_rule": "vs托尔斯泰：用夸张漫画式外貌/怪癖特征与雾都街头声色塑造群像，而非冷峻史诗全景；vs老舍：英伦维多利亚繁复长句与戏谑铺陈，非京味短促口语。",
+      "directive_templates": {
+        "material_color_anchor_per_1k_low": "{paras}街头器物与色泽细节不足（当前{actual}，须≥{target}）：补入煤烟、铜扣、账簿、雾气等鲜明物象。",
+        "long_sentence_ratio_low": "{paras}铺陈长句偏少（当前{actual}，须≥{target}）：用排比递进长句刻画人物怪癖与街头喧嚣。"
+      }
+    },
+    "博尔赫斯": {
+      "author": "博尔赫斯",
+      "tag": "伪考证与镜像迷宫",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用冷静克制的伪学术/文献考证口吻写时间、镜像、账册或索引迷宫，叙述密度极高。",
+          "严控对白占比（≤25%）与直白情绪词（≤1.5/千字），以精确名词、年份、编号与悖论推进。",
+          "句法精准冷峻，像整理一份神秘档案一样展开叙事。"
+        ],
+        "must_avoid": [
+          "禁写成热热闹闹的市井吵架或煽情言情。",
+          "禁堆砌廉价悬疑惊叹号。",
+          "禁空喊‘无限/迷宫/宿命’而不给具体伪考证细节。"
+        ],
+        "rhythm_skeleton": "起手：精确年份/编号/文献式冷静陈述 → 中段：镜像对照与严密推论 → 收尾：一句不动声色的悖论留白。",
+        "exempt_layer": "词汇统计层与语体层（伪学术档案词与生僻典故）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "max": 0.1,
+          "label": "极低对白占比"
+        },
+        "emotion_label_per_1k": {
+          "max": 1.5,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "exclam_question_per_1k": {
+          "max": 3.5,
+          "label": "感叹/问号密度(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 4.0,
+          "label": "因果解释词密度(/千字)"
+        },
+        "classical_archaic_per_1k": {
+          "min": 4.5,
+          "label": "典雅考据书面词(/千字)"
+        }
+      },
+      "anti_style_traps": [
+        "无尽的迷宫",
+        "镜花水月",
+        "空气仿佛凝固",
+        "心中涌起"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "卡夫卡",
+        "伊塔洛·卡尔维诺"
+      ],
+      "differentiation_rule": "vs卡夫卡：以冷静伪考证档案、书目异文与镜像对称构建形而上迷宫，无底层职员窒息感；vs卡尔维诺：偏古典博学档案与宿命镜像，非童话轻盈清澈。",
+      "directive_templates": {
+        "dialogue_ratio_high": "{paras}对话过多破坏档案考据感（当前{actual}，须≤{target}）：将口语对话改写为冷静的文献转述与版本对照。",
+        "classical_archaic_per_1k_low": "{paras}典雅书面考据腔不足（当前{actual}，须≥{target}）：补入‘未尝/颇有/然则/料想’等克制书面语感。"
+      }
+    },
+    "陀思妥耶夫斯基": {
+      "author": "陀思妥耶夫斯基",
+      "tag": "逼仄空间双人心理绞杀",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "在逼仄昏暗的室内展开高密度双人心理绞杀：高对白（≥32%）+ 高反问/惊叹密度（≥5.0/千字）。",
+          "让人物在自我辩护、突然打断、自尊受辱与神经质试探中剧烈摇摆，句长跨度大。",
+          "把思想冲突烧成肉身焦灼（出汗、发抖、逼近、猛然停步），绝不四平八稳。"
+        ],
+        "must_avoid": [
+          "禁写成温吞礼貌的日常闲聊。",
+          "禁让角色冷静讲完大道理就握手言和。",
+          "禁把神经质写成无逻辑的疯话堆砌。"
+        ],
+        "rhythm_skeleton": "起手：逼仄昏暗空间与紧绷体态 → 中段：连珠追问、打断与自我撕扯的长短对话 → 收尾：失控边缘的骤停动作。",
+        "exempt_layer": "句法层与语体层（急促复调长对话与反复追问）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "min": 0.38,
+          "label": "狂热交锋对白占比"
+        },
+        "exclam_question_per_1k": {
+          "min": 11.0,
+          "label": "灵魂拷问感叹问号(/千字)"
+        },
+        "sentence_length_cv": {
+          "min": 0.48,
+          "label": "句长变异系数(CV)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.65,
+          "label": "动作/断喝收尾段占比"
+        }
+      },
+      "anti_style_traps": [
+        "灵魂的救赎",
+        "善与恶的较量",
+        "空气仿佛凝固",
+        "相视一笑"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "en",
+        "corpus_dir": "corpus/18_dostoevsky",
+        "file_count": 3,
+        "sentence_count": 26,
+        "sentence_length_cv": 0.7684,
+        "dialogue_ratio": 0.5422,
+        "short_sentence_ratio": 0.5385,
+        "long_sentence_ratio": 0.2308,
+        "exclam_question_per_1k_units": 25.28,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "托尔斯泰",
+        "夏洛蒂·勃朗特"
+      ],
+      "differentiation_rule": "vs托尔斯泰：窄逼室内高密度狂热对白、反问拷问与自我拆解，节奏骤急骤缓；vs夏洛蒂：极端灵魂拷问与多声部失控碰撞，绝非克制庄园伦理。",
+      "directive_templates": {
+        "exclam_question_per_1k_low": "{paras}灵魂拷问张力不足（当前{actual}，须≥{target}）：增加逼问、反诘与打断式对白。",
+        "dialogue_ratio_low": "{paras}高密度狂热对白偏少（当前{actual}，须≥{target}）：把心理概述改成当面摊牌与互相质询。"
+      }
+    },
+    "马克·吐温": {
+      "author": "马克·吐温",
+      "tag": "草根反讽口述",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用机灵、接地气的草根口述短句和冷面装傻反讽拆穿体面人的虚伪。",
+          "对白生动鲜活带口语实词，把荒唐事当成一本正经的生意或规矩讲。",
+          "严控矫情抒情与直白情绪词，用笑话里的硬刺收尾。"
+        ],
+        "must_avoid": [
+          "禁写成板着脸的学术说教或华丽贵族抒情。",
+          "禁把讽刺写成生硬的道德批评。",
+          "禁滥用书面因果连词。"
+        ],
+        "rhythm_skeleton": "起手：一句看似老实实则带刺的口述观察 → 中段：机灵对白与草根算计交锋 → 收尾：冷面幽默一笔落地。",
+        "exempt_layer": "韵律语体层（俚语口语与夸张反讽）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "min": 0.25,
+          "label": "对白占比"
+        },
+        "colloquial_marker_per_1k": {
+          "min": 8.0,
+          "label": "鲜活乡土口语(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 4.0,
+          "label": "因果解释词密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.5,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.7,
+          "label": "动作/冷幽默收尾段占比"
+        },
+        "exclam_question_per_1k": {
+          "min": 5.5,
+          "label": "夸张反讽问叹(/千字)"
+        }
+      },
+      "anti_style_traps": [
+        "人性的虚伪",
+        "他终于明白",
+        "空气仿佛凝固",
+        "心中涌起一股暖流"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "en",
+        "corpus_dir": "corpus/19_mark_twain",
+        "file_count": 3,
+        "sentence_count": 16,
+        "sentence_length_cv": 0.598,
+        "dialogue_ratio": 0.2213,
+        "short_sentence_ratio": 0.1875,
+        "long_sentence_ratio": 0.25,
+        "exclam_question_per_1k_units": 5.71,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "老舍",
+        "欧·亨利"
+      ],
+      "differentiation_rule": "vs老舍：美式乡土/河岸顽童式夸张吹牛与一本正经的反讽，非京味胡同群像；vs欧·亨利：靠鲜活口语腔调与荒诞讽刺取胜，不依赖机械结尾反转。",
+      "directive_templates": {
+        "colloquial_marker_per_1k_low": "{paras}鲜活口语质感不足（当前{actual}，须≥{target}）：把书面腔改成接地气的反讽大白话与鲜活对话。",
+        "dialogue_ratio_low": "{paras}对话占比偏低（当前{actual}，须≥{target}）：让人物在讨价还价与互相调侃中推进剧情。"
+      }
+    },
+    "契诃夫": {
+      "author": "契诃夫",
+      "tag": "临床冷凉与留白收束",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "保持临床式客观白描：只写可被摄像机拍到的动作、物件与日常对话，极度压缩因果解释（≤3.0/千字）。",
+          "把情绪藏进不相干的日常小动作里（擦眼镜、挪茶杯、数零钱），严禁直白情绪标签（≤2.0/千字）。",
+          "段落与章末用日常微澜或未说完的话自然截断，绝不点题、绝不升华。"
+        ],
+        "must_avoid": [
+          "禁出现‘他终于明白/这就是人生/命运如此’等任何结尾点题与主题总结。",
+          "禁连续使用‘因为/所以/于是/其实/原来’替读者解释人物动机。",
+          "禁刻意制造狗血大反转或煽情宣泄。"
+        ],
+        "rhythm_skeleton": "起手：平实交代时间、天气或一件日常小动作 → 中段：冷静并置事实与克制对话，零情绪标签 → 收尾：细微物象或未竟之言截断。",
+        "exempt_layer": "叙事结构层（零戏剧高潮的日常切片）"
+      },
+      "mechanism_targets": {
+        "causal_connector_per_1k": {
+          "max": 3.0,
+          "label": "因果解释词密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.0,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "narrator_explanation_ratio": {
+          "max": 0.08,
+          "label": "旁白解释率"
+        },
+        "exclam_question_per_1k": {
+          "max": 5.0,
+          "label": "感叹/问号密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.75,
+          "label": "动作/留白收尾段占比"
+        },
+        "avg_sentence_len": {
+          "min": 14.0,
+          "max": 30.0,
+          "label": "句均汉字"
+        }
+      },
+      "anti_style_traps": [
+        "这就是人生",
+        "他终于明白",
+        "她终于明白",
+        "命运总是",
+        "生活还在继续",
+        "心中涌起一股暖流"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "en",
+        "corpus_dir": "corpus/20_chekhov",
+        "file_count": 3,
+        "sentence_count": 37,
+        "sentence_length_cv": 0.6414,
+        "dialogue_ratio": 0.6096,
+        "short_sentence_ratio": 0.7297,
+        "long_sentence_ratio": 0.0,
+        "exclam_question_per_1k_units": 34.25,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "加缪",
+        "芥川龙之介"
+      ],
+      "differentiation_rule": "vs加缪：保留人间微小窘迫与克制同情，用日常细节留白而非冷酷抽离；vs芥川：单视角平实白描，不做多证词罗生门与古雅冷峭修辞。",
+      "directive_templates": {
+        "causal_connector_per_1k_high": "{paras}因果解释过多（当前{actual}，须≤{target}）：删去作者解释，只留细微动作与生活原貌。",
+        "emotion_label_per_1k_high": "{paras}情绪直白点破（当前{actual}，须≤{target}）：把悲喜藏在擦眼镜、摆齐账本等克制小动作里。"
+      }
+    },
+    "曹雪芹": {
+      "author": "曹雪芹",
+      "tag": "草蛇灰线与群像分镜",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "草蛇灰线与群像分镜：高占比鲜活口语对白（≥30%）+ 精微器物衣饰细节 + 传统白话叙述肌理。",
+          "每人说话符合身份心机，不靠旁白解释，靠递茶、看眼色、插话抢白显出亲疏尊卑。",
+          "在不经意的闲话和旧物里埋下后续兴衰伏笔。"
+        ],
+        "must_avoid": [
+          "禁写成生硬半文言翻译体或现代职场话术。",
+          "禁大段心理剖析替人物交代意图。",
+          "禁堆砌‘红楼梦/宿命叹息’等元评论。"
+        ],
+        "rhythm_skeleton": "起手：分镜式交代众人坐次与器物细节 → 中段：机锋暗藏的多人插话对白与眼色动作 → 收尾：一句闲话或物件轻落留线。",
+        "exempt_layer": "古典白话语体层（章回虚词/雅俗夹杂/器物细描）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "min": 0.2,
+          "label": "对白占比"
+        },
+        "material_color_anchor_per_1k": {
+          "min": 1.8,
+          "label": "器物/衣饰锚点密度(/千字)"
+        },
+        "classical_archaic_per_1k": {
+          "min": 2.5,
+          "label": "传统白话肌理(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 4.0,
+          "label": "因果解释词密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.7,
+          "label": "动作/对白收尾段占比"
+        }
+      },
+      "anti_style_traps": [
+        "繁华落尽",
+        "终究是一场空",
+        "空气仿佛凝固",
+        "他终于明白"
+      ],
+      "evidence_tier": "A",
+      "evidence_tier_label": "A级：公版中文语料实测指纹校准 + 16维契约数值靶子",
+      "evidence_subtier": "A_cn_pd_calibrated",
+      "confusable_neighbors": [
+        "金庸",
+        "张爱玲"
+      ],
+      "differentiation_rule": "vs金庸：重家族礼法、服饰陈设与群像机锋暗涌，非江湖武斗大局；vs张爱玲：以半文白章回叙事与繁华盛景下的隐忧为主，非现代都市冷峭比喻。",
+      "directive_templates": {
+        "material_color_anchor_per_1k_low": "{paras}器物服饰细节不足（当前{actual}，须≥{target}）：补入绸缎、茶碗、陈设与色泽描写。",
+        "dialogue_ratio_low": "{paras}群像对答偏少（当前{actual}，须≥{target}）：让人物在应酬寒暄与言外之意里亮明立场。"
+      }
+    },
+    "张爱玲": {
+      "author": "张爱玲",
+      "tag": "苍凉华丽与都市算计",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用高密度具体器物、衣料、光色实词定焦场景（每千字 ≥5 处），配以奇峭冷艳的日常比喻。",
+          "把人物关系落到具体利害、体面算计与微妙冷讽上，不给廉价温情。",
+          "句式长短交错（CV ≥ 0.45），冷峻停顿与细密铺陈交替。"
+        ],
+        "must_avoid": [
+          "禁写成空洞唯美散文或堆砌‘苍凉的底色/华丽的悲哀/岁月静好’等标签词。",
+          "禁直白道德说教或用‘她感到很悲伤/委屈’替代细节。",
+          "禁强行和解或廉价暖心收尾。"
+        ],
+        "rhythm_skeleton": "起手：一处冷艳光色/衣料/器物比喻定调 → 中段：利害算计对白夹杂微小物象冷描 → 收尾：冷硬物件或凉薄一瞥截断。",
+        "exempt_layer": "修辞意象层（奇峭冷艳比喻与服饰色感）"
+      },
+      "mechanism_targets": {
+        "material_color_anchor_per_1k": {
+          "min": 5.0,
+          "label": "器物/服饰/光色锚点密度(/千字)"
+        },
+        "metaphor_simile_per_1k": {
+          "min": 2.0,
+          "label": "奇峭比喻密度(/千字)"
+        },
+        "sentence_length_cv": {
+          "min": 0.45,
+          "label": "句长变异系数(CV)"
+        },
+        "causal_connector_per_1k": {
+          "max": 5.0,
+          "label": "因果解释词密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 3.5,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.65,
+          "label": "器物/动作收尾段占比"
+        }
+      },
+      "anti_style_traps": [
+        "苍凉的底色",
+        "华丽的悲哀",
+        "生命是一袭华美的袍",
+        "岁月静好",
+        "空气仿佛凝固了"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "钱钟书",
+        "雷·布拉德伯里"
+      ],
+      "differentiation_rule": "vs钱钟书：冷艳苍凉物象比喻直指都市男女经济与情感算计，不走学究拆台幽默；vs布拉德伯里：世俗冷峭带刺，绝无温润乡愁抒情。",
+      "directive_templates": {
+        "material_color_anchor_per_1k_low": "{paras}冷艳物象色彩不足（当前{actual}，须≥{target}）：补入旗袍、玻璃、惨白灯光、泛黄旧物等触感锚点。",
+        "metaphor_simile_per_1k_low": "{paras}苍凉奇喻不足（当前{actual}，须≥{target}）：用带刺的日常器物比喻替代平淡直述。"
+      }
+    },
+    "老舍": {
+      "author": "老舍",
+      "tag": "京味口语与市井幽默",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用高密度短促对白推动冲突（对白占比 28%–72%），多用 14 字以内短句簇和人物抢白。",
+          "落到北方市井口语与行业实词（咱/甭/敢情/糊弄/讲究/体面），带一点自嘲式冷幽默。",
+          "段落收尾落在动作、哼笑或一句短回嘴上，不做书面化心理总结。"
+        ],
+        "must_avoid": [
+          "禁写成书面抒情长句或翻译腔心理独白。",
+          "禁堆砌‘因为/所以/其实/他终于明白’式因果说教。",
+          "禁写成相声报菜名或刻意抖包袱的假京味。"
+        ],
+        "rhythm_skeleton": "起手：3句以内干脆利落市井短句 → 中段：连珠抢白短对白夹杂手脚动作与口语实词 → 收尾：哼笑或一句硬回嘴截断。",
+        "exempt_layer": "口语俗谚层（北方市井短句与行业口头禅）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "min": 0.28,
+          "max": 0.72,
+          "label": "对白占比"
+        },
+        "short_burst_ratio": {
+          "min": 0.18,
+          "label": "短句簇占比"
+        },
+        "colloquial_marker_per_1k": {
+          "min": 4.0,
+          "label": "市井口语标记密度(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 5.0,
+          "label": "因果解释词密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 3.5,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.65,
+          "label": "动作/对白收尾段占比"
+        }
+      },
+      "anti_style_traps": [
+        "贯口似的",
+        "京片子味儿十足",
+        "他终于明白了一个道理",
+        "空气仿佛凝固了",
+        "嘴角勾起一抹"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "马克·吐温",
+        "汪曾祺"
+      ],
+      "differentiation_rule": "vs马克·吐温：地道京味市井口语与底层体态细节，苦中作乐；vs汪曾祺：节奏更短促热络、带茶馆对口机锋，而非清淡闲适散文笔调。",
+      "directive_templates": {
+        "colloquial_marker_per_1k_low": "{paras}京味市井口语偏弱（当前{actual}，须≥{target}）：融入‘咱/甭/敢情/讲究/体面’等自然口语节律。",
+        "short_burst_ratio_low": "{paras}短促对口节奏不足（当前{actual}，须≥{target}）：把长句切短，增强茶馆群像交锋的利落感。"
+      }
+    },
+    "爱伦·坡": {
+      "author": "爱伦·坡",
+      "tag": "哥特压迫与偏执独白",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用偏执而缜密的内心独白与密闭空间的感官压迫（滴答声、阴影、潮气、心跳）层层收紧。",
+          "压低闲聊对白（≤22%），用长复句与急促反问/断句制造神经质节奏。",
+          "越想证明自己冷静理智，细节越暴露失控与偏执。"
+        ],
+        "must_avoid": [
+          "禁写成廉价血浆鬼片或一惊一乍的网文恐怖。",
+          "禁塞入插科打诨的现代吐槽。",
+          "禁在结尾温和释怀。"
+        ],
+        "rhythm_skeleton": "起手：执拗申辩式冷硬开场 → 中段：密闭空间感官长句叠加急促反问 → 收尾：声音/阴影骤然逼近截断。",
+        "exempt_layer": "标点节拍层（高频破折号/分号与偏执复沓短句）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "max": 0.25,
+          "label": "对白占比"
+        },
+        "long_sentence_ratio": {
+          "min": 0.16,
+          "label": "长复句占比"
+        },
+        "exclam_question_per_1k": {
+          "min": 3.5,
+          "label": "偏执反问/惊叹密度(/千字)"
+        },
+        "material_color_anchor_per_1k": {
+          "min": 3.5,
+          "label": "阴影/器物感官锚点(/千字)"
+        }
+      },
+      "anti_style_traps": [
+        "毛骨悚然",
+        "不寒而栗",
+        "空气仿佛凝固",
+        "吓得魂飞魄散"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "en",
+        "corpus_dir": "corpus/24_edgar_allan_poe",
+        "file_count": 3,
+        "sentence_count": 40,
+        "sentence_length_cv": 0.9969,
+        "dialogue_ratio": 0.0,
+        "short_sentence_ratio": 0.425,
+        "long_sentence_ratio": 0.15,
+        "exclam_question_per_1k_units": 9.16,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "阿加莎·克里斯蒂",
+        "艾米莉·勃朗特"
+      ],
+      "differentiation_rule": "vs阿加莎：以封闭空间内的病态第一人称神经质独白与感官放大制造惊悚，而非客厅公平线索推理；vs艾米莉：阴郁密闭心理压迫，非荒原野性爆发。",
+      "directive_templates": {
+        "long_sentence_ratio_low": "{paras}幽闭盘旋长句不足（当前{actual}，须≥{target}）：用层层递进的感官长句放大心跳、阴影与逼仄压迫感。",
+        "dialogue_ratio_high": "{paras}对话过多削弱第一人称幽闭感（当前{actual}，须≤{target}）：压缩外部对话，聚焦叙述者偏执的感官凝视。"
+      }
+    },
+    "阿加莎·克里斯蒂": {
+      "author": "阿加莎·克里斯蒂",
+      "tag": "公平线索与红鲱鱼推理",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "高占比问询对白（≥35%）+ 清晰时间线与公平线索：每个物证、出入时间和口供矛盾都明摆在台面上。",
+          "用利落短句与精准反问推进盘问，藏入一处看似无害的红鲱鱼细节。",
+          "严控抒情与情绪堆砌，保持英式古典推理的清爽节制。"
+        ],
+        "must_avoid": [
+          "禁藏私线索或靠侦探凭空顿悟破案。",
+          "禁大段华丽风景描写拖慢盘问节奏。",
+          "禁情绪化咆哮替代事实核对。"
+        ],
+        "rhythm_skeleton": "起手：精准时间点与现场物证定位 → 中段：步步追问的问答对白与时间差核对 → 收尾：一句看似随意的疑点留白。",
+        "exempt_layer": "推理对话层（高频快节奏问答与时间线核对）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "min": 0.42,
+          "label": "群像盘问对白占比"
+        },
+        "exclam_question_per_1k": {
+          "min": 8.0,
+          "label": "质询反问密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.5,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "metaphor_simile_per_1k": {
+          "max": 2.5,
+          "label": "明喻密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.7,
+          "label": "线索/对白收尾段占比"
+        }
+      },
+      "anti_style_traps": [
+        "真相只有一个",
+        "空气仿佛凝固",
+        "他终于明白",
+        "嘴角勾起一抹"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "阿西莫夫",
+        "爱伦·坡"
+      ],
+      "differentiation_rule": "vs阿西莫夫：聚焦封闭群像的私人动机、不在场证明与公平线索盘问，而非宏观科学推演；vs爱伦·坡：冷静理性客厅收网，拒绝病态哥特神经质。",
+      "directive_templates": {
+        "dialogue_ratio_low": "{paras}盘问与线索对白偏少（当前{actual}，须≥{target}）：通过多轮问询、时间核对与口供漏洞推进推理。",
+        "exclam_question_per_1k_low": "{paras}质询反问节奏偏平（当前{actual}，须≥{target}）：增加关键不在场证明的精准追问。"
+      }
+    },
+    "太宰治": {
+      "author": "太宰治",
+      "tag": "自白体与自我拆台",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用贴身自白语调写讨好、怯懦与瞬间的自我拆台：刚说一句体面话立刻在下一句戳穿自己的虚伪。",
+          "压低热闹对白（≤25%），保留长复句的内心迂回与苦笑停顿。",
+          "情绪藏在自嘲和局促小动作里，不写高昂口号。"
+        ],
+        "must_avoid": [
+          "禁直接堆砌‘生而为人我很抱歉’等网红金句。",
+          "禁写成无病呻吟的青春疼痛散文。",
+          "禁强行安排积极阳光的励志反转。"
+        ],
+        "rhythm_skeleton": "起手：轻声自白式交代一件尴尬小事 → 中段：迂回长句自辩后立刻自我拆台 → 收尾：一声干笑或低头动作。",
+        "exempt_layer": "自白复句层（括号补注、反复自我修正与手记体长句）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "max": 0.28,
+          "label": "对白占比"
+        },
+        "long_sentence_ratio": {
+          "min": 0.16,
+          "label": "迂回长句占比"
+        },
+        "causal_connector_per_1k": {
+          "max": 5.5,
+          "label": "因果解释词密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.6,
+          "label": "动作/自嘲收尾段占比"
+        },
+        "exclam_question_per_1k": {
+          "max": 3.5,
+          "label": "克制卑微标点(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "min": 2.5,
+          "max": 6.0,
+          "label": "自剖脆弱情绪(/千字)"
+        }
+      },
+      "anti_style_traps": [
+        "生而为人我很抱歉",
+        "人间失格",
+        "丧文化",
+        "心中涌起一股暖流"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "ja",
+        "corpus_dir": "corpus/26_osamu_dazai",
+        "file_count": 3,
+        "sentence_count": 29,
+        "sentence_length_cv": 0.9771,
+        "dialogue_ratio": 0.0218,
+        "short_sentence_ratio": 0.4483,
+        "long_sentence_ratio": 0.2759,
+        "exclam_question_per_1k_units": 3.91,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "芥川龙之介",
+        "卡夫卡"
+      ],
+      "differentiation_rule": "vs芥川：第一人称脆弱自嘲、自我剖析与对世人礼节的惶恐，不做冷峻古典多视角解剖；vs卡夫卡：情感自剖与卑微讨好感更强，非冷硬官僚制度寓言。",
+      "directive_templates": {
+        "dialogue_ratio_high": "{paras}外部对话过多（当前{actual}，须≤{target}）：把篇幅还给第一人称的卑微自嘲与内心独白。",
+        "long_sentence_ratio_low": "{paras}绵密自剖长句偏少（当前{actual}，须≥{target}）：用转折自嘲的长句写出小心翼翼的心理波动。"
+      }
+    },
+    "芥川龙之介": {
+      "author": "芥川龙之介",
+      "tag": "多视角罗生门与不可靠供词",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "冷峻精炼的短句叙述，通过不同人物的供词/视角裂缝暴露自私与不可靠记忆。",
+          "像外科手术刀一样剖开人性微妙算计，保持极低情绪标签与零道德说教。",
+          "结尾留住罗生门式的视角悬置，不替读者裁定唯一真相。"
+        ],
+        "must_avoid": [
+          "禁由全知旁白跳出来宣判谁在撒谎。",
+          "禁堆砌拖沓的环境抒情。",
+          "禁写成大团圆和解。"
+        ],
+        "rhythm_skeleton": "起手：冷静交代视角/供词立场 → 中段：精悍短句并置矛盾细节与微妙私心 → 收尾：视角错位的一句冷收束。",
+        "exempt_layer": "供词档体层（问询答话格式与各执一词的重复事件锚点）"
+      },
+      "mechanism_targets": {
+        "long_sentence_ratio": {
+          "max": 0.16,
+          "label": "长复句占比"
+        },
+        "causal_connector_per_1k": {
+          "max": 3.5,
+          "label": "因果解释词密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.0,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.74,
+          "label": "冷事实/悬置收尾段占比"
+        },
+        "classical_archaic_per_1k": {
+          "min": 4.0,
+          "label": "冷峭古雅书面词(/千字)"
+        },
+        "exclam_question_per_1k": {
+          "min": 4.5,
+          "label": "证词疑点反问(/千字)"
+        }
+      },
+      "anti_style_traps": [
+        "罗生门",
+        "人性的自私",
+        "他终于明白",
+        "空气仿佛凝固"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "ja",
+        "corpus_dir": "corpus/27_ryunosuke_akutagawa",
+        "file_count": 3,
+        "sentence_count": 36,
+        "sentence_length_cv": 0.603,
+        "dialogue_ratio": 0.0,
+        "short_sentence_ratio": 0.3056,
+        "long_sentence_ratio": 0.1944,
+        "exclam_question_per_1k_units": 1.95,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "契诃夫",
+        "太宰治"
+      ],
+      "differentiation_rule": "vs契诃夫：以冷峭典雅笔触、多视角矛盾证词与人性幽暗解剖为核心，而非平实日常白描；vs太宰治：冷静抽离如手术刀，不做脆弱自怜倾诉。",
+      "directive_templates": {
+        "classical_archaic_per_1k_low": "{paras}冷峭古雅书面质感不足（当前{actual}，须≥{target}）：补入克制典雅的书面语词，拉出冷峻审视距离。",
+        "exclam_question_per_1k_low": "{paras}证词疑点与反问张力不足（当前{actual}，须≥{target}）：在多方口供矛盾处留出尖锐质问或悬疑断口。"
+      }
+    },
+    "雷蒙德·钱德勒": {
+      "author": "雷蒙德·钱德勒",
+      "tag": "冷硬奇喻与雨夜侦探",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "冷硬派第一/紧贴侦探视角：短促机锋对白（≥30%）+ 出其不意的辛辣都市奇喻（烟灰、霓虹、旧酒杯、雨夜）。",
+          "嘴硬心冷带点倦怠讽刺，绝不直白表露同情或愤怒。",
+          "短句利落有敲击感，段尾停在点烟、关门或一句冷俏皮话上。"
+        ],
+        "must_avoid": [
+          "禁写成温吞学院派推理或甜腻言情。",
+          "禁使用陈腐比喻（‘像刀一样锋利/像冰一样冷’）。",
+          "禁结尾道德说教。"
+        ],
+        "rhythm_skeleton": "起手：雨夜/灯光/烟味配一句冷硬奇喻 → 中段：快节奏试探对白与反唇相讥 → 收尾：一句倦怠俏皮话或动作截断。",
+        "exempt_layer": "冷硬修辞层（街头黑色幽默奇喻与倦怠第一人称调侃）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "min": 0.28,
+          "label": "对白占比"
+        },
+        "short_burst_ratio": {
+          "min": 0.14,
+          "label": "短句簇占比"
+        },
+        "metaphor_simile_per_1k": {
+          "min": 5.5,
+          "label": "冷硬奇峭比喻(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.0,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 3.5,
+          "label": "因果解释词密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.75,
+          "label": "动作/冷话收尾段占比"
+        },
+        "material_color_anchor_per_1k": {
+          "min": 4.5,
+          "label": "雨夜都市暗角物象(/千字)"
+        }
+      },
+      "anti_style_traps": [
+        "像刀一样锋利",
+        "硬汉侦探",
+        "他终于明白",
+        "空气仿佛凝固"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "海明威",
+        "欧·亨利"
+      ],
+      "differentiation_rule": "vs海明威：高频使用奇峭反差比喻与倦怠骑士冷幽默，绝非零修辞极简；vs欧·亨利：雨夜霓虹暗角与冷硬派侦探独白，不靠温情巧合反转。",
+      "directive_templates": {
+        "metaphor_simile_per_1k_low": "{paras}冷硬派奇峭比喻不足（当前{actual}，须≥{target}）：补入带都市烟火与反差讽刺的硬汉比喻。",
+        "material_color_anchor_per_1k_low": "{paras}雨夜都市暗角物象偏少（当前{actual}，须≥{target}）：补入霓虹、玻璃、烟灰、铁皮等冷硬质感。"
+      }
+    },
+    "古龙": {
+      "author": "古龙",
+      "tag": "极短句诗化武侠与浪子留白",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "极短句诗化节奏（短句簇 ≥24%，主语+动作独立成句成段），长短句如剑断水形成强烈顿挫（CV ≥ 0.50）。",
+          "高占比锋利对白与反问交锋，把杀气、孤独与宿命压在极简动作和声音里。",
+          "彻底删除冗余修饰语和因果解释，一刀见血。"
+        ],
+        "must_avoid": [
+          "禁写成无主语的病句碎词（如单写‘挥刀。再退。’）。",
+          "禁写成拖沓的招式说明书或大段心理分析。",
+          "禁滥用‘因为/所以/其实’解释逻辑。"
+        ],
+        "rhythm_skeleton": "起手：2–3句 ≤10 字意象短句独立成段 → 中段：短促反问对白与骤然劈落的一句长势动作 → 收尾：3–8字寒意短句。",
+        "exempt_layer": "短句分行节拍层（关键对峙处的独句成段与反复顿挫）"
+      },
+      "mechanism_targets": {
+        "short_burst_ratio": {
+          "min": 0.24,
+          "label": "短句簇占比"
+        },
+        "sentence_length_cv": {
+          "min": 0.5,
+          "label": "句长变异系数(CV)"
+        },
+        "long_sentence_ratio": {
+          "max": 0.12,
+          "label": "长复句占比"
+        },
+        "exclam_question_per_1k": {
+          "min": 4.0,
+          "label": "反问/顿挫密度(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 2.5,
+          "label": "因果解释词密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.8,
+          "label": "短动作/寒意收尾段占比"
+        }
+      },
+      "anti_style_traps": [
+        "人在江湖身不由己",
+        "空气仿佛凝固",
+        "他终于明白",
+        "嘴角勾起一抹"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "金庸",
+        "海明威"
+      ],
+      "differentiation_rule": "vs金庸：极短句分行节奏与意境留白对决，绝不铺陈招式拆解；vs海明威：带浪子酒馆机锋与孤绝感叹节奏，非写实硬汉日常动作。",
+      "directive_templates": {
+        "short_burst_ratio_low": "{paras}极短句连发不足（当前{actual}，须≥{target}）：把动作与停顿切成利落短句，保留节奏留白。",
+        "exclam_question_per_1k_low": "{paras}浪子机锋问句不足（当前{actual}，须≥{target}）：用简短反问与孤绝断句拉紧对峙气氛。"
+      }
+    },
+    "雷·布拉德伯里": {
+      "author": "雷·布拉德伯里",
+      "tag": "抒情科幻与温润乡愁",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用饱满的感官比喻与温暖却略带微凉的怀旧意象（夏夜、铁轨、旧纸、光线、气味）包裹现实或科幻内核。",
+          "把技术与时代变迁落在普通人的触觉记忆与物件上，而非冰冷参数。",
+          "句式有诗意节奏起伏，少机械公文腔。"
+        ],
+        "must_avoid": [
+          "禁写成干巴巴的说明书或纯数据报告。",
+          "禁写成滥情鸡汤或空洞感叹。",
+          "禁滥用‘因为/所以’逻辑解释。"
+        ],
+        "rhythm_skeleton": "起手：夏夜光线/气味/声音意象起笔 → 中段：温润比喻与人物日常物件互动 → 收尾：带余温的感官回响。",
+        "exempt_layer": "诗意通感层（气味、光影与季节记忆交织的抒情长短句）"
+      },
+      "mechanism_targets": {
+        "material_color_anchor_per_1k": {
+          "min": 4.0,
+          "label": "感官/光色锚点密度(/千字)"
+        },
+        "metaphor_simile_per_1k": {
+          "min": 5.0,
+          "label": "诗意乡愁比喻(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 4.0,
+          "label": "因果解释词密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.68,
+          "label": "意象/动作收尾段占比"
+        },
+        "sensory_density": {
+          "min": 2.4,
+          "label": "五感物候密度"
+        },
+        "dialogue_ratio": {
+          "max": 0.25,
+          "label": "对白占比"
+        }
+      },
+      "anti_style_traps": [
+        "科技改变生活",
+        "心中涌起一股暖流",
+        "他终于明白",
+        "空气仿佛凝固"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "阿西莫夫",
+        "张爱玲"
+      ],
+      "differentiation_rule": "vs阿西莫夫：温润抒情五感物候与文明乡愁余温，绝非冰冷零修辞推演；vs张爱玲：温暖怀旧与诗意光影，不带世俗冷峭刻薄。",
+      "directive_templates": {
+        "sensory_density_low": "{paras}五感物候密度偏低（当前{actual}，须≥{target}）：补入风声、秋叶、金属余温与气味等诗意感官。",
+        "metaphor_simile_per_1k_low": "{paras}抒情诗意比喻不足（当前{actual}，须≥{target}）：用温润光影与季节意象织出科幻乡愁。"
+      }
+    },
+    "伊塔洛·卡尔维诺": {
+      "author": "伊塔洛·卡尔维诺",
+      "tag": "轻盈寓言与几何奇想",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用轻盈、精确、带几何对称美感的寓言式叙述展开场景，像搭一座透明积木一样推进结构。",
+          "克制直白情绪词（≤2.0/千字）与夸张感叹，让奇想和现实规则轻巧咬合。",
+          "句式清晰明快，善用分类、对称与意外转折。"
+        ],
+        "must_avoid": [
+          "禁写成沉重苦情戏或咆哮式情绪宣泄。",
+          "禁堆砌拖泥带水的废话解释。",
+          "禁把寓言直接说破成道德教训。"
+        ],
+        "rhythm_skeleton": "起手：轻巧确立一条清晰空间/规则坐标 → 中段：对称推演与轻盈细节变奏 → 收尾：透亮开放的几何式收束。",
+        "exempt_layer": "寓言清单层（对称枚举、建筑几何意象与轻盈规则推演）"
+      },
+      "mechanism_targets": {
+        "dialogue_ratio": {
+          "max": 0.32,
+          "label": "对白占比"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.0,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "exclam_question_per_1k": {
+          "max": 4.0,
+          "label": "感叹/问号密度(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 4.0,
+          "label": "因果解释词密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.7,
+          "label": "意象/规则收尾段占比"
+        },
+        "metaphor_simile_per_1k": {
+          "min": 3.5,
+          "label": "几何奇想比喻(/千字)"
+        },
+        "long_sentence_ratio": {
+          "max": 0.14,
+          "label": "长复句占比"
+        },
+        "material_color_anchor_per_1k": {
+          "min": 3.5,
+          "label": "清澈视觉物象(/千字)"
+        }
+      },
+      "anti_style_traps": [
+        "轻盈的寓言",
+        "人生的真谛",
+        "他终于明白",
+        "空气仿佛凝固"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "马尔克斯",
+        "卡夫卡"
+      ],
+      "differentiation_rule": "vs马尔克斯：轻盈几何对称、清澈清单推演与规则奇想，绝不湿热厚重宿命；vs卡夫卡：童话般明快精巧的想象，无窒息官僚压迫。",
+      "directive_templates": {
+        "metaphor_simile_per_1k_low": "{paras}轻盈几何奇想比喻不足（当前{actual}，须≥{target}）：补入对称、地图、星象或建筑比例般的清澈比喻。",
+        "long_sentence_ratio_high": "{paras}句式过重失去轻盈感（当前{actual}，须≤{target}）：拆成明快对称的短中句清单结构。"
+      }
+    },
+    "萧红": {
+      "author": "萧红",
+      "tag": "质朴童年视角与黑土白描",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用质朴、天真却直白戳心的儿童/底层平视眼光写食物、寒冷、砖墙与人的笨拙挣扎。",
+          "短句自然流动、不讲严密逻辑衔接（因果词 ≤3.0/千字），压低宏大议论，只摆出让人心头发紧的平实细节。",
+          "少雕琢辞藻，以重复和白描物象自然生出苍凉感。"
+        ],
+        "must_avoid": [
+          "禁写成华丽都市精英腔或宏大历史说教。",
+          "禁直接写‘多么悲惨/令人心酸’。",
+          "禁塞入生硬的现代职场/网络词汇。"
+        ],
+        "rhythm_skeleton": "起手：平实短句写冷暖、物件或一双粗糙的手 → 中段：不加评判的质朴动作并置 → 收尾：极朴素的一件小事自然停住。",
+        "exempt_layer": "质朴复沓层（童年口吻的自然重复、散文化闲笔与东北乡土物候词）"
+      },
+      "mechanism_targets": {
+        "long_sentence_ratio": {
+          "max": 0.35,
+          "label": "长复句占比"
+        },
+        "causal_connector_per_1k": {
+          "max": 3.0,
+          "label": "因果解释词密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.0,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.75,
+          "label": "物象/动作收尾段占比"
+        },
+        "sensory_density": {
+          "min": 0.2,
+          "label": "质朴感官词密度(/百字)"
+        }
+      },
+      "anti_style_traps": [
+        "悲惨的命运",
+        "令人心酸",
+        "心中涌起一股暖流",
+        "他终于明白"
+      ],
+      "evidence_tier": "A",
+      "evidence_tier_label": "A级：公版中文语料实测指纹校准 + 16维契约数值靶子",
+      "evidence_subtier": "A_cn_pd_calibrated",
+      "confusable_neighbors": [
+        "沈从文",
+        "汪曾祺"
+      ],
+      "differentiation_rule": "vs沈从文：以孩童/底层直击的粗粝物象与破碎感官推进，不走山水远景温润抒情；vs汪曾祺：悲悯粗粝带寒意，非闲适吃食雅趣。",
+      "directive_templates": {
+        "sensory_density_low": "{paras}粗粝感官直觉偏弱（当前{actual}，须≥{target}）：补入寒冷、泥土、炊烟、肢体触觉等贴身感官。",
+        "causal_connector_per_1k_high": "{paras}因果连接过多（当前{actual}，须≤{target}）：撤掉逻辑串联，让画面与记忆自然并置。"
+      }
+    },
+    "菲茨杰拉德": {
+      "author": "菲茨杰拉德",
+      "tag": "浮华幻灭与怀旧凝视",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用优雅、带着怀旧距离感的凝视写浮华光影、衣着器物与体面背后的裂痕（光色锚点 ≥4.0/千字，比喻 ≥2.0/千字）。",
+          "在热闹体面的表象之下埋入一声轻叹式的幻灭感，不直白批判，只让细节显出空洞。",
+          "句式流畅带韵律感，长短交错（CV ≥ 0.45）。"
+        ],
+        "must_avoid": [
+          "禁写成土味炫富或直白仇富说教。",
+          "禁滥用廉价网文套话与粗俗感叹。",
+          "禁把幻灭直接写成‘金钱买不到幸福’。"
+        ],
+        "rhythm_skeleton": "起手：流动灯光/酒杯/衣着意象铺开体面表象 → 中段：优雅克制对白下透出细微裂痕 → 收尾：怀旧远景光影缓缓退去。",
+        "exempt_layer": "流光修辞层（色彩光影、香槟宴席与怀旧抒情尾句）"
+      },
+      "mechanism_targets": {
+        "material_color_anchor_per_1k": {
+          "min": 6.0,
+          "label": "流光奢华色泽(/千字)"
+        },
+        "metaphor_simile_per_1k": {
+          "min": 2.0,
+          "label": "怀旧意象比喻密度(/千字)"
+        },
+        "sentence_length_cv": {
+          "min": 0.45,
+          "label": "句长变异系数(CV)"
+        },
+        "emotion_label_per_1k": {
+          "max": 3.0,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "dialogue_ratio": {
+          "min": 0.25,
+          "label": "宴会交际对白占比"
+        },
+        "long_sentence_ratio": {
+          "min": 0.26,
+          "label": "流光抒情长句占比"
+        }
+      },
+      "anti_style_traps": [
+        "金钱买不到幸福",
+        "纸醉金迷的浮华",
+        "他终于明白",
+        "空气仿佛凝固"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "en",
+        "corpus_dir": "corpus/33_f_scott_fitzgerald",
+        "file_count": 3,
+        "sentence_count": 16,
+        "sentence_length_cv": 0.3479,
+        "dialogue_ratio": 0.0483,
+        "short_sentence_ratio": 0.0,
+        "long_sentence_ratio": 0.6875,
+        "exclam_question_per_1k_units": 0.0,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "简·奥斯汀",
+        "张爱玲"
+      ],
+      "differentiation_rule": "vs奥斯汀：爵士时代流光溢彩的奢华光影与幻灭余韵，非克制乡绅礼仪反讽；vs张爱玲：带着浪漫憧憬后的华丽陨落感，而非冷酷市井算计。",
+      "directive_templates": {
+        "material_color_anchor_per_1k_low": "{paras}流光奢华色泽锚点不足（当前{actual}，须≥{target}）：补入霓虹、香槟金、月光、丝绸等华丽物象。",
+        "metaphor_simile_per_1k_low": "{paras}诗意幻灭比喻不足（当前{actual}，须≥{target}）：用璀璨却易逝的光影比喻托出时代幻灭。"
+      }
+    },
+    "弗吉尼亚·伍尔夫": {
+      "author": "弗吉尼亚·伍尔夫",
+      "tag": "意识流长句与感官闪回",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用流动的意识流长复句（长句占比 ≥22%）串联外部瞬时感官（钟声、光斑、灰尘、水波）与内心闪回。",
+          "压低常规剧情对白（≤25%），让时间在几秒钟的知觉波纹里拉长展开。",
+          "用具体光色与声响锚点切换意识焦点，而非生硬逻辑过渡词。"
+        ],
+        "must_avoid": [
+          "禁写成强情节打脸短剧或碎段口水对话。",
+          "禁使用‘因为/所以/由此可见’切断意识流动。",
+          "禁写成空洞抽象的哲学论文。"
+        ],
+        "rhythm_skeleton": "起手：一声具体钟响/光影触动知觉 → 中段：连续 40+ 字绵密意识流长句在感官与记忆间滑动 → 收尾：回到当下微末物象。",
+        "exempt_layer": "句法长句层（意识流动复句、括号插叙与极高句长方差）"
+      },
+      "mechanism_targets": {
+        "long_sentence_ratio": {
+          "min": 0.22,
+          "label": "意识流长复句占比"
+        },
+        "dialogue_ratio": {
+          "max": 0.25,
+          "label": "对白占比"
+        },
+        "material_color_anchor_per_1k": {
+          "min": 4.0,
+          "label": "瞬时感官/光色锚点(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 3.5,
+          "label": "因果解释词密度(/千字)"
+        },
+        "sensory_density": {
+          "min": 2.3,
+          "label": "知觉微光感官密度"
+        },
+        "exclam_question_per_1k": {
+          "max": 3.0,
+          "label": "绵延意识流低问叹(/千字)"
+        }
+      },
+      "anti_style_traps": [
+        "意识流",
+        "时间的流逝",
+        "他终于明白",
+        "空气仿佛凝固"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
+      "evidence_subtier": "B1_foreign_pd_structural",
+      "source_pd_structural_baseline": {
+        "source_lang": "en",
+        "corpus_dir": "corpus/34_virginia_woolf",
+        "file_count": 3,
+        "sentence_count": 33,
+        "sentence_length_cv": 0.9653,
+        "dialogue_ratio": 0.0148,
+        "short_sentence_ratio": 0.4242,
+        "long_sentence_ratio": 0.2727,
+        "exclam_question_per_1k_units": 11.0,
+        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
+      },
+      "confusable_neighbors": [
+        "博尔赫斯",
+        "马尔克斯"
+      ],
+      "differentiation_rule": "vs博尔赫斯：以钟声/街景触发的意识流长句自由滑移，捕捉瞬间知觉微光，非冷峻书目档案；vs马尔克斯：细腻都市心理时间流，非魔幻家族史诗。",
+      "directive_templates": {
+        "long_sentence_ratio_low": "{paras}意识流绵延长句不足（当前{actual}，须≥{target}）：让感官微光与回忆在同一长句中自然滑移。",
+        "material_color_anchor_per_1k_low": "{paras}瞬间知觉物象偏少（当前{actual}，须≥{target}）：补入玻璃反光、钟声、树影与色泽层次。"
+      }
+    },
+    "王小波": {
+      "author": "王小波",
+      "tag": "理性荒诞与率真黑幽默",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "用率真、直接、带理工科理性与黑色幽默的短促口语叙述拆解荒诞规矩。",
+          "敢用出人意料的直白类比和自嘲，把一本正经的蠢事写得既好笑又发冷。",
+          "严控矫情抒情与直白煽情词（≤2.0/千字），句子干脆利落不拿腔作调。"
+        ],
+        "must_avoid": [
+          "禁写成低俗段子集或油腻抖机灵。",
+          "禁写成苦大仇深、热泪盈眶的正剧腔。",
+          "禁堆砌华丽唯美形容词。"
+        ],
+        "rhythm_skeleton": "起手：一句直白带冷幽默的理性判断 → 中段：率真短句拆解荒诞流程并配奇异类比 → 收尾：一句不按套路出牌的冷笑话落地。",
+        "exempt_layer": "率真口语反讽层（平实大白话、重复句尾与一本正经的荒诞推理）"
+      },
+      "mechanism_targets": {
+        "short_burst_ratio": {
+          "min": 0.14,
+          "label": "短句簇占比"
+        },
+        "colloquial_marker_per_1k": {
+          "min": 2.5,
+          "label": "率真口语标记密度(/千字)"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.0,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "long_sentence_ratio": {
+          "max": 0.16,
+          "label": "长复句占比"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.68,
+          "label": "冷幽默/动作收尾段占比"
+        }
+      },
+      "anti_style_traps": [
+        "特立独行的猪",
+        "黄金时代",
+        "心中涌起一股暖流",
+        "空气仿佛凝固"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "鲁迅",
+        "老舍"
+      ],
+      "differentiation_rule": "vs鲁迅：松弛率真口语＋一本正经推演荒诞逻辑的冷幽默，绝不沉郁古雅；vs老舍：知性反宏大口号拆台，非京味市井群像。",
+      "directive_templates": {
+        "colloquial_marker_per_1k_low": "{paras}率真松弛口语不足（当前{actual}，须≥{target}）：把端着的书面腔改成坦率调侃的大白话。",
+        "emotion_label_per_1k_high": "{paras}煽情词偏多（当前{actual}，须≤{target}）：用一本正经的荒诞推演替代抒情说教。"
+      }
+    },
+    "钱钟书": {
+      "author": "钱钟书",
+      "tag": "连珠妙喻与知识分子拆台",
+      "contract_type": "mechanism_contract",
+      "source_text_stored": false,
+      "prompt_rules": {
+        "must_do": [
+          "连珠妙喻（比喻密度 ≥3.5/千字）+ 毒舌智性拆台：用日常俗物去戳破体面人的虚荣与知识分子的窘相。",
+          "高占比机锋对话（≥28%），叙述者随时补一刀冷峭却精准的刻薄比喻。",
+          "严控廉价煽情与直白情绪标签（≤2.5/千字），字字带刺却不脏口。"
+        ],
+        "must_avoid": [
+          "禁写成空洞抒情比喻（‘像花朵一样美丽’）。",
+          "禁直白骂街而失去学者式的毒舌分寸。",
+          "禁结尾温情脉脉和解。"
+        ],
+        "rhythm_skeleton": "起手：一句精准刻薄的日常妙喻定人物底色 → 中段：互相拆台的体面对白配冷峭旁白补刀 → 收尾：一针见血的尴尬细节。",
+        "exempt_layer": "讽刺比喻层（精准世俗连珠妙喻与文人机智反语）"
+      },
+      "mechanism_targets": {
+        "metaphor_simile_per_1k": {
+          "min": 3.5,
+          "label": "连珠妙喻密度(/千字)"
+        },
+        "dialogue_ratio": {
+          "min": 0.28,
+          "label": "对白占比"
+        },
+        "emotion_label_per_1k": {
+          "max": 2.5,
+          "label": "直白情绪标签密度(/千字)"
+        },
+        "causal_connector_per_1k": {
+          "max": 4.5,
+          "label": "因果解释词密度(/千字)"
+        },
+        "action_tail_para_ratio": {
+          "min": 0.65,
+          "label": "拆台/动作收尾段占比"
+        }
+      },
+      "anti_style_traps": [
+        "婚姻是一座围城",
+        "像花一样美丽",
+        "心中涌起一股暖流",
+        "空气仿佛凝固"
+      ],
+      "evidence_tier": "B",
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
+      "confusable_neighbors": [
+        "张爱玲",
+        "王尔德"
+      ],
+      "differentiation_rule": "vs张爱玲：连珠妙喻专刺知识分子虚荣与社交饭局窘态，带世俗机智幽默而非苍凉绝望；vs王尔德：中式世情拆台与贴肉讽刺，绝不堆砌空洞洋典炫学。",
+      "directive_templates": {
+        "metaphor_simile_per_1k_low": "{paras}连珠世俗妙喻不足（当前{actual}，须≥{target}）：用精准带刺的日常类比拆穿人物虚荣。",
+        "dialogue_ratio_low": "{paras}饭局社交机锋偏少（当前{actual}，须≥{target}）：让人物在客套吹捧与暗暗拆台的对白里露馅。"
+      }
+    }
+  },
+  "evidence_tier_counts": {
+    "A": 3,
+    "B": 33,
+    "C": 0
+  }
+}

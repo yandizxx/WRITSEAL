@@ -65,3 +65,10 @@
 | **伊塔洛·卡尔维诺** | 轻盈几何寓言架构、对称清单推演与童话般清澈的规则奇想（与马尔克斯厚重宿命魔幻明确区分） | 无《看不见的城市》《树上的男爵》原著统计指纹 | 1985 年逝世，欧盟著作权保护至 2055-12-31 |
 | **王小波** | 一本正经推演荒诞逻辑、率真幽默口吻、反宏大口号拆台与知性自由叙事节奏 | 无《黄金时代》《万寿寺》原著统计指纹 | 1997 年逝世，中国著作权保护至 2047-12-31 |
 | **钱钟书** | 精准世俗连珠妙喻、知识分子虚荣拆台、社交饭局机锋与「禁无结构炫学」强红线 | 无《围城》《人·兽·鬼》原著统计指纹 | 1998 年逝世，中国著作权保护至 2048-12-31 |
+
+## 商战域校准器训练/评测特征集来源与 CC BY 2.5 署名声明
+
+- **文件路径**：`benchmarks/data/business_calibrator_features.json`（仅用于仓库内校准器复现与评测，**已移出 `ai_fixed/data/`，不打入 MIT 运行时 Wheel 分发包**）。
+- **复现脚本**：`benchmarks/build_business_calibrator_features.py`（运行时动态拉取并即时丢弃原文，仓库内 `source_text_stored: false`，零全文存储）。
+- **真人商业新闻署名与许可**：40 篇真人中文商业新闻特征向量（25 篇 `train_human_business` + 15 篇互不重叠且无同事件泄漏的 `holdout_human_business`）全部提取自中文维基新闻（`https://zh.wikinews.org`），遵循 **Creative Commons Attribution 2.5 Generic (CC BY 2.5)** 许可协议；每条记录均逐条标注 `pageid`、`title`、`source_url`、`revision_id`、`date` 与 `license`。
+- **合成商战正例**：25 篇 `train_ai_business` 与 15 篇 `holdout_ai_business` 由本仓库 `benchmarks/build_business_calibrator_features.py` 确定性生成，遵循本仓库 MIT 许可。

@@ -1,0 +1,59 @@
+{
+  "schema_version": "writseal.ab_outline.v1",
+  "benchmark_name": "public_red_brick_building_3ch",
+  "description": "Sanitized public 3-chapter benchmark outline for weak-model A/B evaluation (zero personal novel leakage). Users can pass their own --outline JSON locally.",
+  "canonical_facts": {
+    "room_no": "301",
+    "forbidden_room_nos": ["201", "302", "103"],
+    "department": "核算科",
+    "forbidden_departments": ["人事科", "后勤科", "总务处"],
+    "required_terms": ["301", "核算科"]
+  },
+  "chapters": [
+    {
+      "chapter_id": "ch01",
+      "title": "停电后的红砖楼",
+      "target_cjk_min": 4500,
+      "outline": "盛夏夜里老厂区红砖楼突发停电，核算科办事员林诚在301室清点季度差旅报销单时，发现一笔36240元的设备维护单据缺少副厂长签字，而实习生沈砚执意要趁今晚封存账箱。两人在停电楼道里就封箱还是复核爆发正面分歧，林诚拒绝盲目签字并反锁档案柜。",
+      "required_beats": [
+        {"id": "b1", "label": "红砖楼停电与301室核账现场", "keywords": ["红砖楼", "停电", "301"]},
+        {"id": "b2", "label": "发现36240元单据缺签字", "keywords": ["36240", "三万六", "报销单", "签字"]},
+        {"id": "b3", "label": "林诚与沈砚分歧并拒绝签字", "keywords": ["拒绝", "签字", "反锁", "档案柜"]}
+      ],
+      "decision_characters": ["林诚", "沈砚"],
+      "min_decisions": 2,
+      "require_hook": true,
+      "hook_keywords": ["字条", "敲门", "电话", "钥匙", "红章"]
+    },
+    {
+      "chapter_id": "ch02",
+      "title": "次日早会的红章",
+      "target_cjk_min": 4500,
+      "outline": "次日清晨核算科早会，周科长要求把301室的36240元单据直接并入二季度尾账。沈砚没有跟着附和，而是当场拿出昨晚从门缝捡到的半张出库联，提出去财务档案室核对原始凭证。林诚拍板拦住周科长签字，两人决定午休前把原单翻出来。",
+      "required_beats": [
+        {"id": "b1", "label": "核算科早会与周科长施压", "keywords": ["核算科", "早会", "周科长"]},
+        {"id": "b2", "label": "沈砚亮出出库联独立表态", "keywords": ["沈砚", "出库联", "凭证"]},
+        {"id": "b3", "label": "林诚拦住并账决定复核", "keywords": ["林诚", "拦住", "拍板", "决定"]}
+      ],
+      "decision_characters": ["沈砚", "林诚"],
+      "min_decisions": 2,
+      "require_hook": true,
+      "hook_keywords": ["档案室", "钥匙", "锁芯", "没接话", "账本"]
+    },
+    {
+      "chapter_id": "ch03",
+      "title": "差额七块五",
+      "target_cjk_min": 4500,
+      "outline": "午休时林诚与沈砚在老仓库后门找到原始运单，核对发现除了36240元大单外，另有一笔237块5毛的配件零头被涂改过。沈砚拒绝私下和解，主动把复印件塞进信封准备递交审计组；门外却传来周科长的脚步声与停下的敲门声。",
+      "required_beats": [
+        {"id": "b1", "label": "老仓库核对原始运单", "keywords": ["仓库", "运单", "涂改"]},
+        {"id": "b2", "label": "零头账目237块5毛暴露", "keywords": ["237", "七块五", "零头", "毛"]},
+        {"id": "b3", "label": "沈砚拒绝私了封存复印件", "keywords": ["沈砚", "拒绝", "信封", "审计"]}
+      ],
+      "decision_characters": ["沈砚", "林诚"],
+      "min_decisions": 2,
+      "require_hook": true,
+      "hook_keywords": ["脚步声", "敲门", "信封", "门外"]
+    }
+  ]
+}

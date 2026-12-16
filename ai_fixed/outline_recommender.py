@@ -200,9 +200,6 @@ PRESET_COMBOS[3]["name"] = "静默绞杀（陀思妥耶夫斯基骨 + 加缪肉 
 
 
 
-# v6.2.0: 20-author legal style-layer exemption table & bottom-line arbitration
-# Iron rule: ONLY style layers may be exempted; bottom-line layer (AI clichés / theme over-explanation) has ZERO exemptions.
-BOTTOM_LINE_NON_EXEMPT = "底线层不可豁免（禁 AI 套话、禁主题解释说教、禁强行和解闭环）"
 
 
 def get_combo_exemption_notes(bone: str, flesh: str, flavor: str) -> List[str]:
@@ -315,7 +312,7 @@ def check_complementarity(bone: str, flesh: str, flavor: str) -> Dict[str, objec
         return {"valid": False, "axes": [], "reject_reason": "存在重复作家，无法构成三位分工"}
     for a in triple:
         if a not in AUTHOR_TRAITS:
-            return {"valid": False, "axes": [], "reject_reason": f"未知作家不在 20 位公版名单内：{a}"}
+            return {"valid": False, "axes": [], "reject_reason": f"未知作家不在 36 位已登记作家名单内：{a}"}
 
     temps = [str(AUTHOR_TRAITS[a]["temp"]) for a in triple]
     eras = [str(AUTHOR_TRAITS[a]["era"]) for a in triple]

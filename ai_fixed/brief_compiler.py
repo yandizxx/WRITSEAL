@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WRITSEAL Pre-Write Context Compiler (`writseal brief`, v3.2.6).
+"""WRITSEAL Pre-Write Context Compiler (`writseal brief`, v3.2.7).
 
 Pure Python >= 3.10 standard library, zero external dependencies, 100% local & offline.
 Compiles a deterministic, zero-future-leakage pre-write context brief for Chapter N
@@ -107,6 +107,7 @@ def _build_style_lock(
     author_profile_path: Optional[str],
     style: Optional[str],
     scene_mode: Optional[str] = None,
+    blend_spec: Optional[Tuple[str, str, str]] = None,
 ) -> Dict[str, Any]:
     cfg = sepia_lint.load_runtime_config(None)
     core_rules = getattr(cfg, "rule_patterns", None) or getattr(cfg, "core_rules", None) or getattr(cfg, "rules", None) or []
@@ -118,8 +119,29 @@ def _build_style_lock(
         "style_guidance": None,
         "author_profile": None,
     }
+    if style and blend_spec is not None:
+        raise ValueError("不能同时指定 --style 与骨肉味融合参数（--blend-preset / --bone --flesh --flavor）。")
     if style:
         lock["style_guidance"] = sepia_lint.resolve_style_guidance(style, config=cfg)
+    if blend_spec is not None:
+        if __package__:
+            from . import style_blend as _sb
+        else:
+            import style_blend as _sb  # type: ignore[no-redef]
+        b_auth, f_auth, v_auth = blend_spec
+        compiled = _sb.compile_blend_contract(b_auth, f_auth, v_auth, scene_mode=scene_profile["mode"])
+        lock["style_blend"] = {
+            "blend_name": compiled["blend_name"],
+            "bone": b_auth,
+            "flesh": f_auth,
+            "flavor": v_auth,
+            "scene_mode": compiled["scene_mode"],
+            "blend_harmony_score": compiled["blend_harmony_score"],
+            "conflicts_resolved": compiled["conflicts_resolved"],
+            "near_kin_warnings": compiled["near_kin_warnings"],
+            "role_coverage_warnings": compiled["role_coverage_warnings"],
+            "prompt": _sb.render_blend_prompt(b_auth, f_auth, v_auth, pressure="high", scene_mode=scene_profile["mode"], compiled_blend=compiled),
+        }
     if author_profile_path:
         prof = style_profile.load_style_profile(author_profile_path)
         lock["author_profile"] = {
@@ -189,14 +211,26 @@ def _render_style_section(style_lock: Dict[str, Any]) -> List[str]:
             lines.append(f"  - 核心抓手：{str(sg['focus'])[:80]}")
         for item in (sg.get("checklist") or [])[:max_items]:
             lines.append(f"  - 约束：{str(item)[:70]}")
+    sb = style_lock.get("style_blend")
+    if isinstance(sb, dict):
+        lines.append(f"- 骨肉味融合契约：`{sb.get('blend_name', '')}`（和谐度 {sb.get('blend_harmony_score')}）")
+        for pln in str(sb.get("prompt") or "").splitlines():
+            if pln.strip():
+                lines.append(f"  {pln}")
+    limit = 2200 if isinstance(sb, dict) else MAX_STYLE_SECTION_CHARS
+    pinned_tail = [ln for ln in lines if "三家联合假仿写黑名单" in ln]
+    body_lines = [ln for ln in lines if "三家联合假仿写黑名单" not in ln]
+    reserve = sum(len(ln) + 1 for ln in pinned_tail)
+    body_limit = max(200, limit - reserve)
     out: List[str] = []
     used = 0
-    for ln in lines:
+    for ln in body_lines:
         sep = 1 if out else 0
-        if out and used + sep + len(ln) > MAX_STYLE_SECTION_CHARS:
+        if out and used + sep + len(ln) > body_limit:
             break
         out.append(ln)
         used += sep + len(ln)
+    out.extend(pinned_tail)
     return out
 
 
@@ -342,6 +376,10 @@ def compile_prewrite_brief(
     style: Optional[str] = None,
     unreliable_chapters: Optional[List[int]] = None,
     scene_mode: Optional[str] = None,
+    blend_preset: Optional[str] = None,
+    bone: Optional[str] = None,
+    flesh: Optional[str] = None,
+    flavor: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Compile a zero-future-leakage pre-write context brief for `next_chapter`."""
     if focus is not None and not isinstance(focus, str):
@@ -364,7 +402,14 @@ def compile_prewrite_brief(
 
     prior_count = min(available, max(0, target_next - 1))
     excluded_future = available - prior_count
-    style_lock = _build_style_lock(author_profile, style, scene_mode=scene_mode)
+    blend_spec = None
+    if any(x is not None for x in (blend_preset, bone, flesh, flavor)):
+        if __package__:
+            from . import style_blend as _sb
+        else:
+            import style_blend as _sb  # type: ignore[no-redef]
+        blend_spec = _sb.resolve_blend_spec(blend_preset=blend_preset, bone=bone, flesh=flesh, flavor=flavor)
+    style_lock = _build_style_lock(author_profile, style, scene_mode=scene_mode, blend_spec=blend_spec)
     version_tag = f"v{get_package_version()}"
     if prior_count == 0:
         return _build_empty_brief_payload(
@@ -414,6 +459,10 @@ def run_brief_cli(
     style: Optional[str] = None,
     unreliable_chapters: Optional[str] = None,
     scene_mode: Optional[str] = None,
+    blend_preset: Optional[str] = None,
+    bone: Optional[str] = None,
+    flesh: Optional[str] = None,
+    flavor: Optional[str] = None,
     out_path: Optional[str] = None,
     as_json: bool = False,
 ) -> int:
@@ -430,6 +479,10 @@ def run_brief_cli(
             style=style,
             unreliable_chapters=unrel,
             scene_mode=scene_mode,
+            blend_preset=blend_preset,
+            bone=bone,
+            flesh=flesh,
+            flavor=flavor,
         )
     except (FileNotFoundError, ValueError, ConfigValidationError, OSError, UnicodeDecodeError) as exc:
         print(f"写前上下文编译错误：{exc}", file=sys.stderr)
@@ -470,6 +523,10 @@ def cmd_brief(args: argparse.Namespace) -> int:
         style=getattr(args, "style", None),
         unreliable_chapters=getattr(args, "unreliable_chapters", None),
         scene_mode=getattr(args, "scene_mode", None),
+        blend_preset=getattr(args, "blend_preset", None),
+        bone=getattr(args, "bone", None),
+        flesh=getattr(args, "flesh", None),
+        flavor=getattr(args, "flavor", None),
         out_path=getattr(args, "out", None),
         as_json=bool(getattr(args, "json", False)),
     )
@@ -487,6 +544,10 @@ def add_brief_subparser(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--tail-chars", type=int, default=DEFAULT_TAIL_CHARS, help="Trailing chars from Chapter N-1 for continuity bridge (default: 240).")
     p.add_argument("--author-profile", default=None, help="Optional path to author_profile.json (from `writseal profile`).")
     p.add_argument("--style", default=None, help="Optional style track or master author name.")
+    p.add_argument("--blend-preset", default=None, help="Optional Bone-Flesh-Flavor preset ID (mutually exclusive with --style/--bone/--flesh/--flavor).")
+    p.add_argument("--bone", default=None, help="Optional Bone author for 3-author blend (requires --flesh and --flavor).")
+    p.add_argument("--flesh", default=None, help="Optional Flesh author for 3-author blend (requires --bone and --flavor).")
+    p.add_argument("--flavor", default=None, help="Optional Flavor author for 3-author blend (requires --bone and --flesh).")
     p.add_argument(
         "--scene-mode",
         default=DEFAULT_SCENE_MODE,

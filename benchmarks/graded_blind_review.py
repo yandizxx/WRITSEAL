@@ -270,6 +270,7 @@ def export_blind_csv(
     key_out: Optional[Path] = None,
     texts_jsonl: Optional[Path] = None,
     out_md: Optional[Path] = None,
+    include_structure_cols: bool = False,
 ) -> int:
     """Export shuffled, opaque-ID (`BLIND_001`..`BLIND_N`), CWE-1236-sanitized blind grading sheet."""
     rows = list(protocol.get("cases") or [])
@@ -281,11 +282,13 @@ def export_blind_csv(
     out_csv.parent.mkdir(parents=True, exist_ok=True)
     with out_csv.open("w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["blind_id", "text_sha256", "reviewer_grade_Aplus_A_B_C", "reviewer_notes"])
+        from ai_fixed.structure_probe import STRUCTURAL_RUBRIC_FIELDS
+        extra_cols = list(STRUCTURAL_RUBRIC_FIELDS) if include_structure_cols else []
+        w.writerow(["blind_id", "text_sha256", "reviewer_grade_Aplus_A_B_C", "reviewer_notes"] + extra_cols)
         for idx, r in enumerate(rows, 1):
             bid = f"BLIND_{idx:03d}"
             key_map[bid] = r["case_id"]
-            w.writerow([sanitize_csv_cell(bid), sanitize_csv_cell(r["text_sha256"]), "", ""])
+            w.writerow([sanitize_csv_cell(bid), sanitize_csv_cell(r["text_sha256"]), "", ""] + [""] * len(extra_cols))
             if out_md is not None:
                 txt = text_lookup.get(r["case_id"]) or text_lookup.get(r["text_sha256"]) or f"[未提供正文，sha256={r['text_sha256']}]"
                 md_lines.extend([f"## {bid}", "", txt, ""])
@@ -312,6 +315,9 @@ def score_human_blind_csvs(
     if key_path is not None:
         blind_map = dict((json.loads(key_path.read_text(encoding="utf-8"))).get("blind_to_case_id") or {})
 
+    from ai_fixed.structure_probe import STRUCTURAL_RUBRIC_FIELDS
+    struct_scores: Dict[str, List[int]] = {f: [] for f in STRUCTURAL_RUBRIC_FIELDS}
+
     def _load(p: Path) -> Dict[str, str]:
         out: Dict[str, str] = {}
         with p.open("r", encoding="utf-8-sig", newline="") as fh:
@@ -331,6 +337,10 @@ def score_human_blind_csvs(
                 if g not in GRADE_TO_ORD:
                     raise ValueError(f"Invalid grade '{g}' for {raw_id} in {p}; expected one of {GRADES}")
                 out[cid] = g
+                for sf in STRUCTURAL_RUBRIC_FIELDS:
+                    raw_sv = (row.get(sf) or "").strip()
+                    if raw_sv.isdigit() and 1 <= int(raw_sv) <= 5:
+                        struct_scores[sf].append(int(raw_sv))
         return out
 
     ra, rb = _load(csv_a), _load(csv_b)
@@ -349,6 +359,17 @@ def score_human_blind_csvs(
         "target_min_kappa_w": target_min_kw,
         "quadratic_weighted_kappa": kw,
         "human_vs_writseal_spearman_rho": rho,
+        **(
+            {
+                "structural_rubric_summary": {
+                    sf: {"count": len(vals), "mean": round(sum(vals) / len(vals), 2)}
+                    for sf, vals in struct_scores.items()
+                    if vals
+                }
+            }
+            if any(struct_scores.values())
+            else {}
+        ),
         "_reviewer_a": ra,
         "_reviewer_b": rb,
     }
@@ -461,6 +482,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_exp.add_argument("--seed", type=int, default=20261213)
     p_exp.add_argument("--texts-jsonl", default=None, help="Optional JSONL with case_id/text_sha256 and text for --out-md.")
     p_exp.add_argument("--out-md", default=None, help="Optional anonymized Markdown review packet path.")
+    p_exp.add_argument("--include-structure-cols", action="store_true", help="Append 6 optional StoryScope 1-5 structural rubric columns.")
     p_sc = sub.add_parser("score-human-blind", help="Compute quadratic weighted kappa_w & Spearman rho from 2 reviewer CSVs.")
     p_rec = sub.add_parser("record-human-blind", help="Write 2 real human reviewer CSVs into protocol JSON and re-seal.")
     p_rec.add_argument("--protocol", default=str(DEFAULT_PROTOCOL_PATH))
@@ -494,6 +516,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             key_out=Path(args.key_out) if args.key_out else None,
             texts_jsonl=Path(args.texts_jsonl) if args.texts_jsonl else None,
             out_md=Path(args.out_md) if args.out_md else None,
+            include_structure_cols=bool(args.include_structure_cols),
         )
         print(json.dumps({"ok": True, "exported_rows": n, "out_csv": args.out_csv}, ensure_ascii=False))
         return 0

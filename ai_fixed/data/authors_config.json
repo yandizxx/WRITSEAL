@@ -1,5 +1,5 @@
 {
-  "_schema_version": "3.2.6",
+  "_schema_version": "3.2.7",
   "_comment": "Single-Source-of-Truth 作家注册表：提示词分级、风格路由画像、大纲特质、风格豁免、资产与版权元数据及 8 套黄金混合配方配置。",
   "author_prompt_tier": {
     "海明威": {

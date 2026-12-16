@@ -10,6 +10,8 @@ Zero external dependencies. Single-command quality gate for long-form manuscript
   writseal arbitrate --ledger <path> (--issue-id <id> --decision <accept|dismiss|intentional> | --stats)
   writseal reliability (--input <runs.json|jsonl> | --manifests <file|dir> --arbitration-ledger <path>) [--pricing <path>] [--json]
   writseal benchmark-v2 --dataset <cases.jsonl> [--check-schema] [--check-v3-gate] [--json]
+  writseal brief --dir <chapters_dir> [--style <name> | --blend-preset <id> | --bone <A> --flesh <B> --flavor <C>]
+  writseal draft-diff / draft-loop / ledger-sync / style-contract / style-route / style-blend / quality-report / detect / local-ml
 """
 
 import argparse
@@ -19,7 +21,7 @@ import sys
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 if __package__:
-    from . import ai_detector, annotation_pipeline, author_registry_check, blind_eval, brief_compiler, longform_conflict_bench, novel_state_core, quality_report
+    from . import ai_detector, annotation_pipeline, author_registry_check, blind_eval, brief_compiler, longform_conflict_bench, novel_state_core, draft_loop, ledger_auto, quality_report, style_blend, style_contract, style_fingerprint
     from . import benchmark_v2
     from . import evaluator
     from . import model_reliability
@@ -32,6 +34,11 @@ if __package__:
     from .config_loader import ConfigValidationError, get_package_version
 else:
     import annotation_pipeline, author_registry_check, blind_eval, longform_conflict_bench, novel_state_core, quality_report  # type: ignore
+    import draft_loop  # type: ignore
+    import ledger_auto  # type: ignore
+    import style_blend  # type: ignore
+    import style_contract  # type: ignore
+    import style_fingerprint  # type: ignore
     import ai_detector  # type: ignore
     import brief_compiler  # type: ignore
     import benchmark_v2  # type: ignore
@@ -628,6 +635,11 @@ def build_parser() -> argparse.ArgumentParser:
     blind_eval.add_blind_eval_subparsers(sub)
     longform_conflict_bench.add_longform_bench_subparser(sub)
     quality_report.add_quality_report_subparser(sub)
+    draft_loop.add_draft_loop_subparsers(sub)
+    ledger_auto.add_ledger_sync_subparser(sub)
+    style_fingerprint.add_fingerprint_subparsers(sub)
+    style_contract.add_contract_subparsers(sub)
+    style_blend.add_blend_subparsers(sub)
     return parser
 
 

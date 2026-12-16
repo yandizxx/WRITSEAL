@@ -130,6 +130,27 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
         r_br = subprocess.run([str(self.writseal_bin), "brief", "--dir", str(ch_dir), "--json"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False, timeout=30)
         self.assertEqual(r_br.returncode, 0, f"Installed writseal brief failed: {r_br.stderr}")
         self.assertIn("prompt_markdown", json.loads(r_br.stdout))
+        r_sc = subprocess.run([str(self.writseal_bin), "style-contract", "--author", "鲁迅", "--file", str(f_clean), "--json"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False, timeout=30)
+        self.assertEqual(r_sc.returncode, 0, f"Installed writseal style-contract failed: {r_sc.stderr}")
+        sc_data = json.loads(r_sc.stdout)
+        self.assertIn("calibrator_threshold_source", sc_data)
+        r_sr = subprocess.run([str(self.writseal_bin), "style-route", "--file", str(f_clean), "--top-n", "2", "--json"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False, timeout=30)
+        self.assertEqual(r_sr.returncode, 0, f"Installed writseal style-route failed: {r_sr.stderr}")
+        self.assertEqual(len(json.loads(r_sr.stdout)["top_matches"]), 2)
+        r_sb_list = subprocess.run([str(self.writseal_bin), "style-blend", "--list-presets"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False, timeout=30)
+        self.assertEqual(r_sb_list.returncode, 0, f"Installed writseal style-blend --list-presets failed: {r_sb_list.stderr}")
+        self.assertEqual(json.loads(r_sb_list.stdout)["count"], 8)
+        r_sb_prompt = subprocess.run([str(self.writseal_bin), "style-blend", "--preset", "preset_01_lu_xun_x_wang_zengqi", "--pressure", "high", "--print-prompt"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False, timeout=30)
+        self.assertEqual(r_sb_prompt.returncode, 0, f"Installed writseal style-blend --print-prompt failed: {r_sb_prompt.stderr}")
+        self.assertIn("强压骨肉味融合契约", r_sb_prompt.stdout)
+        r_sb_audit = subprocess.run([str(self.writseal_bin), "style-blend", "--bone", "鲁迅", "--flesh", "汪曾祺", "--flavor", "契诃夫", "--file", str(f_ai), "--pressure", "high", "--strict", "--json"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False, timeout=30)
+        self.assertEqual(r_sb_audit.returncode, 1, f"Installed writseal style-blend --file --strict expected exit 1, got {r_sb_audit.returncode}: {r_sb_audit.stderr}")
+        sb_rep = json.loads(r_sb_audit.stdout)
+        self.assertEqual(sb_rep["schema_version"], "writseal.style_blend_audit.v1")
+        self.assertIn("distance_to_target_16d", sb_rep)
+        r_br_blend = subprocess.run([str(self.writseal_bin), "brief", "--dir", str(ch_dir), "--blend-preset", "preset_01_lu_xun_x_wang_zengqi", "--scene-mode", "transition", "--json"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False, timeout=30)
+        self.assertEqual(r_br_blend.returncode, 0, f"Installed writseal brief --blend-preset failed: {r_br_blend.stderr}")
+        self.assertIn("style_blend", json.loads(r_br_blend.stdout)["style_lock"])
         venv_root = str(self.venv_dir.resolve())
         r_imp = subprocess.run(
             [
@@ -138,7 +159,7 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
                 "from ai_fixed import llm_client, pipeline, sepia_lint, semantic_v3, narrative_state_v2, style_profile, model_reliability; "
                 "pkg_dir = Path(ai_fixed.__file__).resolve().parent; "
                 "leaked = sorted(p.name for p in pkg_dir.glob('test_*.py')); "
-                "assert not leaked, f'test files leaked into installed package: {leaked}'; "
+                "assert not leaked, f'test files leaked into installed package: {leaked}'; assert not (pkg_dir / 'data' / 'business_calibrator_features.json').exists(), 'CC BY 2.5 training features leaked into MIT wheel'; "
                 f"assert str(Path(ai_fixed.__file__).resolve()).startswith({venv_root!r}), ai_fixed.__file__; "
                 "assert callable(llm_client.validate_url) and callable(semantic_v3.analyze_semantic_v3) "
                 "and callable(narrative_state_v2.analyze_narrative_state_v2)",

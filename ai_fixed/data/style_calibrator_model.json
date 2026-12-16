@@ -1,0 +1,465 @@
+{
+  "schema_version": "writseal.style_calibrator_model.v3",
+  "advisory_only": true,
+  "training_corpus": {
+    "human_base": 25,
+    "human_hard_neg_train": 15,
+    "human_pd_cn_train": 9,
+    "human_business_train": 25,
+    "ai_base": 25,
+    "ai_business_train": 25,
+    "total_train_samples": 124,
+    "dev_guard_ood_55_samples": 55,
+    "zero_touch_new_business_human_holdout": 15,
+    "zero_touch_new_business_ai_holdout": 15
+  },
+  "feature_keys": [
+    "avg_sentence_len",
+    "sentence_length_cv",
+    "dialogue_ratio",
+    "sensory_density",
+    "narrator_explanation_ratio",
+    "short_burst_ratio",
+    "long_sentence_ratio",
+    "emotion_label_per_1k",
+    "colloquial_marker_per_1k",
+    "classical_archaic_per_1k",
+    "exclam_question_per_1k",
+    "metaphor_simile_per_1k",
+    "action_tail_para_ratio",
+    "business_numeric_per_1k",
+    "business_entity_anchor_per_1k",
+    "business_hollow_buzz_per_1k"
+  ],
+  "feature_means": {
+    "avg_sentence_len": 31.079805,
+    "sentence_length_cv": 0.39537,
+    "dialogue_ratio": 0.03001,
+    "sensory_density": 0.667156,
+    "narrator_explanation_ratio": 0.03961,
+    "short_burst_ratio": 0.021465,
+    "long_sentence_ratio": 0.264804,
+    "emotion_label_per_1k": 1.565726,
+    "colloquial_marker_per_1k": 0.307419,
+    "classical_archaic_per_1k": 0.342903,
+    "exclam_question_per_1k": 1.610645,
+    "metaphor_simile_per_1k": 1.604355,
+    "action_tail_para_ratio": 0.872312,
+    "business_numeric_per_1k": 5.10871,
+    "business_entity_anchor_per_1k": 5.980726,
+    "business_hollow_buzz_per_1k": 4.30621
+  },
+  "feature_stds": {
+    "avg_sentence_len": 8.067259,
+    "sentence_length_cv": 0.226917,
+    "dialogue_ratio": 0.086002,
+    "sensory_density": 1.20848,
+    "narrator_explanation_ratio": 0.112103,
+    "short_burst_ratio": 0.100692,
+    "long_sentence_ratio": 0.220859,
+    "emotion_label_per_1k": 4.770053,
+    "colloquial_marker_per_1k": 1.609845,
+    "classical_archaic_per_1k": 1.565255,
+    "exclam_question_per_1k": 4.666053,
+    "metaphor_simile_per_1k": 4.449983,
+    "action_tail_para_ratio": 0.327987,
+    "business_numeric_per_1k": 9.826061,
+    "business_entity_anchor_per_1k": 11.843708,
+    "business_hollow_buzz_per_1k": 12.835992
+  },
+  "weights": {
+    "avg_sentence_len": 0.076515,
+    "sentence_length_cv": -0.339943,
+    "dialogue_ratio": -0.089134,
+    "sensory_density": -0.052995,
+    "narrator_explanation_ratio": 0.162363,
+    "short_burst_ratio": -0.056901,
+    "long_sentence_ratio": 0.033459,
+    "emotion_label_per_1k": 0.15202,
+    "colloquial_marker_per_1k": -0.057839,
+    "classical_archaic_per_1k": -0.060103,
+    "exclam_question_per_1k": -0.095564,
+    "metaphor_simile_per_1k": 0.147256,
+    "action_tail_para_ratio": -0.191907,
+    "business_numeric_per_1k": 0.059907,
+    "business_entity_anchor_per_1k": -0.032608,
+    "business_hollow_buzz_per_1k": 0.167795
+  },
+  "bias": -0.110286,
+  "threshold": 0.57,
+  "domain_thresholds": {
+    "business": 0.58,
+    "webnovel": 0.57,
+    "history_nonfiction": 0.57,
+    "other": 0.57
+  },
+  "threshold_derivation": {
+    "global_threshold": 0.57,
+    "business_threshold": 0.58,
+    "derivation_rule": "round(max(global_th=0.57, min(0.85, (train_oof_biz_human_max + train_oof_biz_ai_median) / 2)), 2) — strictly from stratified 5-fold training OOF",
+    "train_oof_business_human_n": 25,
+    "train_oof_business_human_max": 0.4586,
+    "train_oof_business_ai_n": 25,
+    "train_oof_business_ai_median": 0.7112,
+    "train_oof_business_human_dist": {
+      "min": 0.2098,
+      "p25": 0.3224,
+      "median": 0.3539,
+      "p75": 0.3936,
+      "max": 0.4586,
+      "mean": 0.3516
+    },
+    "train_oof_business_ai_dist": {
+      "min": 0.4866,
+      "p25": 0.6492,
+      "median": 0.7112,
+      "p75": 0.7577,
+      "max": 0.7889,
+      "mean": 0.6979
+    }
+  },
+  "pd_chinese_16d_baselines": {
+    "鲁迅": {
+      "avg_sentence_len": 28.4688,
+      "sentence_length_cv": 0.7395,
+      "dialogue_ratio": 0.0066,
+      "sensory_density": 0.3293,
+      "narrator_explanation_ratio": 0.0,
+      "lexical_diversity": 0.7506,
+      "short_burst_ratio": 0.0938,
+      "long_sentence_ratio": 0.2188,
+      "causal_connector_per_1k": 2.2,
+      "emotion_label_per_1k": 0.0,
+      "colloquial_marker_per_1k": 0.0,
+      "material_color_anchor_per_1k": 1.1,
+      "classical_archaic_per_1k": 0.0,
+      "exclam_question_per_1k": 2.2,
+      "metaphor_simile_per_1k": 0.0,
+      "action_tail_para_ratio": 1.0,
+      "business_numeric_per_1k": 0.0,
+      "business_entity_anchor_per_1k": 0.0,
+      "business_hollow_buzz_per_1k": 0.0
+    },
+    "曹雪芹": {
+      "avg_sentence_len": 29.8,
+      "sentence_length_cv": 0.8138,
+      "dialogue_ratio": 0.2271,
+      "sensory_density": 0.0,
+      "narrator_explanation_ratio": 0.0,
+      "lexical_diversity": 0.7556,
+      "short_burst_ratio": 0.0,
+      "long_sentence_ratio": 0.1667,
+      "causal_connector_per_1k": 0.0,
+      "emotion_label_per_1k": 0.0,
+      "colloquial_marker_per_1k": 0.0,
+      "material_color_anchor_per_1k": 2.24,
+      "classical_archaic_per_1k": 4.47,
+      "exclam_question_per_1k": 4.47,
+      "metaphor_simile_per_1k": 0.0,
+      "action_tail_para_ratio": 1.0,
+      "business_numeric_per_1k": 0.0,
+      "business_entity_anchor_per_1k": 0.0,
+      "business_hollow_buzz_per_1k": 0.0
+    },
+    "萧红": {
+      "avg_sentence_len": 29.1613,
+      "sentence_length_cv": 0.7696,
+      "dialogue_ratio": 0.0221,
+      "sensory_density": 0.4425,
+      "narrator_explanation_ratio": 0.0,
+      "lexical_diversity": 0.6982,
+      "short_burst_ratio": 0.0,
+      "long_sentence_ratio": 0.3226,
+      "causal_connector_per_1k": 1.11,
+      "emotion_label_per_1k": 0.0,
+      "colloquial_marker_per_1k": 3.32,
+      "material_color_anchor_per_1k": 0.0,
+      "classical_archaic_per_1k": 0.0,
+      "exclam_question_per_1k": 2.21,
+      "metaphor_simile_per_1k": 2.21,
+      "action_tail_para_ratio": 1.0,
+      "business_numeric_per_1k": 0.0,
+      "business_entity_anchor_per_1k": 1.11,
+      "business_hollow_buzz_per_1k": 0.0
+    }
+  },
+  "cv_5fold": {
+    "n": 124,
+    "tp": 33,
+    "fp": 0,
+    "tn": 74,
+    "fn": 17,
+    "accuracy": 0.8629,
+    "precision": 1.0,
+    "recall": 0.66,
+    "f1": 0.7952,
+    "human_fpr": 0.0,
+    "blindtest_ai_oof_recall": 0.4,
+    "blindtest_ai_oof_hits": "10/25",
+    "business_ai_oof_recall": 0.92,
+    "business_ai_oof_hits": "23/25"
+  },
+  "new_business_holdout_eval": {
+    "zero_touch_test": true,
+    "split_role": "zero_touch_validation",
+    "uses_live_domain_classifier": false,
+    "domain_check_source": "precomputed_from_live_classifier",
+    "sample_size_caveat": "Small holdout (n=15 human from zh.wikinews.org, not business fiction; 95% CI upper bound 20.4%)",
+    "source": "benchmarks/data/business_calibrator_features.json (CC BY 2.5 zh.wikinews.org human + disjoint synthetic AI)",
+    "human_holdout": {
+      "n": 15,
+      "tn": 15,
+      "fp": 0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.7961,
+        1.0
+      ],
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.2039
+      ],
+      "predicted_domains": {
+        "business": 14,
+        "other": 1
+      },
+      "domain_fallback_count": 1,
+      "score_dist": {
+        "min": 0.214,
+        "p25": 0.3105,
+        "median": 0.3469,
+        "p75": 0.3692,
+        "max": 0.4321,
+        "mean": 0.3448
+      }
+    },
+    "ai_holdout": {
+      "n": 15,
+      "tp": 15,
+      "fn": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7961,
+        1.0
+      ],
+      "predicted_domains": {
+        "business": 15
+      },
+      "domain_fallback_count": 0,
+      "score_dist": {
+        "min": 0.5815,
+        "p25": 0.6263,
+        "median": 0.646,
+        "p75": 0.6974,
+        "max": 0.7484,
+        "mean": 0.6604
+      }
+    },
+    "n": 15,
+    "tn": 15,
+    "fp": 0,
+    "fpr": 0.0,
+    "fpr_ci95": [
+      0.0,
+      0.2039
+    ],
+    "ai_recall": 1.0,
+    "ai_recall_ci95": [
+      0.7961,
+      1.0
+    ]
+  },
+  "ood_human_guard_eval": {
+    "zero_touch_test": false,
+    "split_role": "touched_dev_guard",
+    "touched_reason": "Used for L2 hyperparameter selection (rejected l2=0.10 at 6/55 FPR, retained l2=0.60 at 0/55); downgraded from zero_touch to touched dev guard.",
+    "total_human_samples": 55,
+    "total_fp": 0,
+    "overall_accuracy": 1.0,
+    "overall_accuracy_ci95": [
+      0.9347,
+      1.0
+    ],
+    "overall_human_fpr": 0.0,
+    "overall_human_fpr_ci95": [
+      0.0,
+      0.0653
+    ],
+    "overall_score_dist": {
+      "min": 0.1442,
+      "p25": 0.2257,
+      "median": 0.4323,
+      "p75": 0.4739,
+      "max": 0.571,
+      "mean": 0.3731
+    },
+    "by_domain": {
+      "hemingway_minimalist_holdout": {
+        "n": 5,
+        "tn": 5,
+        "fp": 0,
+        "accuracy": 1.0,
+        "accuracy_ci95": [
+          0.5655,
+          1.0
+        ],
+        "fpr": 0.0,
+        "fpr_ci95": [
+          0.0,
+          0.4345
+        ],
+        "predicted_domains": {
+          "other": 5
+        },
+        "domain_fallback_count": 0,
+        "score_dist": {
+          "min": 0.364,
+          "p25": 0.4323,
+          "median": 0.4368,
+          "p75": 0.4526,
+          "max": 0.4766,
+          "mean": 0.4325
+        }
+      },
+      "wuxia_holdout": {
+        "n": 5,
+        "tn": 5,
+        "fp": 0,
+        "accuracy": 1.0,
+        "accuracy_ci95": [
+          0.5655,
+          1.0
+        ],
+        "fpr": 0.0,
+        "fpr_ci95": [
+          0.0,
+          0.4345
+        ],
+        "predicted_domains": {
+          "other": 5
+        },
+        "domain_fallback_count": 0,
+        "score_dist": {
+          "min": 0.3364,
+          "p25": 0.3613,
+          "median": 0.4177,
+          "p75": 0.4379,
+          "max": 0.4544,
+          "mean": 0.4015
+        }
+      },
+      "objective_scene_holdout": {
+        "n": 5,
+        "tn": 5,
+        "fp": 0,
+        "accuracy": 1.0,
+        "accuracy_ci95": [
+          0.5655,
+          1.0
+        ],
+        "fpr": 0.0,
+        "fpr_ci95": [
+          0.0,
+          0.4345
+        ],
+        "predicted_domains": {
+          "other": 5
+        },
+        "domain_fallback_count": 1,
+        "score_dist": {
+          "min": 0.4473,
+          "p25": 0.4497,
+          "median": 0.4589,
+          "p75": 0.4618,
+          "max": 0.4704,
+          "mean": 0.4576
+        }
+      },
+      "guard_webnovel": {
+        "n": 10,
+        "tn": 10,
+        "fp": 0,
+        "accuracy": 1.0,
+        "accuracy_ci95": [
+          0.7225,
+          1.0
+        ],
+        "fpr": 0.0,
+        "fpr_ci95": [
+          0.0,
+          0.2775
+        ],
+        "predicted_domains": {
+          "other": 9,
+          "business": 1
+        },
+        "domain_fallback_count": 0,
+        "score_dist": {
+          "min": 0.4264,
+          "p25": 0.4444,
+          "median": 0.4739,
+          "p75": 0.4915,
+          "max": 0.5691,
+          "mean": 0.4755
+        }
+      },
+      "human_chapters_20": {
+        "n": 20,
+        "tn": 20,
+        "fp": 0,
+        "accuracy": 1.0,
+        "accuracy_ci95": [
+          0.8389,
+          1.0
+        ],
+        "fpr": 0.0,
+        "fpr_ci95": [
+          0.0,
+          0.1611
+        ],
+        "predicted_domains": {
+          "other": 20
+        },
+        "domain_fallback_count": 5,
+        "score_dist": {
+          "min": 0.1442,
+          "p25": 0.1731,
+          "median": 0.1975,
+          "p75": 0.229,
+          "max": 0.3161,
+          "mean": 0.2079
+        }
+      },
+      "guard_business": {
+        "n": 10,
+        "tn": 10,
+        "fp": 0,
+        "accuracy": 1.0,
+        "accuracy_ci95": [
+          0.7225,
+          1.0
+        ],
+        "fpr": 0.0,
+        "fpr_ci95": [
+          0.0,
+          0.2775
+        ],
+        "predicted_domains": {
+          "business": 6,
+          "other": 4
+        },
+        "domain_fallback_count": 3,
+        "score_dist": {
+          "min": 0.4318,
+          "p25": 0.4893,
+          "median": 0.5128,
+          "p75": 0.559,
+          "max": 0.571,
+          "mean": 0.5149
+        }
+      }
+    }
+  },
+  "model_sha256_16": "2a1da1c264b21907"
+}

@@ -20,12 +20,14 @@ if __package__:
     from . import novel_memory
     from . import review_ledger
     from . import sepia_lint
+    from . import structure_probe
     from .config_loader import ConfigValidationError, get_package_version
 else:
     import llm_client  # type: ignore
     import novel_memory  # type: ignore
     import review_ledger  # type: ignore
     import sepia_lint  # type: ignore
+    import structure_probe  # type: ignore
     from config_loader import ConfigValidationError, get_package_version  # type: ignore
 
 APP_VERSION: str = f"v{get_package_version()}"
@@ -74,6 +76,13 @@ OUTPUT_SCHEMA_HINT = (
     '"protagonist_cost" | "antagonist_flat" | "intrusive_narration" | '
     '"brand_or_motif_stacking" | "continuity_ledger_conflict", '
     '"quote": "原样摘抄8-80字原文连续片段（建议15-30字）", "diagnosis": "一句话硬伤诊断", "fix": "局部修改方向"}]}'
+)
+
+OUTPUT_SCHEMA_WITH_RUBRIC_HINT = (
+    OUTPUT_SCHEMA_HINT[:-1]
+    + ', "structural_scores": {"theme_explicit_1_5": 1, "ending_tidy_1_5": 1, '
+    + '"moral_ambiguity_1_5": 1, "externalized_char_1_5": 1, '
+    + '"recontext_depth_1_5": 1, "world_situated_1_5": 1}}'
 )
 
 CARD09_CALIBRATED_RULES = """1. 【protagonist_cost / 主角代价缺失（过渡章豁免）】：非过渡章若主角全能顺风、拒资或冲突后当场天降补偿/大单且无真实代价则报出；若本章属日常过渡、铺垫或信息收集章，禁止强行制造假冲突。
@@ -184,6 +193,18 @@ def _validate_eval_schema(parsed: Any) -> Tuple[str, bool, List[Any], str]:
     return raw_verdict.strip().upper(), raw_trans, raw_findings, summary
 
 
+def _extract_structural_scores(parsed: Dict[str, Any]) -> Dict[str, int]:
+    """Extract optional 1-5 StoryScope structural scores from an evaluator JSON object."""
+    raw = parsed.get("structural_scores")
+    src = raw if isinstance(raw, dict) else parsed
+    out: Dict[str, int] = {}
+    for field in structure_probe.STRUCTURAL_RUBRIC_FIELDS:
+        val = src.get(field)
+        if isinstance(val, int) and not isinstance(val, bool) and 1 <= val <= 5:
+            out[field] = val
+    return out
+
+
 def _load_memory_issues(memory_path: Optional[str]) -> List[Dict[str, Any]]:
     if not memory_path:
         return []
@@ -200,6 +221,7 @@ def build_review_prompt(
     text: str,
     preflight: Dict[str, Any],
     style_guidance: Optional[Dict[str, Any]] = None,
+    include_structural_rubric: bool = False,
 ) -> str:
     """Build a stateless zero-context review prompt incorporating deterministic preflight."""
     lines = [
@@ -222,8 +244,11 @@ def build_review_prompt(
     state_adv = _safe_str(preflight.get("narrative_state_advisories"))
     if state_adv:
         lines.append(f"【本地跨章叙事状态与潜在矛盾提示（仅供参考，需结合正文核实）】：\n{state_adv}")
+    schema_hint = OUTPUT_SCHEMA_WITH_RUBRIC_HINT if include_structural_rubric else OUTPUT_SCHEMA_HINT
+    if include_structural_rubric:
+        lines.append(structure_probe.STRUCTURAL_RUBRIC_PROMPT)
     lines.extend([
-        f"请严格只输出一段合法 JSON（不要 Markdown 代码块或多余文字），字段格式：{OUTPUT_SCHEMA_HINT}",
+        f"请严格只输出一段合法 JSON（不要 Markdown 代码块或多余文字），字段格式：{schema_hint}",
         "注意：quote 字段必须原样摘抄正文中的连续片段（8-80字，建议15-30字；短对白可整行原样摘抄），未在原文出现的引文会被系统直接丢弃。",
         "【正文】：",
         text.strip(),
@@ -282,6 +307,7 @@ def evaluate_manuscript(
     base_url: Optional[str] = None,
     config: Optional[Any] = None,
     allow_proxy: bool = False,
+    include_structural_rubric: bool = False,
 ) -> Dict[str, Any]:
     """Run deterministic preflight + optional stateless live structural evaluation."""
     cfg = config if config is not None else sepia_lint.load_runtime_config(config_override)
@@ -294,7 +320,7 @@ def evaluate_manuscript(
         "advisory": advisory,
         "memory_issues": memory_issues,
     }
-    review_prompt = build_review_prompt(text, preflight, style_guidance=style_guidance)
+    review_prompt = build_review_prompt(text, preflight, style_guidance=style_guidance, include_structural_rubric=include_structural_rubric)
 
     if dry_run or not provider:
         return {
@@ -303,7 +329,7 @@ def evaluate_manuscript(
             "source": source_label,
             "deterministic_preflight": preflight,
             **({"style_guidance": style_guidance} if style_guidance is not None else {}),
-            "schema": OUTPUT_SCHEMA_HINT,
+            "schema": OUTPUT_SCHEMA_WITH_RUBRIC_HINT if include_structural_rubric else OUTPUT_SCHEMA_HINT,
             "review_prompt": review_prompt,
         }
 
@@ -343,6 +369,7 @@ def evaluate_manuscript(
         "truncated_count": truncated_count,
         "hallucinated_dropped": dropped,
         "deterministic_preflight": preflight,
+        **({"structural_scores": _extract_structural_scores(parsed)} if include_structural_rubric else {}),
         **({"style_guidance": style_guidance} if style_guidance is not None else {}),
     }
 
@@ -378,6 +405,7 @@ def evaluate_multi_provider(
     base_url: Optional[str] = None,
     config: Optional[Any] = None,
     allow_proxy: bool = False,
+    include_structural_rubric: bool = False,
 ) -> Dict[str, Any]:
     """Run optional multi-provider review with deterministic verbatim quote verification & disagreement report."""
     if __package__:
@@ -398,7 +426,9 @@ def evaluate_multi_provider(
         "advisory": advisory,
         "memory_issues": memory_issues,
     }
-    review_prompt = build_review_prompt(text, preflight, style_guidance=style_guidance)
+    review_prompt = build_review_prompt(
+        text, preflight, style_guidance=style_guidance, include_structural_rubric=include_structural_rubric
+    )
 
     core_anchors = [str(h.get("matched", "")).strip() for h in hits if len(str(h.get("matched", "")).strip()) >= 4]
     mem_anchors = [str(m.get("detail", "")).strip() for m in memory_issues if len(str(m.get("detail", "")).strip()) >= 4]
@@ -430,6 +460,7 @@ def evaluate_multi_provider(
                 "verdict": raw_verdict,
                 "summary": summary,
                 "findings": enriched,
+                **({"structural_scores": _extract_structural_scores(parsed)} if include_structural_rubric else {}),
             })
         except Exception as exc:
             model_results.append({
@@ -513,6 +544,7 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
                 base_url=getattr(args, "base_url", None),
                 config=getattr(args, "_runtime_config", None),
                 allow_proxy=bool(getattr(args, "allow_proxy", False)),
+                include_structural_rubric=bool(getattr(args, "structural_rubric", False)),
             )
         else:
             result = evaluate_manuscript(
@@ -527,6 +559,7 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
                 base_url=getattr(args, "base_url", None),
                 config=getattr(args, "_runtime_config", None),
                 allow_proxy=bool(getattr(args, "allow_proxy", False)),
+                include_structural_rubric=bool(getattr(args, "structural_rubric", False)),
             )
             if parsed_multi:
                 result["providers"] = [f"{p}:{m}" for p, m in parsed_multi]
@@ -593,6 +626,7 @@ def register_evaluate_subparser(sub: Any, handler: Any) -> None:
     p_ev.add_argument("--memory", help="Optional path to novel-memory JSON for ledger context.")
     p_ev.add_argument("--style", help="Optional style track or author name (subtraction|structural|<author>).")
     p_ev.add_argument("--dry-run", action="store_true", help="Offline mode: emit zero-context review bundle without calling any API.")
+    p_ev.add_argument("--structural-rubric", action="store_true", help="Append optional StoryScope 6-dimension structural rubric (1-5) to review prompt.")
     p_ev.add_argument("--provider", choices=["openai", "anthropic", "gemini"], help="Optional BYOK LLM provider for stateless live evaluation (single-model default).")
     p_ev.add_argument("--providers", help="Optional comma-separated provider:model list for multi-model evidence-aggregated review (e.g. openai:gpt-4o,anthropic:claude-3-5-sonnet,gemini:gemini-2.5-pro).")
     p_ev.add_argument("--model", help="Model name when using --provider.")
