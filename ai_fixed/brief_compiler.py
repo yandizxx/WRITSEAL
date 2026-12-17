@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WRITSEAL Pre-Write Context Compiler (`writseal brief`, v3.3.0).
+"""WRITSEAL Pre-Write Context Compiler (`writseal brief`, v3.3.2).
 
 Pure Python >= 3.10 standard library, zero external dependencies, 100% local & offline.
 Compiles a deterministic, zero-future-leakage pre-write context brief for Chapter N

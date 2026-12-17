@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WRITSEAL Layer 4 Deterministic Structural Proxy Probe (v3.3.0, advisory-only).
+"""WRITSEAL Layer 4 Deterministic Structural Proxy Probe (v3.3.2, advisory-only).
 
 Zero external dependencies, pure Python >= 3.10 standard library.
 Provides strictly non-blocking structural proxy evidence inspired by:

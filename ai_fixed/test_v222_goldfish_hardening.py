@@ -541,7 +541,10 @@ class TestV2221OptionAHardening(unittest.TestCase):
             real_sub.mkdir()
             (real_sub / "ch01.txt").write_text("第一章正文", encoding="utf-8")
             link_sub = root / "link_sub"
-            link_sub.symlink_to(real_sub, target_is_directory=True)
+            try:
+                link_sub.symlink_to(real_sub, target_is_directory=True)
+            except OSError as exc:
+                self.skipTest(f"symlink unsupported: {exc}")
             # Lexical `..` through a symlinked parent must be rejected BEFORE collapsing `..`
             bypass = link_sub / ".." / "real_sub" / "ch01.txt"
             with self.assertRaises(ValueError):
@@ -749,7 +752,7 @@ class TestV2250Batch1CommercialGapAuthors(unittest.TestCase):
             ("老舍", "in_copyright", "technique_only"),
             ("爱伦·坡", "public_domain", "pd_original"),
             ("阿加莎·克里斯蒂", "in_copyright", "technique_only"),
-            ("太宰治", "public_domain", "pd_original"),
+            ("太宰治", "public_domain", "technique_only"),
         ]:
             self.assertIn(nm, cfg["author_profiles"])
             self.assertEqual(cfg["author_metadata"][nm]["copyright_status"], expected_cp)
@@ -834,6 +837,8 @@ class TestV2270Batch3AndRoutingCalibration(unittest.TestCase):
         self.assertEqual(rep["author_count"], 36)
         self.assertEqual(rep["public_domain_count"], 19)
         self.assertEqual(rep["in_copyright_count"], 17)
+        self.assertEqual(rep["shipped_pd_corpus_count"], 17)
+        self.assertEqual(rep["technique_only_count"], 19)
 
     def test_routing_calibration_fixes_all_three_overlaps(self) -> None:
         from ai_fixed import outline_recommender

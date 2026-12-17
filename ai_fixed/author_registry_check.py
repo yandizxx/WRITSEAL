@@ -142,6 +142,8 @@ def run_author_check(
 
     pd_count = sum(1 for a in authors if (meta_map.get(a) or {}).get("copyright_status") == "public_domain")
     cp_count = sum(1 for a in authors if (meta_map.get(a) or {}).get("copyright_status") == "in_copyright")
+    shipped_pd_corpus_count = sum(1 for a in authors if (meta_map.get(a) or {}).get("corpus_mode") == "pd_original")
+    technique_only_count = sum(1 for a in authors if (meta_map.get(a) or {}).get("corpus_mode") == "technique_only")
     return {
         "schema_version": "1.0",
         "version": config_loader.get_package_version(),
@@ -149,6 +151,8 @@ def run_author_check(
         "author_count": len(authors),
         "public_domain_count": pd_count,
         "in_copyright_count": cp_count,
+        "shipped_pd_corpus_count": shipped_pd_corpus_count,
+        "technique_only_count": technique_only_count,
         "error_count": len(errors),
         "errors": errors,
     }
@@ -163,7 +167,8 @@ def cmd_author_check(args: argparse.Namespace) -> int:
         status = "OK" if rep["ok"] else "FAILED"
         print(
             f"AUTHOR REGISTRY CHECK {status} (v{rep['version']}): "
-            f"authors={rep['author_count']} (pd={rep['public_domain_count']}, "
+            f"authors={rep['author_count']} (pd_corpus={rep['shipped_pd_corpus_count']}, "
+            f"technique_only={rep['technique_only_count']}; raw_pd={rep['public_domain_count']}, "
             f"in_copyright={rep['in_copyright_count']}) | errors={rep['error_count']}"
         )
         for err in rep["errors"]:

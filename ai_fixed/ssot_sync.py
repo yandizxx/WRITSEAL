@@ -354,7 +354,7 @@ def sync_repo(repo_root: str) -> Dict[str, Any]:
     bl_path = root / "BASELINE.txt"
     expected_bl = render_baseline(metrics)
     if not bl_path.is_file() or bl_path.read_text(encoding="utf-8") != expected_bl:
-        bl_path.write_text(expected_bl, encoding="utf-8")
+        bl_path.write_text(expected_bl, encoding="utf-8", newline="\n")
         updated.append("BASELINE.txt")
 
     rm_path = root / "README.md"
@@ -362,7 +362,7 @@ def sync_repo(repo_root: str) -> Dict[str, Any]:
         cur_rm = rm_path.read_text(encoding="utf-8")
         new_rm = render_readme(cur_rm, metrics)
         if new_rm != cur_rm:
-            rm_path.write_text(new_rm, encoding="utf-8")
+            rm_path.write_text(new_rm, encoding="utf-8", newline="\n")
             updated.append("README.md")
 
     compat_path = root / "COMPATIBILITY.md"
@@ -370,7 +370,7 @@ def sync_repo(repo_root: str) -> Dict[str, Any]:
         cur_compat = compat_path.read_text(encoding="utf-8")
         new_compat = render_compatibility(cur_compat, metrics)
         if new_compat != cur_compat:
-            compat_path.write_text(new_compat, encoding="utf-8")
+            compat_path.write_text(new_compat, encoding="utf-8", newline="\n")
             updated.append("COMPATIBILITY.md")
 
     return {"ok": True, "updated": updated, "metrics": metrics}

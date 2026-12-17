@@ -1793,9 +1793,13 @@ class TestSkillsAndABFramework(unittest.TestCase):
 
             # 8. Symlink cache path rejected
             sym_cache = os.path.join(td, "sym_cache.json")
-            os.symlink(cache_file, sym_cache)
-            with self.assertRaises(ValueError):
-                semantic_memory.build_semantic_memory(ch_dir, cache_path=sym_cache)
+            try:
+                os.symlink(cache_file, sym_cache)
+            except OSError:
+                pass
+            else:
+                with self.assertRaises(ValueError):
+                    semantic_memory.build_semantic_memory(ch_dir, cache_path=sym_cache)
 
             # 9. CLI smoke + empty dir exits 2 with no traceback
             empty_dir = os.path.join(td, "empty")

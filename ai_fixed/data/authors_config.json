@@ -2421,7 +2421,7 @@
       "card_file": "01-小白复制即用指令卡/07-二十位大师文风切换卡.md",
       "copyright_status": "public_domain",
       "origin_lang": "de",
-      "corpus_mode": "pd_original"
+      "corpus_mode": "technique_only"
     },
     "博尔赫斯": {
       "skill_dir": "sepia-borges",
@@ -2540,7 +2540,7 @@
       "card_file": "01-小白复制即用指令卡/新增11位大师单人指令卡/26_osamu_dazai_太宰治指令卡.md",
       "copyright_status": "public_domain",
       "origin_lang": "ja",
-      "corpus_mode": "pd_original"
+      "corpus_mode": "technique_only"
     },
     "芥川龙之介": {
       "skill_dir": "sepia-ryunosuke-akutagawa",

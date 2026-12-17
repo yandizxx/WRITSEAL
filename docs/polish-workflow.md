@@ -1,16 +1,16 @@
-# 文章润色优化方案：六步闭环工作流（v8.2.6）
+# 文章润色优化方案：六步闭环工作流（v3.3.2）
 
 > **核心发现（为何「只写作家名」会塌成换词）**：外部单模型裸跑实测显示，**减法型**作家（靠删词、短句、零形容词建立文风，如海明威、加缪）在只给作家名时风格衰减最小；而**结构型**作家（靠视角推进、多线织体、对话潜台词与社会礼仪反讽成立，如夏洛蒂·勃朗特、托尔斯泰、简·奥斯汀）如果只给名字不附结构指纹，模型会迅速塌缩成「保留原 AI 骨架 + 表面换几个词」。
 
-本方案把全仓 CLI 工具串成一条**陌生人复制命令即可跑通的六步闭环**，也可直接用一条龙命令 `python3 -B ai_fixed/sepia_lint.py polish --file draft.txt` 一次性输出前四步所需全部材料。
+本方案把全仓 CLI 工具串成一条**陌生人复制命令即可跑通的六步闭环**，也可直接用一条龙命令 `sepia-lint polish --file draft.txt` 一次性输出前四步所需全部材料。
 
 ## 一、六步润色闭环（每步附验证点）
 
 ### 第 1 步：检测定位（抓病灶，不靠感觉）
 
 ```bash
-python3 -B ai_fixed/sepia_lint.py score --file draft.txt
-python3 -B ai_fixed/sepia_lint.py scan --file draft.txt
+sepia-lint score --file draft.txt
+sepia-lint scan --file draft.txt
 ```
 
 - **验证点**：拿到原稿 **AI 味总分**（0–100，越低越干净）、**逐条命中套话/情绪标签/鸡汤结语清单**，以及四维短板（语言 / 人物 / 情节 / 叙事）。
@@ -19,9 +19,9 @@ python3 -B ai_fixed/sepia_lint.py scan --file draft.txt
 ### 第 2 步：大纲/正文选配方（锁定「骨 + 肉 + 味」）
 
 ```bash
-python3 -B ai_fixed/sepia_lint.py outline --file draft.txt
+sepia-lint outline --file draft.txt
 # 或直接一条龙输出检测 + 配方 + 可复制指令：
-python3 -B ai_fixed/sepia_lint.py polish --file draft.txt
+sepia-lint polish --file draft.txt
 ```
 
 - **验证点**：拿到**主推 1 组合（骨 + 肉 + 味）**、**风格豁免与底线仲裁说明**，确认无三冷/三暖/三浓烈同象限堆叠。
@@ -45,7 +45,7 @@ python3 -B ai_fixed/sepia_lint.py polish --file draft.txt
 ### 第 5 步：复测对比（定位器辅助验证，不追低分）
 
 ```bash
-python3 -B ai_fixed/sepia_lint.py compare --before draft.txt --after polished.txt
+sepia-lint compare --before draft.txt --after polished.txt
 ```
 
 - **验证点**：改写后 `scan` 套话/句式命中清零且未触发返工红线（参考分仅作辅助，不追 `< 10` 刷分）；若有剩余命中，按行号定位返工第 4 步，最终以真人通读为准。
@@ -57,13 +57,13 @@ python3 -B ai_fixed/sepia_lint.py compare --before draft.txt --after polished.tx
 1. **句法层**：检查是否过度依赖「因为…所以…」「虽然…但是…」等显性逻辑连接词（≥800 字长篇参考）。
 2. **韵律语体层**：检查是否存在公文/论文抽象词与口语割裂混用。
 3. **词汇统计层**：检查是否存在极端生僻词/伪古风堆砌或高频 AI 修饰副词（微微/轻轻/仿佛/格外）。
-4. **叙事结构层**：检查是否残留主题解释句（「原来成长就是…」「这就是人生」）。**底线层全员 0 豁免**；风格层合法豁免以 `SELECTION.md` 20 位豁免表为准。
+4. **叙事结构层**：检查是否残留主题解释句（「原来成长就是…」「这就是人生」）。**底线层全员 0 豁免**；风格层合法豁免以 `SELECTION.md` 36 位豁免表为准。
 
 - **验证点**：四层终检无底线违规，且经人工通读确认符合预期风格（启发式分数仅作下限门禁，不替代人工阅读）。
 
 ---
 
-## 二、20 位作家类型分级与 DeepSeek 裸跑参考表
+## 二、36 位作家类型分级与 DeepSeek 裸跑参考表
 
 > **严格统计口径声明（非客观基准）**：下表中标注数值的条目来自 **单模型（DeepSeek）20 位作家裸跑（仅给作家名、未附完整结构指纹）的外部人工主观分（记录日期：2026-12，单次短样本范围）**。该表**仅用于说明「减法型 vs 结构型」在裸跑下的风格衰减规律，属于主观分/单模型/限定样本观察，绝非客观基准，也不代表跨模型或全域表现**；其余未给出精确分数的作家诚实标注 `未提供（按文风机制归类）`，不编造任何数字。
 
@@ -74,11 +74,11 @@ python3 -B ai_fixed/sepia_lint.py compare --before draft.txt --after polished.tx
 | **简·奥斯汀** | 结构型 | 衰减大（裸跑易丢反讽与客厅站位） | **55** *(主观分)* | **必带完整指纹** | `03-进阶Skills完整版/sepia-austen/SKILL.md` |
 | **托尔斯泰** | 结构型 | 衰减极大（裸跑塌成平淡概括） | **48** *(主观分)* | **必带完整指纹** | `03-进阶Skills完整版/sepia-tolstoy/SKILL.md` |
 | **夏洛蒂·勃朗特** | 结构型 | 衰减最大（只给名字塌成换词） | **45** *(主观分)* | **必带完整指纹** | `03-进阶Skills完整版/sepia-charlotte-bronte/SKILL.md` |
-| 鲁迅 | 语感意象型 | 易滑向伪民国口号，需守杂文冷峭 | 未提供 *(按机制归类)* | 中度（带节奏+禁区） | `03-进阶Skills完整版/sepia-luxun/SKILL.md` |
+| 鲁迅 | 语感意象型 | 易滑向伪民国口号，需守杂文冷峭 | 未提供 *(按机制归类)* | 中度（带节奏+禁区） | `03-进阶Skills完整版/sepia-lu-xun/SKILL.md` |
 | 沈从文 | 语感意象型 | 易与汪曾祺串味，需守山水远景 | 未提供 *(按机制归类)* | 中度（带防串味表） | `03-进阶Skills完整版/sepia-shen-congwen/SKILL.md` |
 | 汪曾祺 | 语感意象型 | 易写油腻，需守短句平视与吃食闲笔 | 未提供 *(按机制归类)* | 中度（带防串味表） | `03-进阶Skills完整版/sepia-wang-zengqi/SKILL.md` |
 | 契诃夫 | 语感意象型 | 易与加缪串味，需守温和怜悯与生活继续 | 未提供 *(按机制归类)* | 中度（带防串味表） | `03-进阶Skills完整版/sepia-chekhov/SKILL.md` |
-| 王尔德 | 语感意象型 | 裸跑易警句超标（触发 `aphorism_cap`） | 未提供 *(按机制归类)* | 中度（带警句上限） | `03-进阶Skills完整版/sepia-wilde/SKILL.md` |
+| 王尔德 | 语感意象型 | 裸跑易警句超标（触发 `aphorism_cap`） | 未提供 *(按机制归类)* | 中度（带警句上限） | `03-进阶Skills完整版/sepia-oscar-wilde/SKILL.md` |
 | 欧·亨利 | 语感意象型 | 裸跑易变生硬反转，需守前文小物埋线 | 未提供 *(按机制归类)* | 中度（带反转结构） | `03-进阶Skills完整版/sepia-o-henry/SKILL.md` |
 | 马克·吐温 | 语感意象型 | 裸跑易丢少年视角装傻反讽 | 未提供 *(按机制归类)* | 中度（带口语视角） | `03-进阶Skills完整版/sepia-mark-twain/SKILL.md` |
 | 艾米莉·勃朗特 | 语感意象型 | 裸跑易变狗血咆哮，需守荒原冷酷叙事框 | 未提供 *(按机制归类)* | 中度（带双层叙事） | `03-进阶Skills完整版/sepia-emily-bronte/SKILL.md` |
@@ -87,15 +87,31 @@ python3 -B ai_fixed/sepia_lint.py compare --before draft.txt --after polished.tx
 | 陀思妥耶夫斯基 | 结构型 | 裸跑易塌成咆哮体（触发 `style_caricature`） | 未提供 *(按机制归类)* | **必带完整指纹** | `03-进阶Skills完整版/sepia-dostoevsky/SKILL.md` |
 | 卡夫卡 | 结构型 | 裸跑易变廉价悬疑，丢荒诞官僚程序感 | 未提供 *(按机制归类)* | **必带完整指纹** | `03-进阶Skills完整版/sepia-kafka/SKILL.md` |
 | 博尔赫斯 | 结构型 | 裸跑易堆生僻词，丢考据镜像嵌套结构 | 未提供 *(按机制归类)* | **必带完整指纹** | `03-进阶Skills完整版/sepia-borges/SKILL.md` |
-| 金庸 | 结构型 | 裸跑易堆武侠皮肤词（触发 `style_caricature`） | 未提供 *(按机制归类)* | **必带完整指纹** | `03-进阶Skills完整版/sepia-jinyong/SKILL.md` |
+| 金庸 | 结构型 | 裸跑易堆武侠皮肤词（触发 `style_caricature`） | 未提供 *(按机制归类)* | **必带完整指纹** | `03-进阶Skills完整版/sepia-jin-yong/SKILL.md` |
 | 阿西莫夫 | 结构型 | 裸跑易变说明书，丢对话推演与逻辑反转 | 未提供 *(按机制归类)* | **必带完整指纹** | `03-进阶Skills完整版/sepia-asimov/SKILL.md` |
+| 曹雪芹 | 结构型 | 裸跑易丢章回世情网与草蛇灰线伏笔 | 未提供 *(按机制归类)* | **必带完整指纹** | `03-进阶Skills完整版/sepia-cao-xueqin/SKILL.md` |
+| 萧红 | 语感意象型 | 裸跑易变矫情散文，需守冷暖对照与孩童白描 | 未提供 *(按机制归类)* | 中度（带物候节奏） | `03-进阶Skills完整版/sepia-xiao-hong/SKILL.md` |
+| 张爱玲 | 语感意象型 | 裸跑易滑向甜宠套话，需守苍凉物象与算计感 | 未提供 *(按机制归类)* | 中度（带禁区） | `03-进阶Skills完整版/sepia-eileen-chang/SKILL.md` |
+| 老舍 | 语感意象型 | 裸跑易丢京味短促节奏与冷幽默 | 未提供 *(按机制归类)* | 中度（带口语节律） | `03-进阶Skills完整版/sepia-lao-she/SKILL.md` |
+| 爱伦·坡 | 结构型 | 裸跑易变普通鬼故事，需守幽闭心理递归 | 未提供 *(按机制归类)* | **必带完整指纹** | `03-进阶Skills完整版/sepia-edgar-allan-poe/SKILL.md` |
+| 阿加莎·克里斯蒂 | 结构型 | 裸跑易漏公平线索与红鲱鱼结构 | 未提供 *(按机制归类)* | **必带完整指纹** | `03-进阶Skills完整版/sepia-agatha-christie/SKILL.md` |
+| 太宰治 | 语感意象型 | 裸跑易变廉价丧文案，需守卑微戏谑反差 | 未提供 *(按机制归类)* | 中度（带防标签守卫） | `03-进阶Skills完整版/sepia-osamu-dazai/SKILL.md` |
+| 芥川龙之介 | 结构型 | 裸跑易丢罗生门多视角拆台与冷峭寓言感 | 未提供 *(按机制归类)* | **必带完整指纹** | `03-进阶Skills完整版/sepia-ryunosuke-akutagawa/SKILL.md` |
+| 雷蒙德·钱德勒 | 语感意象型 | 裸跑易与海明威混味，需守奇峭比喻与倦怠骑士腔 | 未提供 *(按机制归类)* | 中度（带防串味表） | `03-进阶Skills完整版/sepia-raymond-chandler/SKILL.md` |
+| 古龙 | 减法型 | 裸跑易滥用无意义断行，需守意境留白与机锋 | 未提供 *(按机制归类)* | 中度（带断行禁区） | `03-进阶Skills完整版/sepia-gu-long/SKILL.md` |
+| 雷·布拉德伯里 | 语感意象型 | 裸跑易变冷硬科幻，需守五感乡愁与抒情余温 | 未提供 *(按机制归类)* | 中度（带防串味表） | `03-进阶Skills完整版/sepia-ray-bradbury/SKILL.md` |
+| 伊塔洛·卡尔维诺 | 结构型 | 裸跑易与马尔克斯混味，需守轻盈几何寓言 | 未提供 *(按机制归类)* | **必带完整指纹** | `03-进阶Skills完整版/sepia-italo-calvino/SKILL.md` |
+| 菲茨杰拉德 | 语感意象型 | 裸跑易丢华丽表象下的幻灭冷眼旁观 | 未提供 *(按机制归类)* | 中度（带旁观视角） | `03-进阶Skills完整版/sepia-f-scott-fitzgerald/SKILL.md` |
+| 弗吉尼亚·伍尔夫 | 结构型 | 裸跑易变流水账，需守意识流转场与长句豁免 | 未提供 *(按机制归类)* | **必带完整指纹** | `03-进阶Skills完整版/sepia-virginia-woolf/SKILL.md` |
+| 王小波 | 语感意象型 | 裸跑易变油滑段子，需守一本正经荒诞推演 | 未提供 *(按机制归类)* | 中度（带逻辑反讽） | `03-进阶Skills完整版/sepia-wang-xiaobo/SKILL.md` |
+| 钱钟书 | 语感意象型 | 裸跑易变无结构炫学，需守世俗妙喻与拆台 | 未提供 *(按机制归类)* | 中度（带防炫学红线） | `03-进阶Skills完整版/sepia-qian-zhongshu/SKILL.md` |
 
 ## 三、一键跑通示例（陌生人 30 秒验证）
 
 ```bash
 # 1. 对任意套话稿跑一条龙润色计划
-python3 -B ai_fixed/sepia_lint.py polish --file examples/00_orig_107.txt
+sepia-lint polish --file examples/00_orig_107.txt
 
 # 2. 按输出的「可复制改写指令」完成改写并保存为 polished.txt，随后复测对比（以 scan 清零与人工通读为准）
-python3 -B ai_fixed/sepia_lint.py compare --before examples/00_orig_107.txt --after examples/01_camus.txt
+sepia-lint compare --before examples/00_orig_107.txt --after examples/01_camus.txt
 ```

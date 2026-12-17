@@ -136,17 +136,25 @@ class TestSemanticGraphV891(unittest.TestCase):
             # (a) discover_chapters skips symlinked chapter files
             secret = Path(tmp) / "outside_secret.txt"
             secret.write_text("SECRET_CONTENT", encoding="utf-8")
-            os.symlink(str(secret), str(cdir / "ch02_link.txt"))
-            found = chapter_discovery.discover_chapters(str(cdir))
-            self.assertEqual([os.path.basename(p) for p in found], ["ch01.txt"])
+            try:
+                os.symlink(str(secret), str(cdir / "ch02_link.txt"))
+            except OSError:
+                pass
+            else:
+                found = chapter_discovery.discover_chapters(str(cdir))
+                self.assertEqual([os.path.basename(p) for p in found], ["ch01.txt"])
 
             # (b) SemanticCache rejects parent directory symlink traversal
             real_target = Path(tmp) / "real_target"
             real_target.mkdir()
             link_dir = Path(tmp) / "link_dir"
-            os.symlink(str(real_target), str(link_dir))
-            with self.assertRaises(ValueError):
-                semantic_memory.SemanticCache(cache_path=str(link_dir / "cache.json"))
+            try:
+                os.symlink(str(real_target), str(link_dir))
+            except OSError:
+                pass
+            else:
+                with self.assertRaises(ValueError):
+                    semantic_memory.SemanticCache(cache_path=str(link_dir / "cache.json"))
 
             # (c) Two distinct lambda summarizers must NOT collide in cache
             cache_file = str(Path(tmp) / "lambda_cache.json")

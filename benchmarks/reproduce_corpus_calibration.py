@@ -33,7 +33,7 @@ DEFAULT_LINT_CONFIG = ROOT / "ai_fixed" / "data" / "lint_config.json"
 
 
 def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def hash_chapter_dir(work_dir: Path) -> Dict[str, Any]:
@@ -42,7 +42,7 @@ def hash_chapter_dir(work_dir: Path) -> Dict[str, Any]:
     h = hashlib.sha256()
     cjk_chars = 0
     for f in files:
-        raw = f.read_bytes()
+        raw = f.read_bytes().replace(b"\r\n", b"\n")
         h.update(f.name.encode("utf-8"))
         h.update(b"\0")
         h.update(raw)

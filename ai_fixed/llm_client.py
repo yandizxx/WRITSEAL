@@ -8,11 +8,13 @@ with zero external dependencies.
 
 from __future__ import annotations
 
+import http.client
 import ipaddress
 import json
 import os
 import re
 import socket
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -73,18 +75,23 @@ def validate_url(url: str) -> str:
     return url
 
 
-def check_resolved_host_ips(url: str) -> None:
-    """Verify DNS resolution does not map an external hostname onto loopback or blocked IPs (fail-closed)."""
+def check_resolved_host_ips(url: str) -> List[str]:
+    """Verify DNS resolution does not map an external hostname onto loopback or blocked IPs (fail-closed).
+
+    Returns the deduplicated list of validated IP strings for transport-time IP pinning.
+    """
     parsed = urllib.parse.urlparse(url)
     host = (parsed.hostname or "").lower().rstrip(".")
     if not host or host in LOCAL_HTTP_HOSTS:
-        return
+        return []
     try:
-        infos = socket.getaddrinfo(host, parsed.port or 443, type=socket.SOCK_STREAM)
+        infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
     except OSError as exc:
         raise ValueError(f"域名 DNS 解析失败（fail-closed 防 SSRF）: {host} ({exc})") from exc
     if not infos:
         raise ValueError(f"域名 DNS 无解析结果（fail-closed 防 SSRF）: {host}")
+    validated: List[str] = []
+    seen = set()
     for info in infos:
         addr = info[4][0].split("%", 1)[0]
         try:
@@ -93,6 +100,46 @@ def check_resolved_host_ips(url: str) -> None:
             raise ValueError(f"域名解析返回无法识别的地址（fail-closed 防 SSRF）: {addr!r}") from exc
         if _is_blocked_ip(ip, allow_loopback=False):
             raise ValueError(f"域名解析命中非公网/环回/云元数据 IP（{addr}），拒绝请求: {url}")
+        if addr not in seen:
+            seen.add(addr)
+            validated.append(addr)
+    return validated
+
+
+def _make_pinned_opener(pinned_host: str, pinned_ip: str, allow_proxy: bool) -> urllib.request.OpenerDirector:
+    """Build a urllib opener whose sockets connect directly to `pinned_ip` (preventing DNS-rebinding TOCTOU)
+    while preserving the original `Host` header and TLS SNI `server_hostname`."""
+
+    class _PinnedHTTPConnection(http.client.HTTPConnection):
+        def connect(self) -> None:
+            self.sock = socket.create_connection((pinned_ip, self.port), self.timeout, self.source_address)
+            if self._tunnel_host:
+                self._tunnel()
+
+    class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+        def connect(self) -> None:
+            raw_sock = socket.create_connection((pinned_ip, self.port), self.timeout, self.source_address)
+            if self._tunnel_host:
+                self.sock = raw_sock
+                self._tunnel()
+                server_hostname = self._tunnel_host
+            else:
+                server_hostname = pinned_host
+            ctx = getattr(self, "_context", None) or ssl.create_default_context()
+            self.sock = ctx.wrap_socket(raw_sock, server_hostname=server_hostname)
+
+    class _PinnedHTTPHandler(urllib.request.HTTPHandler):
+        def http_open(self, req: urllib.request.Request) -> Any:
+            return self.do_open(_PinnedHTTPConnection, req)
+
+    class _PinnedHTTPSHandler(urllib.request.HTTPSHandler):
+        def https_open(self, req: urllib.request.Request) -> Any:
+            return self.do_open(_PinnedHTTPSConnection, req, context=self._context)
+
+    handlers: List[Any] = [_NoRedirectHandler(), _PinnedHTTPHandler(), _PinnedHTTPSHandler(context=ssl.create_default_context())]
+    if not allow_proxy:
+        handlers.append(urllib.request.ProxyHandler({}))
+    return urllib.request.build_opener(*handlers)
 
 
 def _validate_header_value(value: str, field_name: str) -> str:
@@ -244,13 +291,17 @@ def post_json_with_retry(
     handlers: List[Any] = [_NoRedirectHandler()]
     if not allow_proxy:
         handlers.append(urllib.request.ProxyHandler({}))
-    opener = urllib.request.build_opener(*handlers)
+    default_opener = urllib.request.build_opener(*handlers)
+    parsed_host = (urllib.parse.urlparse(url).hostname or "").lower().rstrip(".")
     attempts = max(1, int(retries) + 1)
     for attempt in range(attempts):
+        active_opener = default_opener
         if not (allow_proxy and _has_active_proxy(url)):
-            check_resolved_host_ips(url)
+            validated_ips = check_resolved_host_ips(url)
+            if validated_ips and parsed_host:
+                active_opener = _make_pinned_opener(parsed_host, validated_ips[0], allow_proxy=allow_proxy)
         try:
-            with opener.open(req, timeout=timeout) as resp:
+            with active_opener.open(req, timeout=timeout) as resp:
                 return _read_bounded_json(resp)
         except urllib.error.HTTPError as exc:
             if attempt < attempts - 1 and exc.code in (429, 500, 502, 503, 504):

@@ -88,9 +88,13 @@ class TestStyleCompiler(unittest.TestCase):
 
     def test_compile_rejects_symlink_and_bad_json(self) -> None:
         link_dir = self.root / "link_dir"
-        os.symlink(self.samples_dir, link_dir)
-        with self.assertRaises(ValueError):
-            style_compiler.compile_custom_contract(str(link_dir), name="软链测试")
+        try:
+            os.symlink(self.samples_dir, link_dir)
+        except OSError:
+            pass
+        else:
+            with self.assertRaises(ValueError):
+                style_compiler.compile_custom_contract(str(link_dir), name="软链测试")
 
         bad_json = self.root / "bad.json"
         bad_json.write_text('{"schema_version": "wrong", "name": "x"}', encoding="utf-8")
@@ -203,7 +207,10 @@ class TestGoldfishHardeningV332(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             d = Path(td)
             dangling = d / "dangling_out.json"
-            os.symlink(str(d / "nonexistent_target.json"), str(dangling))
+            try:
+                os.symlink(str(d / "nonexistent_target.json"), str(dangling))
+            except OSError:
+                self.skipTest("symlink privilege unavailable on this OS")
             with self.assertRaises(ValueError):
                 chapter_discovery.write_safe_utf8(dangling, "{}")
 
@@ -246,13 +253,13 @@ class TestGoldfishHardeningV332(unittest.TestCase):
             r1 = subprocess.run(
                 [sys.executable, "-B", "-m", "ai_fixed.pipeline", "style-compile",
                  "--dir", str(d), "--name", "冷铁风格", "--out", str(out_c)],
-                capture_output=True, text=True, check=False,
+                capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
             )
             self.assertEqual(r1.returncode, 0, r1.stderr)
             r2 = subprocess.run(
                 [sys.executable, "-B", "-m", "ai_fixed.pipeline", "style-route",
                  "--file", str(d / "ch01.txt"), "--custom-contract", str(out_c), "--top-n", "5", "--json"],
-                capture_output=True, text=True, check=False,
+                capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
             )
             self.assertEqual(r2.returncode, 0, r2.stderr)
             payload = json.loads(r2.stdout)

@@ -46,7 +46,7 @@ def _check_ancestors_no_symlink(base: Path) -> None:
         s = str(cur)
         if s in OS_ROOT_SYMLINKS:
             break
-        if os.path.islink(s):
+        if os.path.islink(s) or (hasattr(os.path, "isjunction") and os.path.isjunction(s)):
             raise ValueError(f"Refusing to access symlink path component: {cur}")
         parent = cur.parent
         if parent == cur:
@@ -72,7 +72,7 @@ def ensure_no_symlink_in_path(path: Path) -> None:
         else:
             cur = cur / seg
         s = str(cur)
-        if s not in OS_ROOT_SYMLINKS and os.path.islink(s):
+        if s not in OS_ROOT_SYMLINKS and (os.path.islink(s) or (hasattr(os.path, "isjunction") and os.path.isjunction(s))):
             raise ValueError(f"Refusing to access symlink path component: {cur}")
     _check_ancestors_no_symlink(cur.parent)
 
@@ -80,7 +80,7 @@ def ensure_no_symlink_in_path(path: Path) -> None:
 def read_chapter_text(path: str, max_bytes: int = MAX_SAFE_FILE_BYTES) -> str:
     """Safely read a regular text file (no symlinks, non-blocking FIFO guard, size cap, UTF-8-SIG/GB18030)."""
     ensure_no_symlink_in_path(path)
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     fd = os.open(path, flags)
     try:
         st = os.fstat(fd)
@@ -113,7 +113,7 @@ def write_safe_utf8(path: str | Path, text: str) -> None:
     ensure_no_symlink_in_path(p)
     p.parent.mkdir(parents=True, exist_ok=True)
     ensure_no_symlink_in_path(p)
-    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     fd = os.open(str(p), flags, 0o644)
     try:
         st = os.fstat(fd)

@@ -335,7 +335,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
 
     import hashlib as _hl
-    model_sha256 = _hl.sha256(Path(args.model).read_bytes()).hexdigest()[:16]
+    model_sha256 = _hl.sha256(Path(args.model).read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16]
     report = {
         "audit_version": get_package_version(),
         "training_mode": "pure_same_domain_paired",
@@ -370,8 +370,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         },
     }
 
-    out_p = Path(args.out)
-    out_p.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    from ai_fixed.chapter_discovery import write_safe_utf8
+    write_safe_utf8(Path(args.out), json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({
         "source_label_corr_train": report["source_label_correlation_train"],
         "bt_exact_live": bt_exact_live,

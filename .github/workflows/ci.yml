@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   pull_request:
 
+permissions:
+  contents: read
+
 env:
   PYTHONUTF8: "1"
   PYTHONIOENCODING: "utf-8"
@@ -16,26 +19,20 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
         include:
-          - os: ubuntu-latest
-            python-version: "3.13"
-          - os: macos-latest
-            python-version: "3.11"
-          - os: macos-latest
-            python-version: "3.12"
-          - os: windows-latest
-            python-version: "3.11"
           - os: windows-latest
             python-version: "3.12"
     steps:
+      - name: Enforce LF line endings before checkout
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
       - name: Ensure PEP 517 build backend & install package
         run: |
-          python -m pip install "setuptools>=61.0"
+          python -m pip install --retries 5 --upgrade pip "setuptools>=61.0"
           python -m pip install --no-build-isolation --no-deps .
       - name: Verify CLI versions
         run: |

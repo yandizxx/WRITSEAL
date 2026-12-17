@@ -99,11 +99,15 @@ class TestSuperchargedAiDetector(unittest.TestCase):
 
             # Symlink `--file` must be rejected with exit code 2
             sym = root / "sym.txt"
-            sym.symlink_to(sample)
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                rc_sym = pipeline.main(["detect", "--file", str(sym)])
-            self.assertEqual(rc_sym, 2)
+            try:
+                sym.symlink_to(sample)
+            except OSError:
+                pass
+            else:
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err):
+                    rc_sym = pipeline.main(["detect", "--file", str(sym)])
+                self.assertEqual(rc_sym, 2)
 
     def test_05_mcp_7th_tool_writseal_detect(self):
         list_resp = mcp_server.handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})

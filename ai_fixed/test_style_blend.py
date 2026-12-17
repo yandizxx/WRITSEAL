@@ -144,7 +144,11 @@ class TestStyleBlendEngine(unittest.TestCase):
             p_empty = Path(td) / "empty.txt"
             p_empty.write_text("   \n", encoding="utf-8")
             p_link = Path(td) / "link.txt"
-            os.symlink(p_pass, p_link)
+            try:
+                os.symlink(p_pass, p_link)
+                has_symlink = True
+            except OSError:
+                has_symlink = False
 
             # Passing sample under --strict returns 0
             buf_ok = io.StringIO()
@@ -166,12 +170,13 @@ class TestStyleBlendEngine(unittest.TestCase):
                 )
 
             # Symlink rejected with exit 2
-            err_link = io.StringIO()
-            with redirect_stderr(err_link):
-                self.assertEqual(
-                    pipeline.main(["style-blend", "--preset", "preset_01_lu_xun_x_wang_zengqi", "--file", str(p_link)]),
-                    2,
-                )
+            if has_symlink:
+                err_link = io.StringIO()
+                with redirect_stderr(err_link):
+                    self.assertEqual(
+                        pipeline.main(["style-blend", "--preset", "preset_01_lu_xun_x_wang_zengqi", "--file", str(p_link)]),
+                        2,
+                    )
 
             # Conflicting CLI flags rejected with exit 2
             for bad_argv in [

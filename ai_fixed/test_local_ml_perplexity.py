@@ -138,11 +138,15 @@ class TestLocalMlPerplexityAndV3CrossModel(unittest.TestCase):
             secret = Path(td) / "secret.txt"
             secret.write_text("秘密草稿", encoding="utf-8")
             sym_in = Path(td) / "sym_in.txt"
-            sym_in.symlink_to(secret)
-            err_sym = io.StringIO()
-            with contextlib.redirect_stderr(err_sym):
-                rc_sym = pipeline.main(["local-ml", "--file", str(sym_in)])
-            self.assertEqual(rc_sym, 2)
+            try:
+                sym_in.symlink_to(secret)
+            except OSError:
+                pass
+            else:
+                err_sym = io.StringIO()
+                with contextlib.redirect_stderr(err_sym):
+                    rc_sym = pipeline.main(["local-ml", "--file", str(sym_in)])
+                self.assertEqual(rc_sym, 2)
 
     def test_05_v3_cross_model_source_tracking_and_blind_stripping(self):
         with tempfile.TemporaryDirectory() as td:

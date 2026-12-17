@@ -96,8 +96,9 @@ def _run_module_isolated(mod: str, module_timeout_sec: float) -> Dict[str, Any]:
     repo_root = str(Path(__file__).resolve().parent.parent)
     timeout_arg = module_timeout_sec if module_timeout_sec > 0 else None
     try:
+        warn_flags = [arg for opt in sys.warnoptions for arg in ("-W", opt)]
         proc = subprocess.run(
-            [sys.executable, "-B", "-c", _SUBPROCESS_HARNESS, mod],
+            [sys.executable, "-B", *warn_flags, "-c", _SUBPROCESS_HARNESS, mod],
             cwd=repo_root,
             capture_output=True,
             text=True,

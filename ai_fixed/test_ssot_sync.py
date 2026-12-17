@@ -166,9 +166,13 @@ class TestSSOTSyncAndDriftGuard(unittest.TestCase):
 
             # Dangling symlink cache path must raise ValueError
             dangling = os.path.join(td, "dangling_cache.json")
-            os.symlink(os.path.join(td, "does_not_exist.json"), dangling)
-            with self.assertRaises(ValueError):
-                semantic_memory.build_semantic_memory(ch_dir, cache_path=dangling)
+            try:
+                os.symlink(os.path.join(td, "does_not_exist.json"), dangling)
+            except OSError:
+                pass
+            else:
+                with self.assertRaises(ValueError):
+                    semantic_memory.build_semantic_memory(ch_dir, cache_path=dangling)
 
 
     def test_06_v282_compatibility_ssot_4tier_and_manifest(self):

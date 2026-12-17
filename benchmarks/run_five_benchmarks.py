@@ -26,7 +26,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from ai_fixed.chapter_discovery import ensure_no_symlink_in_path  # noqa: E402
+from ai_fixed.chapter_discovery import ensure_no_symlink_in_path, write_safe_utf8  # noqa: E402
 from ai_fixed.config_loader import get_package_version  # noqa: E402
 from benchmarks import graded_blind_review as gbr  # noqa: E402
 from benchmarks import literary_blindtest_v2 as lb2  # noqa: E402
@@ -90,7 +90,7 @@ def _verify_suite4_audits() -> Dict[str, Any]:
         if not isinstance(corr, dict) or not isinstance(overlap, dict) or not isinstance(after, dict) or not isinstance(loso, dict):
             return {"ok": False, "error": "Malformed nested objects in suite 4 audit artifacts"}
         import hashlib as _hl
-        shipped_sha = _hl.sha256(mdl_p.read_bytes()).hexdigest()[:16]
+        shipped_sha = _hl.sha256(mdl_p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16]
         audit_sha = str(sb.get("shipped_model_sha256") or "")
         model_sha_synced = (audit_sha == shipped_sha)
         shipped_thr = float(mdl["threshold"])
@@ -195,10 +195,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     rendered = json.dumps(rep, ensure_ascii=False, indent=2, allow_nan=False)
     if args.out:
         try:
-            out_p = Path(args.out)
-            ensure_no_symlink_in_path(out_p)
-            out_p.parent.mkdir(parents=True, exist_ok=True)
-            out_p.write_text(rendered + "\n", encoding="utf-8")
+            write_safe_utf8(Path(args.out), rendered + "\n")
         except (ValueError, OSError) as exc:
             print(f"写入基准报告失败：{exc}", file=sys.stderr)
             return 2

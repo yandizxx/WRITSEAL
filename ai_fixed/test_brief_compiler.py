@@ -121,12 +121,16 @@ class TestBriefCompiler(unittest.TestCase):
             real_target = root / "real_target.txt"
             real_target.write_text("PROTECTED", encoding="utf-8")
             sym_out = root / "sym_out.md"
-            sym_out.symlink_to(real_target)
-            err_sym = io.StringIO()
-            with contextlib.redirect_stderr(err_sym):
-                rc_sym = pipeline.main(["brief", "--dir", str(ch_dir), "--next-chapter", "2", "--out", str(sym_out)])
-            self.assertEqual(rc_sym, 2)
-            self.assertEqual(real_target.read_text(encoding="utf-8"), "PROTECTED")
+            try:
+                sym_out.symlink_to(real_target)
+            except OSError:
+                pass
+            else:
+                err_sym = io.StringIO()
+                with contextlib.redirect_stderr(err_sym):
+                    rc_sym = pipeline.main(["brief", "--dir", str(ch_dir), "--next-chapter", "2", "--out", str(sym_out)])
+                self.assertEqual(rc_sym, 2)
+                self.assertEqual(real_target.read_text(encoding="utf-8"), "PROTECTED")
 
     def test_05_mcp_6th_tool_writseal_brief(self):
         list_resp = mcp_server.handle_jsonrpc_message({

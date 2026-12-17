@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WRITSEAL Local MCP (Model Context Protocol) JSON-RPC 2.0 Stdio Server (v3.3.0).
+"""WRITSEAL Local MCP (Model Context Protocol) JSON-RPC 2.0 Stdio Server (v3.3.2).
 
 Pure Python >= 3.10 standard library, zero external dependencies, 100% local & offline.
 Exposes 7 deterministic manuscript QA & continuity tools over standard MCP stdio transport:

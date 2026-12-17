@@ -130,9 +130,11 @@ class TestSecurityAndReleaseRegression(unittest.TestCase):
 
     def test_07_ci_yaml_syntax_and_release_audit_parity(self):
         ci_text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-        self.assertIn('python-version: ["3.10", "3.11", "3.12"]', ci_text)
-        self.assertIn("macos-latest", ci_text)
+        self.assertIn('python-version: ["3.10", "3.11", "3.12", "3.13"]', ci_text)
+        self.assertIn("ubuntu-latest", ci_text)
         self.assertIn("windows-latest", ci_text)
+        self.assertIn("contents: read", ci_text)
+        self.assertIn("core.autocrlf false", ci_text)
         self.assertIn("- name: Verify CLI versions\n        run: |\n", ci_text)
         self.assertIn("writseal --version", ci_text)
         self.assertIn("ai_fixed.release_audit --check-tree", ci_text)
@@ -196,6 +198,59 @@ class TestSecurityAndReleaseRegression(unittest.TestCase):
             release_audit.build_release_zip(sroot, z1, prefix="WRITSEAL")
             release_audit.build_release_zip(sroot, z2, prefix="WRITSEAL")
             self.assertEqual(z1.read_bytes(), z2.read_bytes())
+
+
+    def test_09_dns_rebinding_pinned_ip_prevents_second_lookup(self):
+        """Pinned transport must connect directly to the validated IP with only 1 DNS lookup."""
+        getaddr_calls = []
+        connect_targets = []
+
+        def fake_getaddrinfo(host, port, *args, **kwargs):
+            getaddr_calls.append((host, port))
+            if len(getaddr_calls) == 1:
+                return [(2, 1, 6, "", ("93.184.216.34", port))]
+            return [(2, 1, 6, "", ("169.254.169.254", port))]
+
+        class _StopSentinel(RuntimeError):
+            pass
+
+        def fake_create_connection(address, *args, **kwargs):
+            connect_targets.append(address)
+            raise _StopSentinel("pinned_connect_verified")
+
+        with mock.patch.dict(os.environ, {}, clear=True),              mock.patch("socket.getaddrinfo", side_effect=fake_getaddrinfo),              mock.patch("socket.create_connection", side_effect=fake_create_connection):
+            with self.assertRaises(_StopSentinel):
+                llm_client.post_json_with_retry(
+                    "https://rebind.example.com/v1/chat/completions",
+                    {"model": "gpt-4o-mini"},
+                    {"Authorization": "Bearer test"},
+                    retries=0,
+                )
+        self.assertEqual(len(getaddr_calls), 1, f"Expected single DNS lookup, got {getaddr_calls}")
+        self.assertEqual(connect_targets, [("93.184.216.34", 443)])
+
+    def test_10_release_audit_rejects_duplicate_zip_entries_and_fifo(self):
+        """verify_release_zip must reject duplicate archive entries; audit_source_tree must not hang on FIFO."""
+        import warnings, zipfile
+        with tempfile.TemporaryDirectory(prefix="writseal_dupzip_") as td:
+            sroot = Path(td) / "repo"
+            sroot.mkdir()
+            (sroot / "a.txt").write_text("clean", encoding="utf-8")
+            dup_zip = Path(td) / "dup.zip"
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", UserWarning)
+                with zipfile.ZipFile(dup_zip, "w") as zf:
+                    zf.writestr("WRITSEAL/a.txt", "poisoned")
+                    zf.writestr("WRITSEAL/a.txt", "clean")
+            rep = release_audit.verify_release_zip(sroot, dup_zip, prefix="WRITSEAL")
+            self.assertFalse(rep["ok"])
+            self.assertIn("a.txt", rep["duplicate_entries"])
+
+            if hasattr(os, "mkfifo"):
+                os.mkfifo(sroot / "hang_pipe")
+                tree_rep = release_audit.audit_source_tree(sroot)
+                self.assertTrue(tree_rep["ok"])
+                self.assertEqual(tree_rep["file_count"], 1)
 
 
 if __name__ == "__main__":

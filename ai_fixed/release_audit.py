@@ -8,6 +8,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import stat
 import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -70,7 +71,11 @@ def collect_release_files(root: Path) -> List[Path]:
             if _is_excluded_file(fname):
                 continue
             full = base / fname
-            if full.is_symlink():
+            try:
+                st = full.lstat()
+            except OSError:
+                continue
+            if not stat.S_ISREG(st.st_mode):
                 continue
             files.append(full)
     files.sort(key=lambda p: p.relative_to(root_resolved).as_posix())
@@ -117,6 +122,7 @@ def verify_release_zip(root: Path, zip_path: Path, prefix: str = "WRITSEAL") -> 
     prefix_slash = f"{prefix.rstrip('/')}/" if prefix else ""
 
     bad_prefix: List[str] = []
+    duplicate_entries: List[str] = []
     with zipfile.ZipFile(zip_path, "r") as zf:
         for info in zf.infolist():
             if info.is_dir():
@@ -129,7 +135,10 @@ def verify_release_zip(root: Path, zip_path: Path, prefix: str = "WRITSEAL") -> 
                 rel = name[len(prefix_slash):]
             else:
                 rel = name
-            zip_manifest[rel] = _sha256_bytes(zf.read(info.filename))
+            if rel in zip_manifest:
+                duplicate_entries.append(rel)
+                continue
+            zip_manifest[rel] = _sha256_bytes(zf.read(info))
 
     missing = sorted(set(tree_manifest) - set(zip_manifest))
     extra = sorted((set(zip_manifest) - set(tree_manifest)) | set(bad_prefix))
@@ -139,7 +148,7 @@ def verify_release_zip(root: Path, zip_path: Path, prefix: str = "WRITSEAL") -> 
     zip_digest = _sha256_bytes(
         "".join(f"{k}\t{zip_manifest[k]}\n" for k in sorted(zip_manifest)).encode("utf-8")
     )
-    ok = not missing and not extra and not mismatched and tree_sha == zip_digest
+    ok = not missing and not extra and not mismatched and not duplicate_entries and tree_sha == zip_digest
     return {
         "ok": ok,
         "tree_files": len(tree_manifest),
@@ -149,6 +158,7 @@ def verify_release_zip(root: Path, zip_path: Path, prefix: str = "WRITSEAL") -> 
         "missing_in_zip": missing,
         "extra_in_zip": extra,
         "sha_mismatches": mismatched,
+        "duplicate_entries": sorted(set(duplicate_entries)),
     }
 
 
@@ -164,7 +174,7 @@ def build_release_zip(root: Path, zip_path: Path, prefix: str = "WRITSEAL") -> D
             arcname = f"{prefix_clean}/{rel}" if prefix_clean else rel
             zinfo = zipfile.ZipInfo(filename=arcname, date_time=(2026, 1, 1, 0, 0, 0))
             zinfo.compress_type = zipfile.ZIP_DEFLATED
-            zinfo.external_attr = 0o644 << 16
+            zinfo.external_attr = (0o755 if rel.endswith(".sh") else 0o644) << 16
             zf.writestr(zinfo, fpath.read_bytes())
     return verify_release_zip(root_resolved, zip_path, prefix=prefix_clean)
 

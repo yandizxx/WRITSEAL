@@ -4,4 +4,4 @@
   entry: sepia-lint score --strict --file
   language: python
   files: \.(md|txt)$
-  exclude: ^(README|CHANGELOG|SELECTION|COMPATIBILITY|BASELINE|00-必看).*\.(md|txt)$
+  exclude: ^(README|CHANGELOG|SELECTION|COMPATIBILITY|BASELINE|CONTRIBUTING|SECURITY|THIRD_PARTY_NOTICES|00-必看).*\.(md|txt)$|^docs/.*\.md$
