@@ -223,7 +223,7 @@ def render_readme(readme_text: str, metrics: Dict[str, Any]) -> str:
         r"- 仓内 \d+ 篇真人守卫实测[^\n]*",
         (
             f"- 仓内 {metrics['human_total']} 篇真人守卫实测 **`{metrics['human_fp']}/{metrics['human_total']}` 误报**"
-            f"（95% Wilson CI `{fp_lo}–{fp_hi}`；海明威极简 10 篇全部 `flat_sketch_ai = 0.0`），"
+            f"（95% Wilson CI `{fp_lo}–{fp_hi}`；极简白描 10 篇全部 `flat_sketch_ai = 0.0`），"
             "但属于**仓内防回归守卫**，不承诺全域无误报，建议用你自己的真实手稿做小规模盲测。"
         ),
         out, "human_guard_fp_ci", count=1,
@@ -320,6 +320,18 @@ def check_repo(repo_root: str) -> Dict[str, Any]:
                 drifts.append({"target": "COMPATIBILITY.md", "reason": "compatibility_ssot_drift"})
         except ValueError as exc:
             drifts.append({"target": "COMPATIBILITY.md", "reason": str(exc)})
+
+    sc_path = root / "ai_fixed" / "data" / "style_contracts.json"
+    if sc_path.is_file():
+        sc_data = json.loads(sc_path.read_text(encoding="utf-8"))
+        actual_tiers = {"A": 0, "B": 0, "C": 0}
+        for _spec in (sc_data.get("authors") or {}).values():
+            _t = str(_spec.get("evidence_tier", "B"))
+            actual_tiers[_t] = actual_tiers.get(_t, 0) + 1
+        if sc_data.get("evidence_tier_counts") != actual_tiers:
+            drifts.append({"target": "ai_fixed/data/style_contracts.json", "reason": f"evidence_tier_counts_mismatch({sc_data.get('evidence_tier_counts')}!={actual_tiers})"})
+        if sc_data.get("author_count") != len(sc_data.get("authors") or {}):
+            drifts.append({"target": "ai_fixed/data/style_contracts.json", "reason": "author_count_mismatch"})
 
     return {"ok": len(drifts) == 0, "metrics": metrics, "drifts": drifts}
 

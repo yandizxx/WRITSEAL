@@ -21,7 +21,7 @@ import sys
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 if __package__:
-    from . import ai_detector, annotation_pipeline, author_registry_check, blind_eval, brief_compiler, longform_conflict_bench, novel_state_core, draft_loop, ledger_auto, quality_report, style_blend, style_contract, style_fingerprint
+    from . import ai_detector, annotation_pipeline, author_registry_check, blind_eval, brief_compiler, longform_conflict_bench, novel_state_core, draft_loop, ledger_auto, quality_report, style_blend, style_compiler, style_contract, style_fingerprint
     from . import benchmark_v2
     from . import evaluator
     from . import model_reliability
@@ -37,6 +37,7 @@ else:
     import draft_loop  # type: ignore
     import ledger_auto  # type: ignore
     import style_blend  # type: ignore
+    import style_compiler  # type: ignore
     import style_contract  # type: ignore
     import style_fingerprint  # type: ignore
     import ai_detector  # type: ignore
@@ -640,6 +641,7 @@ def build_parser() -> argparse.ArgumentParser:
     style_fingerprint.add_fingerprint_subparsers(sub)
     style_contract.add_contract_subparsers(sub)
     style_blend.add_blend_subparsers(sub)
+    style_compiler.add_compile_subparser(sub)
     return parser
 
 

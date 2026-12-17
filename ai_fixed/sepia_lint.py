@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency 4-dimensional heuristic prose linter (v8.2.4).
+"""Zero-dependency 4-dimensional heuristic prose linter (v3.3.0).
 
 Dimensions (each 0-100, open weights, explicitly heuristic):
   - language  (语言 AI 味, 0-100, lower = cleaner, <=30 pass; preserves v3.1.0 formula)

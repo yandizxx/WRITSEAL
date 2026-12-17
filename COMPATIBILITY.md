@@ -1,6 +1,6 @@
-# 多模型适配、语言边界与实测状态表（COMPATIBILITY · v3.2.7）
+# 多模型适配、语言边界与实测状态表（COMPATIBILITY · v3.3.2）
 
-本文件记录 **WRITSEAL (`v3.2.7`)**（**46 套 `SKILL.md` 作家技法包 + 45 张即用指令卡** + 零依赖确定性引擎统一 CLI：`writseal` / `sepia-lint` / `novel-memory` / `ai-fixed`）在 **Claude / GPT / Gemini**（提示词与三平台对照）及 **Ollama**（仅用于本地回环 `writseal local-ml` 困惑度检测与可选离线审校）上的加载方式、工具调用映射、语言覆盖边界与实测验证状态。
+本文件记录 **WRITSEAL (`v3.3.2`)**（**46 套 `SKILL.md` 作家技法包 + 45 张即用指令卡** + 零依赖确定性引擎统一 CLI：`writseal` / `sepia-lint` / `novel-memory` / `ai-fixed`）在 **Claude / GPT / Gemini**（提示词与三平台对照）及 **Ollama**（仅用于本地回环 `writseal local-ml` 困惑度检测与可选离线审校）上的加载方式、工具调用映射、语言覆盖边界与实测验证状态。
 
 > **诚实声明**：本仓库绝不用模拟数据冒充实测。凡当前离线沙盒未配置外部 API 密钥的平台，一律标明 **`未验证`**，并附上 1 分钟可复制本地实跑命令与对照表模板。
 
@@ -52,7 +52,7 @@ GEMINI_API_KEY=AIza... python3 -B ab_eval.py --provider gemini
 
 运行完成后将自动生成 `examples_<provider>/` 逐字稿件与 `cross_model_<provider>.json`（含每位作家与每套配方的 `ai_score`、`overall_craft` 与 `drift` 漂移标注），可直接回填上表提交社区对比。
 
-## `v3.2.7` 本地 A/B 对照实跑命令（无 Key 时静态对照，绝不伪造在线分数）
+## `v3.3.2` 本地 A/B 对照实跑命令（无 Key 时静态对照，绝不伪造在线分数）
 
 ```bash
 python3 -B ab_eval.py

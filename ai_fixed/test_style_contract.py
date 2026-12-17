@@ -192,14 +192,14 @@ class TestStyleContractAndCoverage(unittest.TestCase):
             t = c.get("evidence_tier")
             self.assertIn(t, ("A", "B", "C"), f"Missing evidence_tier for {name}")
             counts[t] += 1
-        self.assertEqual(counts, {"A": 3, "B": 33, "C": 0})
+        self.assertEqual(counts, {"A": 5, "B": 31, "C": 0})
         r_list = subprocess.run(
             [sys.executable, "-B", "-m", "ai_fixed.pipeline", "style-contract", "--list-authors"],
             cwd=str(ROOT), capture_output=True, text=True, check=False,
         )
         self.assertEqual(r_list.returncode, 0, r_list.stderr)
         payload = json.loads(r_list.stdout)
-        self.assertEqual(payload["evidence_tier_counts"], {"A": 3, "B": 33, "C": 0})
+        self.assertEqual(payload["evidence_tier_counts"], {"A": 5, "B": 31, "C": 0})
         with tempfile.TemporaryDirectory() as td:
             f = Path(td) / "sample.txt"
             f.write_text(CHEKHOV_SAMPLE, encoding="utf-8")
@@ -370,7 +370,7 @@ class TestStyleContractAndCoverage(unittest.TestCase):
             self.assertTrue(spec.get("differentiation_rule"), name)
             self.assertGreaterEqual(len(spec.get("directive_templates") or {}), 2, name)
             self.assertFalse(spec.get("source_text_stored"), name)
-            if st == "B1_foreign_pd_structural":
+            if st in ("B1_foreign_pd_structural", "A2_pd_translation"):
                 base = spec.get("source_pd_structural_baseline") or {}
                 self.assertIn(base.get("source_lang"), ("en", "ja"), name)
                 self.assertGreater(base.get("sentence_count", 0), 5, name)
@@ -379,8 +379,9 @@ class TestStyleContractAndCoverage(unittest.TestCase):
                 self.assertNotIn("source_pd_structural_baseline", spec, name)
         self.assertEqual(subtiers, {
             "A_cn_pd_calibrated": 3,
-            "B1_foreign_pd_structural": 16,
-            "B2_copyright_technique_only": 17,
+            "A2_pd_translation": 2,
+            "B1_foreign_pd_structural": 12,
+            "B2_copyright_technique_only": 19,
         })
         # High-pressure prompt injects confusable-neighbor differentiation rule
         hp_camus = style_contract.compile_author_contract_prompt("加缪", pressure="high")
@@ -403,6 +404,29 @@ class TestStyleContractAndCoverage(unittest.TestCase):
         self.assertTrue(cls["confident"])
         self.assertFalse(cls["domain_fallback"])
         self.assertGreaterEqual(cls["history_hits"], 2)
+
+
+    def test_12_a2_pd_translation_calibration_integrity(self):
+        contracts = style_contract.load_style_contracts()
+        a2_authors = sorted(k for k, v in contracts.items() if v.get("evidence_subtier") == "A2_pd_translation")
+        self.assertEqual(a2_authors, ["王尔德", "芥川龙之介"])
+        for author in a2_authors:
+            spec = contracts[author]
+            self.assertEqual(spec["evidence_tier"], "A", author)
+            cal = spec.get("pd_translation_calibration") or {}
+            self.assertGreaterEqual(cal.get("total_cjk_chars", 0), 2500, author)
+            sources = cal.get("sources") or []
+            self.assertGreaterEqual(len(sources), 1, author)
+            texts = []
+            for src in sources:
+                self.assertLessEqual(src["translator_death_year"], 1955, f"Non-PD translator for {author}: {src}")
+                p = ROOT / src["path"]
+                self.assertTrue(p.exists(), f"Missing PD translation corpus file: {p}")
+                texts.append(p.read_text(encoding="utf-8").strip())
+            combined = "\n\n".join(texts)
+            audit = style_contract.audit_style_contract(combined, author)
+            mech_viols = [v for v in audit["violations"] if v["code"] != "STYLE_ANTI_PATTERN"]
+            self.assertEqual(mech_viols, [], f"{author} PD translation failed mechanism targets: {mech_viols}")
 
 if __name__ == "__main__":
     unittest.main()

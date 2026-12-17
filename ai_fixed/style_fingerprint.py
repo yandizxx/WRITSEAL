@@ -206,6 +206,8 @@ def route_by_fingerprint(
     extra_dir: Optional[Path] = None,
     top_n: int = 3,
     mode: str = "auto",
+    custom_contracts: Optional[Sequence[str]] = None,
+    allow_override: bool = False,
 ) -> Dict[str, Any]:
     """Route a draft via 16D contract distance (default across all 36 masters) or 6D calibrated fingerprints."""
     use_6d = (mode == "fingerprint6") or (mode == "auto" and extra_dir is not None)
@@ -214,8 +216,8 @@ def route_by_fingerprint(
             from . import style_contract as _sc
         else:
             import style_contract as _sc  # type: ignore
-        res = _sc.attribute_author_blind(text)
-        contracts = _sc.load_style_contracts()
+        res = _sc.attribute_author_blind(text, custom_contracts=custom_contracts, allow_override=allow_override)
+        contracts = _sc.load_style_contracts(custom_contracts, allow_override=allow_override)
         matches = [
             {
                 "author": r["author"],
@@ -281,6 +283,8 @@ def add_fingerprint_subparsers(subparsers: Any) -> None:
     p_rt.add_argument("--fingerprint-dir", default=None, help="Optional directory containing local calibrated *.json fingerprints.")
     p_rt.add_argument("--top-n", type=int, default=3, help="Number of closest authors to return.")
     p_rt.add_argument("--mode", choices=["auto", "contract16", "fingerprint6"], default="auto", help="Routing mode: contract16 (default across all 36 masters) or fingerprint6.")
+    p_rt.add_argument("--custom-contract", action="append", default=[], help="Optional compiled custom 16D style contract JSON path (repeatable).")
+    p_rt.add_argument("--allow-override-builtin", action="store_true", help="Allow --custom-contract to override a built-in author.")
     p_rt.add_argument("--json", action="store_true", help="Emit JSON output.")
     p_rt.set_defaults(func=cmd_style_route)
 
@@ -303,7 +307,7 @@ def cmd_style_route(args: argparse.Namespace) -> int:
         chapter_discovery.ensure_no_symlink_in_path(str(fp))
         txt = chapter_discovery.read_chapter_text(str(fp))
         extra = Path(args.fingerprint_dir) if args.fingerprint_dir else None
-        res = route_by_fingerprint(txt, extra_dir=extra, top_n=args.top_n, mode=getattr(args, 'mode', 'auto'))
+        res = route_by_fingerprint(txt, extra_dir=extra, top_n=args.top_n, mode=getattr(args, 'mode', 'auto'), custom_contracts=getattr(args, 'custom_contract', None) or None, allow_override=bool(getattr(args, 'allow_override_builtin', False)))
     except (FileNotFoundError, ValueError, UnicodeDecodeError, OSError) as exc:
         print(f"指纹路由错误：{exc}", file=sys.stderr)
         return 2

@@ -136,6 +136,10 @@
         "emotion_label_per_1k": {
           "max": 3.0,
           "label": "直白情绪标签密度(/千字)"
+        },
+        "lexical_diversity": {
+          "min": 0.45,
+          "label": "拉美史诗词汇丰富度"
         }
       },
       "anti_style_traps": [
@@ -277,6 +281,10 @@
         "action_tail_para_ratio": {
           "min": 0.68,
           "label": "动作/冷事实收尾段占比"
+        },
+        "sensory_density": {
+          "min": 3.2,
+          "label": "风雨荒原感官密度(/千字)"
         }
       },
       "anti_style_traps": [
@@ -494,6 +502,10 @@
         "action_tail_para_ratio": {
           "min": 0.65,
           "label": "事实/动作收尾段占比"
+        },
+        "sensory_density": {
+          "min": 2.5,
+          "label": "全景写实感官密度(/千字)"
         }
       },
       "anti_style_traps": [
@@ -579,20 +591,8 @@
         "空气仿佛凝固"
       ],
       "evidence_tier": "B",
-      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
-      "evidence_subtier": "B1_foreign_pd_structural",
-      "source_pd_structural_baseline": {
-        "source_lang": "en",
-        "corpus_dir": "corpus/08_kafka",
-        "file_count": 3,
-        "sentence_count": 18,
-        "sentence_length_cv": 0.7917,
-        "dialogue_ratio": 0.1671,
-        "short_sentence_ratio": 0.1111,
-        "long_sentence_ratio": 0.3333,
-        "exclam_question_per_1k_units": 0.0,
-        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
-      },
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
       "confusable_neighbors": [
         "伊塔洛·卡尔维诺",
         "博尔赫斯"
@@ -601,7 +601,8 @@
       "directive_templates": {
         "dialogue_ratio_high": "{paras}对话过多削弱窒息感（当前{actual}，须≤{target}）：压缩闲谈，增加人物独自核对荒谬规则与碰壁的细节。",
         "exclam_question_per_1k_high": "{paras}情绪标点过多（当前{actual}，须≤{target}）：把惊呼改成冷静、公文般一丝不苟的荒诞陈述。"
-      }
+      },
+      "compliance_note": "PG #5200 David Wyllie 英译属 ©2002 版权授权展示而非全球公版，按最严 MIT 口径清退语料并归入 B2 纯技法契约"
     },
     "汪曾祺": {
       "author": "汪曾祺",
@@ -711,6 +712,10 @@
           "min": 14.0,
           "max": 32.0,
           "label": "句均字长"
+        },
+        "lexical_diversity": {
+          "min": 0.45,
+          "label": "冷峻凝练词汇丰富度"
         }
       },
       "anti_style_traps": [
@@ -841,6 +846,10 @@
         "action_tail_para_ratio": {
           "min": 0.7,
           "label": "动作/对白收尾段占比"
+        },
+        "material_color_anchor_per_1k": {
+          "min": 1.2,
+          "label": "武侠兵器与器物锚点"
         }
       },
       "anti_style_traps": [
@@ -1035,7 +1044,7 @@
           "label": "反问/机锋密度(/千字)"
         },
         "causal_connector_per_1k": {
-          "max": 4.0,
+          "max": 8.0,
           "label": "因果解释词密度(/千字)"
         },
         "emotion_label_per_1k": {
@@ -1043,11 +1052,11 @@
           "label": "直白情绪标签密度(/千字)"
         },
         "metaphor_simile_per_1k": {
-          "min": 5.0,
+          "min": 3.2,
           "label": "华丽悖论比喻(/千字)"
         },
         "material_color_anchor_per_1k": {
-          "min": 4.5,
+          "min": 1.8,
           "label": "唯美器物色彩(/千字)"
         }
       },
@@ -1057,9 +1066,9 @@
         "他终于明白",
         "空气仿佛凝固"
       ],
-      "evidence_tier": "B",
-      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
-      "evidence_subtier": "B1_foreign_pd_structural",
+      "evidence_tier": "A",
+      "evidence_tier_label": "A2级（外文公版原著 + 全球70年公版中文译本16维实测校准：林徽因 d.1955）",
+      "evidence_subtier": "A2_pd_translation",
       "source_pd_structural_baseline": {
         "source_lang": "en",
         "corpus_dir": "corpus/15_oscar_wilde",
@@ -1080,6 +1089,43 @@
       "directive_templates": {
         "dialogue_ratio_low": "{paras}沙龙机锋对白偏少（当前{actual}，须≥{target}）：把叙述改成针锋相对的悖论式对话交锋。",
         "metaphor_simile_per_1k_low": "{paras}华丽意象比喻不足（当前{actual}，须≥{target}）：补入宝石、丝绒、镜面等唯美比喻与悖论金句。"
+      },
+      "pd_translation_calibration": {
+        "total_cjk_chars": 2868,
+        "sources": [
+          {
+            "path": "corpus/15_oscar_wilde/zh_pd_01.txt",
+            "work": "夜莺与玫瑰",
+            "translator": "林徽因",
+            "translator_death_year": 1955,
+            "source_url": "https://zh.wikisource.org/wiki/夜鶯與玫瑰",
+            "license": "Public Domain (author d.1900, translator d.1955-04-01; global 70-yr PD since 2026-01-01)",
+            "cjk_chars": 2868
+          }
+        ],
+        "measured_16d": {
+          "avg_sentence_len": 21.8855,
+          "sentence_length_cv": 0.5548,
+          "dialogue_ratio": 0.522,
+          "sensory_density": 0.1395,
+          "narrator_explanation_ratio": 0.0,
+          "lexical_diversity": 0.7193,
+          "short_burst_ratio": 0.0763,
+          "long_sentence_ratio": 0.0992,
+          "causal_connector_per_1k": 7.32,
+          "emotion_label_per_1k": 0.7,
+          "colloquial_marker_per_1k": 0.35,
+          "material_color_anchor_per_1k": 2.09,
+          "classical_archaic_per_1k": 0.35,
+          "exclam_question_per_1k": 5.23,
+          "metaphor_simile_per_1k": 3.84,
+          "action_tail_para_ratio": 0.9615,
+          "business_numeric_per_1k": 0.0,
+          "business_entity_anchor_per_1k": 0.0,
+          "business_hollow_buzz_per_1k": 0.0
+        },
+        "caveat": "基于林徽因 1923 年《晨报五周年纪念增刊》公版中译《夜莺与玫瑰》（译者 1955 年逝世，2026-01-01 起满全球70年公版）实测校准，保留民国唯美童话译风特征，与原生中文公版 A1 级明确区分标注。",
+        "statistical_caveat": "A2 语料为单篇童话译作（N=1，2,868 字），低于默认多篇下限（min_samples=2），且童话体裁与客厅警句体裁存在差异，仅作透明记录参考。"
       }
     },
     "狄更斯": {
@@ -1117,6 +1163,14 @@
         "dialogue_ratio": {
           "min": 0.22,
           "label": "对白占比"
+        },
+        "avg_sentence_len": {
+          "min": 18.0,
+          "label": "铺陈句均汉字"
+        },
+        "sensory_density": {
+          "min": 3.0,
+          "label": "市井感官细节密度(/千字)"
         }
       },
       "anti_style_traps": [
@@ -1189,6 +1243,10 @@
         "classical_archaic_per_1k": {
           "min": 4.5,
           "label": "典雅考据书面词(/千字)"
+        },
+        "avg_sentence_len": {
+          "min": 19.0,
+          "label": "考据长句均字数"
         }
       },
       "anti_style_traps": [
@@ -1245,6 +1303,14 @@
         "action_tail_para_ratio": {
           "min": 0.65,
           "label": "动作/断喝收尾段占比"
+        },
+        "short_burst_ratio": {
+          "min": 0.16,
+          "label": "逼问短句爆发比"
+        },
+        "narrator_explanation_ratio": {
+          "max": 0.22,
+          "label": "交锋压过旁白解释"
         }
       },
       "anti_style_traps": [
@@ -1414,13 +1480,13 @@
       "source_pd_structural_baseline": {
         "source_lang": "en",
         "corpus_dir": "corpus/20_chekhov",
-        "file_count": 3,
-        "sentence_count": 37,
-        "sentence_length_cv": 0.6414,
-        "dialogue_ratio": 0.6096,
-        "short_sentence_ratio": 0.7297,
+        "file_count": 2,
+        "sentence_count": 26,
+        "sentence_length_cv": 0.6139,
+        "dialogue_ratio": 0.872,
+        "short_sentence_ratio": 0.7692,
         "long_sentence_ratio": 0.0,
-        "exclam_question_per_1k_units": 34.25,
+        "exclam_question_per_1k_units": 46.95,
         "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
       },
       "confusable_neighbors": [
@@ -1472,6 +1538,10 @@
         "action_tail_para_ratio": {
           "min": 0.7,
           "label": "动作/对白收尾段占比"
+        },
+        "lexical_diversity": {
+          "min": 0.45,
+          "label": "红楼词汇丰富度"
         }
       },
       "anti_style_traps": [
@@ -1659,6 +1729,14 @@
         "material_color_anchor_per_1k": {
           "min": 3.5,
           "label": "阴影/器物感官锚点(/千字)"
+        },
+        "sentence_length_cv": {
+          "min": 0.46,
+          "label": "压迫感句长起伏(CV)"
+        },
+        "narrator_explanation_ratio": {
+          "max": 0.24,
+          "label": "偏执独白解释比上限"
         }
       },
       "anti_style_traps": [
@@ -1731,6 +1809,10 @@
         "action_tail_para_ratio": {
           "min": 0.7,
           "label": "线索/对白收尾段占比"
+        },
+        "causal_connector_per_1k": {
+          "max": 4.5,
+          "label": "推理线索克制直白因果"
         }
       },
       "anti_style_traps": [
@@ -1805,20 +1887,8 @@
         "心中涌起一股暖流"
       ],
       "evidence_tier": "B",
-      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
-      "evidence_subtier": "B1_foreign_pd_structural",
-      "source_pd_structural_baseline": {
-        "source_lang": "ja",
-        "corpus_dir": "corpus/26_osamu_dazai",
-        "file_count": 3,
-        "sentence_count": 29,
-        "sentence_length_cv": 0.9771,
-        "dialogue_ratio": 0.0218,
-        "short_sentence_ratio": 0.4483,
-        "long_sentence_ratio": 0.2759,
-        "exclam_question_per_1k_units": 3.91,
-        "note": "源语公版原著跨语种结构/节律参考（非中文译本统计指纹）"
-      },
+      "evidence_tier_label": "B2级（版权保护期内纯技法16维契约，零原文抓取）",
+      "evidence_subtier": "B2_copyright_technique_only",
       "confusable_neighbors": [
         "芥川龙之介",
         "卡夫卡"
@@ -1827,7 +1897,8 @@
       "directive_templates": {
         "dialogue_ratio_high": "{paras}外部对话过多（当前{actual}，须≤{target}）：把篇幅还给第一人称的卑微自嘲与内心独白。",
         "long_sentence_ratio_low": "{paras}绵密自剖长句偏少（当前{actual}，须≥{target}）：用转折自嘲的长句写出小心翼翼的心理波动。"
-      }
+      },
+      "compliance_note": "1948 年《人间失格》按美国 17 U.S.C. § 104A (URAA) 保护至 2043-12-31，按最严全球 MIT 口径清退语料并归入 B2 纯技法契约"
     },
     "芥川龙之介": {
       "author": "芥川龙之介",
@@ -1850,11 +1921,11 @@
       },
       "mechanism_targets": {
         "long_sentence_ratio": {
-          "max": 0.16,
+          "max": 0.18,
           "label": "长复句占比"
         },
         "causal_connector_per_1k": {
-          "max": 3.5,
+          "max": 5.2,
           "label": "因果解释词密度(/千字)"
         },
         "emotion_label_per_1k": {
@@ -1866,7 +1937,7 @@
           "label": "冷事实/悬置收尾段占比"
         },
         "classical_archaic_per_1k": {
-          "min": 4.0,
+          "min": 0.8,
           "label": "冷峭古雅书面词(/千字)"
         },
         "exclam_question_per_1k": {
@@ -1875,14 +1946,14 @@
         }
       },
       "anti_style_traps": [
-        "罗生门",
+        "各执一词的罗生门",
         "人性的自私",
         "他终于明白",
         "空气仿佛凝固"
       ],
-      "evidence_tier": "B",
-      "evidence_tier_label": "B1级（16维机制契约 + 源语公版结构参考；无合法中文公版译本指纹）",
-      "evidence_subtier": "B1_foreign_pd_structural",
+      "evidence_tier": "A",
+      "evidence_tier_label": "A2级（外文公版原著 + 全球70年公版中文译本16维实测校准：鲁迅 d.1936 / 谢六逸 d.1945）",
+      "evidence_subtier": "A2_pd_translation",
       "source_pd_structural_baseline": {
         "source_lang": "ja",
         "corpus_dir": "corpus/27_ryunosuke_akutagawa",
@@ -1903,6 +1974,61 @@
       "directive_templates": {
         "classical_archaic_per_1k_low": "{paras}冷峭古雅书面质感不足（当前{actual}，须≥{target}）：补入克制典雅的书面语词，拉出冷峻审视距离。",
         "exclam_question_per_1k_low": "{paras}证词疑点与反问张力不足（当前{actual}，须≥{target}）：在多方口供矛盾处留出尖锐质问或悬疑断口。"
+      },
+      "pd_translation_calibration": {
+        "total_cjk_chars": 11933,
+        "sources": [
+          {
+            "path": "corpus/27_ryunosuke_akutagawa/zh_pd_01.txt",
+            "work": "罗生门",
+            "translator": "鲁迅",
+            "translator_death_year": 1936,
+            "source_url": "https://zh.wikisource.org/wiki/羅生門",
+            "license": "Public Domain (author d.1927, translator d.1936; global 70-yr PD)",
+            "cjk_chars": 3420
+          },
+          {
+            "path": "corpus/27_ryunosuke_akutagawa/zh_pd_02.txt",
+            "work": "鼻子",
+            "translator": "鲁迅",
+            "translator_death_year": 1936,
+            "source_url": "https://zh.wikisource.org/wiki/鼻子",
+            "license": "Public Domain (author d.1927, translator d.1936; global 70-yr PD)",
+            "cjk_chars": 3494
+          },
+          {
+            "path": "corpus/27_ryunosuke_akutagawa/zh_pd_03.txt",
+            "work": "阿富的贞操",
+            "translator": "谢六逸",
+            "translator_death_year": 1945,
+            "source_url": "https://zh.wikisource.org/wiki/阿富的貞操",
+            "license": "Public Domain (author d.1927, translator d.1945; global 70-yr PD)",
+            "cjk_chars": 5019
+          }
+        ],
+        "measured_16d": {
+          "avg_sentence_len": 23.3961,
+          "sentence_length_cv": 0.5847,
+          "dialogue_ratio": 0.1435,
+          "sensory_density": 0.2514,
+          "narrator_explanation_ratio": 0.0078,
+          "lexical_diversity": 0.7084,
+          "short_burst_ratio": 0.1157,
+          "long_sentence_ratio": 0.1569,
+          "causal_connector_per_1k": 4.53,
+          "emotion_label_per_1k": 0.17,
+          "colloquial_marker_per_1k": 0.0,
+          "material_color_anchor_per_1k": 0.42,
+          "classical_archaic_per_1k": 1.01,
+          "exclam_question_per_1k": 5.36,
+          "metaphor_simile_per_1k": 1.26,
+          "action_tail_para_ratio": 0.9924,
+          "business_numeric_per_1k": 0.0,
+          "business_entity_anchor_per_1k": 0.0,
+          "business_hollow_buzz_per_1k": 0.0
+        },
+        "caveat": "基于民国公版中译本（鲁迅 1921 / 谢六逸 1920s）16维实测校准，译文保留了直译日语连接词的民国译风特征，与原生中文公版 A1 级明确区分标注。",
+        "statistical_caveat": "A2 语料中 57.9% 为鲁迅译文，16D 距离受译者声线影响（近鲁迅原著）；仅作历史公版中译校准参考，不等同于现代独立译本统计。"
       }
     },
     "雷蒙德·钱德勒": {
@@ -2212,6 +2338,10 @@
         "sensory_density": {
           "min": 0.2,
           "label": "质朴感官词密度(/百字)"
+        },
+        "lexical_diversity": {
+          "min": 0.45,
+          "label": "乡土白描词汇丰富度"
         }
       },
       "anti_style_traps": [
@@ -2424,6 +2554,10 @@
         "action_tail_para_ratio": {
           "min": 0.68,
           "label": "冷幽默/动作收尾段占比"
+        },
+        "metaphor_simile_per_1k": {
+          "min": 1.8,
+          "label": "黑色幽默奇喻密度(/千字)"
         }
       },
       "anti_style_traps": [
@@ -2484,6 +2618,10 @@
         "action_tail_para_ratio": {
           "min": 0.65,
           "label": "拆台/动作收尾段占比"
+        },
+        "lexical_diversity": {
+          "min": 0.5,
+          "label": "机智讽刺词汇丰富度"
         }
       },
       "anti_style_traps": [
@@ -2507,8 +2645,8 @@
     }
   },
   "evidence_tier_counts": {
-    "A": 3,
-    "B": 33,
+    "A": 5,
+    "B": 31,
     "C": 0
   }
 }

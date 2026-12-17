@@ -24,8 +24,9 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 if __package__:
-    from . import chapter_discovery, ledger_auto, llm_client, sepia_lint, structure_probe, style_blend, style_contract, style_fingerprint
+    from . import brief_compiler, chapter_discovery, ledger_auto, llm_client, sepia_lint, structure_probe, style_blend, style_contract, style_fingerprint
 else:
+    import brief_compiler  # type: ignore[no-redef]
     import chapter_discovery  # type: ignore[no-redef]
     import ledger_auto  # type: ignore[no-redef]
     import llm_client  # type: ignore[no-redef]
@@ -45,7 +46,7 @@ _DECISION_VERB_RE = re.compile(
 )
 _SYSTEM_LEAKAGE_RE = re.compile(
     r"(?:【WRITSEAL|【硬性底线】|【确定性差值清单|【结构化差值清单|【上一章硬账本】|【返工要求】|【待修订草稿】|【必含场景节拍】|"
-    r"【强压骨肉味融合契约|【骨肉味融合契约|【强压大师文风契约|【大师文风契约|===\s*[^\n]{0,20}账本[^\n]{0,20}===|"
+    r"【强压骨肉味融合契约|【骨肉味融合契约|【强压文风硬契约|【目标文风契约|【强压大师文风契约|【大师文风契约|===\s*[^\n]{0,20}账本[^\n]{0,20}===|"
     r"CHAR_DEFICIT|CHAR_OVERFLOW|LEDGER_CONFLICT|MISSING_BEAT|SYSTEM_LEAKAGE|"
     r"STYLE_GENERIC_COLLAPSE|STYLE_BLEND_ANTI_PATTERN|STYLE_ANTI_PATTERN|"
     r"<SYSTEM_MESSAGE>|(?:^|\n)\s*(?:System|SYSTEM)\s*[:：])"
@@ -120,6 +121,8 @@ def build_generation_prompt(
     style_pressure: str = "normal",
     blend: Optional[Tuple[str, str, str]] = None,
     scene_mode: str = "balanced",
+    custom_contracts: Optional[Sequence[str]] = None,
+    allow_override: bool = False,
 ) -> str:
     """Build initial chapter generation prompt with interval word cap and auto-injected ledger."""
     ch_id = str(chapter_spec.get("chapter_id") or "ch01")
@@ -149,11 +152,16 @@ def build_generation_prompt(
     if author and blend is not None:
         raise ValueError("不能同时指定 author 与 blend。")
     if author:
-        contract_txt = style_contract.compile_author_contract_prompt(author, pressure=style_pressure)
+        contract_txt = style_contract.compile_author_contract_prompt(
+            author, pressure=style_pressure, custom_contracts=custom_contracts, allow_override=allow_override
+        )
         if contract_txt:
             lines.append(contract_txt)
     elif blend is not None:
-        lines.append(style_blend.render_blend_prompt(blend[0], blend[1], blend[2], pressure=style_pressure, scene_mode=scene_mode))
+        lines.append(style_blend.render_blend_prompt(
+            blend[0], blend[1], blend[2], pressure=style_pressure, scene_mode=scene_mode,
+            custom_contracts=custom_contracts, allow_override=allow_override,
+        ))
     lines.append("【输出要求】：直接输出纯正文，不要加字数自报、大纲复述、规则标签或解释性前后缀。")
     return "\n\n".join(lines)
 
@@ -164,6 +172,8 @@ def _build_revision_prompt(
     strategy: str,
     ledger: Optional[Dict[str, Any]] = None,
     chapter_id: str = "",
+    canonical_facts: Optional[Dict[str, Any]] = None,
+    style_reminder: str = "",
 ) -> str:
     """Build deterministic Diff-IR revision prompt (targeted patch-and-expand vs full rewrite)."""
     if not blocking_gaps:
@@ -178,6 +188,10 @@ def _build_revision_prompt(
         lines.append(f"{idx}. [{gap['code']}] {gap['instruction']}")
     if ledger:
         lines.append(ledger_auto.format_ledger_injection(ledger))
+    elif canonical_facts:
+        lines.append(ledger_auto.format_ledger_injection({"canonical_facts": canonical_facts}))
+    if style_reminder:
+        lines.append(style_reminder)
     lines.extend([
         "【返工要求】：直接输出修订后的完整章节纯正文，严禁在正文中残留任何指令标题、错误码或字数自报。",
         "【待修订草稿】：",
@@ -214,13 +228,24 @@ def _evaluate_style_contract(
     author: Optional[str],
     enforce_style: bool,
     style_pressure: str = "normal",
+    custom_contracts: Optional[Sequence[str]] = None,
+    allow_override: bool = False,
 ) -> Tuple[Optional[Dict[str, Any]], List[Dict[str, Any]]]:
     if not author:
         return None, []
-    rep = style_contract.audit_style_contract(raw, author, pressure=style_pressure)
+    rep = style_contract.audit_style_contract(
+        raw, author, pressure=style_pressure, custom_contracts=custom_contracts, allow_override=allow_override
+    )
     gaps: List[Dict[str, Any]] = []
     active_enforce = enforce_style or (str(style_pressure).lower().strip() == "high")
-    if active_enforce and rep.get("contract_found") and not rep.get("passed", True):
+    if active_enforce and not rep.get("contract_found"):
+        gaps.append({
+            "code": "UNKNOWN_AUTHOR_CONTRACT",
+            "metric": "author",
+            "offending_paragraphs": [],
+            "instruction": f"未知作家文风契约「{author}」，请改用内置 36 位作家名或通过 --custom-contract 传入自定义契约。",
+        })
+    elif active_enforce and rep.get("contract_found") and not rep.get("passed", True):
         for v in rep.get("violations") or []:
             gaps.append({
                 "code": v["code"],
@@ -237,14 +262,31 @@ def _evaluate_style_blend(
     enforce_style: bool,
     style_pressure: str = "normal",
     scene_mode: str = "balanced",
+    custom_contracts: Optional[Sequence[str]] = None,
+    allow_override: bool = False,
 ) -> Tuple[Optional[Dict[str, Any]], List[Dict[str, Any]]]:
     if blend is None:
         return None, []
+    norm_p = style_blend.validate_pressure(style_pressure)
     if count_cjk_chars(raw) <= 0:
-        # Validate blend authors and scene_mode even when draft is empty
-        style_blend.compile_blend_contract(blend[0], blend[1], blend[2], scene_mode=scene_mode)
+        compiled = style_blend.compile_blend_contract(
+            blend[0], blend[1], blend[2], scene_mode=scene_mode,
+            custom_contracts=custom_contracts, allow_override=allow_override,
+        )
+        if enforce_style or norm_p == "high":
+            return None, [{
+                "code": "STYLE_BLEND_EMPTY_DRAFT",
+                "metric": "cjk_chars",
+                "owner_role": "global",
+                "owner_author": compiled["blend_name"],
+                "offending_paragraphs": [],
+                "instruction": f"[global:{compiled['blend_name']}] 待审计正文为空或不含有效中文字符，无法满足强压骨肉味契约。",
+            }]
         return None, []
-    rep = style_blend.audit_blend_contract(raw, blend[0], blend[1], blend[2], pressure=style_pressure, scene_mode=scene_mode)
+    rep = style_blend.audit_blend_contract(
+        raw, blend[0], blend[1], blend[2], pressure=style_pressure, scene_mode=scene_mode,
+        custom_contracts=custom_contracts, allow_override=allow_override,
+    )
     gaps: List[Dict[str, Any]] = []
     active_enforce = enforce_style or (str(style_pressure).lower().strip() == "high")
     if active_enforce and not rep.get("passed", True):
@@ -293,6 +335,52 @@ def _collect_length_and_leakage_gaps(
     return gaps
 
 
+def _collect_spec_gaps(
+    conflicts: Sequence[Dict[str, Any]],
+    missing_beats: Sequence[Dict[str, Any]],
+    require_hook: bool,
+    hook_present: bool,
+    decision_chars: Sequence[str],
+    total_decisions: int,
+    min_decisions: int,
+    lint_clean: bool,
+    lint_hits: Sequence[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    gaps: List[Dict[str, Any]] = []
+    for c in conflicts:
+        gaps.append({
+            "code": "LEDGER_CONFLICT",
+            "detail": c,
+            "instruction": f"{c['message']}；请仅修正冲突段落，锁定正确设定「{c['expected']}」。",
+        })
+    for b in missing_beats:
+        gaps.append({
+            "code": "MISSING_BEAT",
+            "detail": b,
+            "instruction": f"缺失大纲必含节拍「{b['label']}」，请插入对应场景并自然落入锚点词（{'/'.join(b['expected_keywords'])}）。",
+        })
+    if require_hook and not hook_present:
+        gaps.append({
+            "code": "MISSING_HOOK",
+            "instruction": "章末 260 字内未检测到明确未决钩子，请改写结尾保留具体悬念/问题/动作中断，删除强行和解或总结句。",
+        })
+    if decision_chars and total_decisions < min_decisions:
+        gaps.append({
+            "code": "LOW_CHARACTER_DECISIONS",
+            "found": total_decisions,
+            "required": min_decisions,
+            "instruction": f"指定角色（{'、'.join(decision_chars)}）独立决策数仅 {total_decisions} 次（要求 ≥{min_decisions} 次），请补写具体拒绝、拍板、签字或反制动作。",
+        })
+    if lint_clean and lint_hits:
+        matched_words = list(dict.fromkeys(str(h.get("matched", "")) for h in lint_hits if h.get("matched")))[:6]
+        gaps.append({
+            "code": "LINT_CLICHE_HITS",
+            "hit_count": len(lint_hits),
+            "instruction": f"检测到 {len(lint_hits)} 处 AI 套话命中（{'、'.join(matched_words)}），请局部改写为具体动作与器物细节。",
+        })
+    return gaps
+
+
 def audit_draft_against_spec(
     draft_text: str,
     chapter_spec: Dict[str, Any],
@@ -306,6 +394,8 @@ def audit_draft_against_spec(
     max_style_distance: float = 1.2,
     blend: Optional[Tuple[str, str, str]] = None,
     scene_mode: str = "balanced",
+    custom_contracts: Optional[Sequence[str]] = None,
+    allow_override: bool = False,
 ) -> Dict[str, Any]:
     """Deterministically audit a chapter draft against outline spec + ledger (zero API)."""
     raw = draft_text if isinstance(draft_text, str) else ""
@@ -332,41 +422,18 @@ def audit_draft_against_spec(
     style_rep, style_gap = _evaluate_style_fingerprint(raw, style_fp_vec, enforce_style, max_style_distance)
     if author and blend is not None:
         raise ValueError("不能同时指定 author 与 blend。")
-    contract_rep, contract_gaps = _evaluate_style_contract(raw, author, enforce_style, style_pressure)
-    blend_rep, blend_gaps = _evaluate_style_blend(raw, blend, enforce_style, style_pressure, scene_mode)
+    contract_rep, contract_gaps = _evaluate_style_contract(
+        raw, author, enforce_style, style_pressure, custom_contracts=custom_contracts, allow_override=allow_override
+    )
+    blend_rep, blend_gaps = _evaluate_style_blend(
+        raw, blend, enforce_style, style_pressure, scene_mode, custom_contracts=custom_contracts, allow_override=allow_override
+    )
 
     blocking_gaps = _collect_length_and_leakage_gaps(cjk_chars, target_min, target_max, leaks)
-    for c in conflicts:
-        blocking_gaps.append({
-            "code": "LEDGER_CONFLICT",
-            "detail": c,
-            "instruction": f"{c['message']}；请仅修正冲突段落，锁定正确设定「{c['expected']}」。",
-        })
-    for b in missing_beats:
-        blocking_gaps.append({
-            "code": "MISSING_BEAT",
-            "detail": b,
-            "instruction": f"缺失大纲必含节拍「{b['label']}」，请插入对应场景并自然落入锚点词（{'/'.join(b['expected_keywords'])}）。",
-        })
-    if require_hook and not hook_present:
-        blocking_gaps.append({
-            "code": "MISSING_HOOK",
-            "instruction": "章末 260 字内未检测到明确未决钩子，请改写结尾保留具体悬念/问题/动作中断，删除强行和解或总结句。",
-        })
-    if decision_chars and total_decisions < min_decisions:
-        blocking_gaps.append({
-            "code": "LOW_CHARACTER_DECISIONS",
-            "found": total_decisions,
-            "required": min_decisions,
-            "instruction": f"指定角色（{'、'.join(decision_chars)}）独立决策数仅 {total_decisions} 次（要求 ≥{min_decisions} 次），请补写具体拒绝、拍板、签字或反制动作。",
-        })
-    if lint_clean and lint_hits:
-        matched_words = list(dict.fromkeys(str(h.get("matched", "")) for h in lint_hits if h.get("matched")))[:6]
-        blocking_gaps.append({
-            "code": "LINT_CLICHE_HITS",
-            "hit_count": len(lint_hits),
-            "instruction": f"检测到 {len(lint_hits)} 处 AI 套话命中（{'、'.join(matched_words)}），请局部改写为具体动作与器物细节。",
-        })
+    blocking_gaps.extend(_collect_spec_gaps(
+        conflicts, missing_beats, require_hook, hook_present,
+        decision_chars, total_decisions, min_decisions, lint_clean, lint_hits,
+    ))
     if style_gap is not None:
         blocking_gaps.append(style_gap)
     blocking_gaps.extend(contract_gaps)
@@ -400,7 +467,11 @@ def audit_draft_against_spec(
         **({"style_fingerprint_report": style_rep} if style_rep is not None else {}),
         **({"style_contract_report": contract_rep} if contract_rep is not None else {}),
         **({"style_blend_report": blend_rep} if blend_rep is not None else {}),
-        "revision_prompt": _build_revision_prompt(raw, blocking_gaps, strategy, ledger=ledger, chapter_id=ch_id),
+        "revision_prompt": _build_revision_prompt(
+            raw, blocking_gaps, strategy, ledger=ledger, chapter_id=ch_id,
+            canonical_facts=chapter_spec.get("canonical_facts"),
+            style_reminder=(style_contract.compile_author_contract_prompt(author, pressure=style_pressure, custom_contracts=custom_contracts, allow_override=allow_override) if author else ""),
+        ),
     }
 
 
@@ -421,11 +492,16 @@ def run_draft_loop(
     enforce_style: bool = False,
     blend: Optional[Tuple[str, str, str]] = None,
     scene_mode: str = "balanced",
+    custom_contracts: Optional[Sequence[str]] = None,
+    allow_override: bool = False,
     generator_fn: Optional[Callable[[str, int], str]] = None,
 ) -> Dict[str, Any]:
     """Run generate -> deterministic audit -> targeted revision loop up to `max_rounds`."""
     rounds_cap = max(1, int(max_rounds))
-    init_prompt = build_generation_prompt(chapter_spec, ledger=ledger, author=author, style_pressure=style_pressure, blend=blend, scene_mode=scene_mode)
+    init_prompt = build_generation_prompt(
+        chapter_spec, ledger=ledger, author=author, style_pressure=style_pressure,
+        blend=blend, scene_mode=scene_mode, custom_contracts=custom_contracts, allow_override=allow_override,
+    )
     if dry_run or (generator_fn is None and not provider):
         return {
             "schema_version": "writseal.draft_loop.v1",
@@ -460,6 +536,7 @@ def run_draft_loop(
         last_audit = audit_draft_against_spec(
             current_draft, chapter_spec, ledger=ledger,
             lint_clean=lint_clean, style_fp_vec=style_fp_vec, author=author, style_pressure=style_pressure, enforce_style=enforce_style, blend=blend, scene_mode=scene_mode,
+            custom_contracts=custom_contracts, allow_override=allow_override,
         )
         history.append({
             "round": r_idx,
@@ -523,7 +600,9 @@ def add_draft_loop_subparsers(subparsers: Any) -> None:
     p_diff.add_argument("--bone", default=None, help="Optional Bone author for 3-author blend (requires --flesh and --flavor).")
     p_diff.add_argument("--flesh", default=None, help="Optional Flesh author for 3-author blend (requires --bone and --flavor).")
     p_diff.add_argument("--flavor", default=None, help="Optional Flavor author for 3-author blend (requires --bone and --flesh).")
-    p_diff.add_argument("--scene-mode", choices=["balanced", "transition", "dialogue", "action", "climax"], default="balanced", help="Scene intensity valve for blend contracts (balanced|transition|dialogue|action|climax).")
+    p_diff.add_argument("--scene-mode", choices=list(brief_compiler.SCENE_MODE_PROFILES.keys()), default="balanced", help="Scene intensity valve for blend contracts (balanced|transition|dialogue|action|climax).")
+    p_diff.add_argument("--custom-contract", action="append", default=None, help="Optional path to custom 16D style contract JSON (repeatable).")
+    p_diff.add_argument("--allow-override-builtin", action="store_true", help="Allow custom contract to override a built-in author name.")
     p_diff.add_argument("--style-pressure", choices=["normal", "high"], default="normal", help="Style pressure: normal (remind-only unless --enforce-style) or high (hard quantitative enforcement).")
     p_diff.add_argument("--style-fingerprint", default=None, help="Optional 6D style fingerprint JSON for drift scoring.")
     p_diff.add_argument("--enforce-style", action="store_true", help="Treat high 6D style fingerprint drift as a blocking revision gap.")
@@ -549,7 +628,9 @@ def add_draft_loop_subparsers(subparsers: Any) -> None:
     p_loop.add_argument("--bone", default=None, help="Optional Bone author for 3-author blend (requires --flesh and --flavor).")
     p_loop.add_argument("--flesh", default=None, help="Optional Flesh author for 3-author blend (requires --bone and --flavor).")
     p_loop.add_argument("--flavor", default=None, help="Optional Flavor author for 3-author blend (requires --bone and --flesh).")
-    p_loop.add_argument("--scene-mode", choices=["balanced", "transition", "dialogue", "action", "climax"], default="balanced", help="Scene intensity valve for blend contracts (balanced|transition|dialogue|action|climax).")
+    p_loop.add_argument("--scene-mode", choices=list(brief_compiler.SCENE_MODE_PROFILES.keys()), default="balanced", help="Scene intensity valve for blend contracts (balanced|transition|dialogue|action|climax).")
+    p_loop.add_argument("--custom-contract", action="append", default=None, help="Optional path to custom 16D style contract JSON (repeatable).")
+    p_loop.add_argument("--allow-override-builtin", action="store_true", help="Allow custom contract to override a built-in author name.")
     p_loop.add_argument("--style-pressure", choices=["normal", "high"], default="normal", help="Style pressure: normal or high (auto-enforces quantitative style contract + anti-generic collapse gate).")
     p_loop.add_argument("--style-fingerprint", default=None, help="Optional 6D style fingerprint JSON for drift scoring.")
     p_loop.add_argument("--enforce-style", action="store_true", help="Treat high 6D style fingerprint drift as a blocking revision gap.")
@@ -561,8 +642,7 @@ def add_draft_loop_subparsers(subparsers: Any) -> None:
 
 
 def _load_ledger_json(ledger_path: Path) -> Dict[str, Any]:
-    chapter_discovery.ensure_no_symlink_in_path(str(ledger_path))
-    data = json.loads(ledger_path.read_text(encoding="utf-8"))
+    data = json.loads(chapter_discovery.read_chapter_text(str(ledger_path)))
     if not isinstance(data, dict):
         raise ValueError("ledger JSON 根节点必须是对象")
     return data
@@ -576,8 +656,7 @@ def _safe_chapter_stem(chapter_id: str) -> str:
 
 
 def _load_chapter_spec(spec_path: Path, chapter_id: Optional[str]) -> Dict[str, Any]:
-    chapter_discovery.ensure_no_symlink_in_path(str(spec_path))
-    raw = json.loads(spec_path.read_text(encoding="utf-8"))
+    raw = json.loads(chapter_discovery.read_chapter_text(str(spec_path)))
     if isinstance(raw, dict) and isinstance(raw.get("chapters"), list):
         chapters = raw["chapters"]
         target = next((c for c in chapters if str(c.get("chapter_id")) == chapter_id), chapters[0] if (not chapter_id and chapters) else None)
@@ -611,6 +690,8 @@ def cmd_draft_diff(args: argparse.Namespace) -> int:
             enforce_style=bool(getattr(args, "enforce_style", False)),
             blend=blend,
             scene_mode=str(getattr(args, "scene_mode", "balanced")),
+            custom_contracts=getattr(args, "custom_contract", None),
+            allow_override=bool(getattr(args, "allow_override_builtin", False)),
         )
     except (FileNotFoundError, ValueError, UnicodeDecodeError, OSError, json.JSONDecodeError) as exc:
         print(f"草稿质检错误：{exc}", file=sys.stderr)
@@ -639,6 +720,8 @@ def cmd_draft_loop(args: argparse.Namespace) -> int:
             allow_proxy=bool(args.allow_proxy), lint_clean=bool(getattr(args, "lint_clean", False)),
             style_fp_vec=fp_vec, author=getattr(args, "author", None), style_pressure=str(getattr(args, "style_pressure", "normal")), enforce_style=bool(getattr(args, "enforce_style", False)),
             blend=blend, scene_mode=str(getattr(args, "scene_mode", "balanced")),
+            custom_contracts=getattr(args, "custom_contract", None),
+            allow_override=bool(getattr(args, "allow_override_builtin", False)),
         )
         if args.out_dir and res.get("mode") != "dry_run":
             out_d = Path(args.out_dir)
@@ -646,15 +729,19 @@ def cmd_draft_loop(args: argparse.Namespace) -> int:
             out_d.mkdir(parents=True, exist_ok=True)
             cid = _safe_chapter_stem(res["chapter_id"])
             resolved_out = out_d.resolve()
-            draft_out = (out_d / f"{cid}.txt").resolve()
-            if draft_out.parent != resolved_out:
-                raise ValueError(f"chapter_id 输出路径越界：{res['chapter_id']!r}")
-            draft_out.write_text(res["final_draft"], encoding="utf-8")
+            draft_path = out_d / f"{cid}.txt"
             ledger_name = f"{cid}.ledger.json" if res.get("passed") else f"{cid}.failed_ledger.json"
-            (out_d / ledger_name).write_text(json.dumps(res["updated_ledger"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            (out_d / f"{cid}.loop_report.json").write_text(
+            ledger_path = out_d / ledger_name
+            report_path = out_d / f"{cid}.loop_report.json"
+            for target_p in (draft_path, ledger_path, report_path):
+                chapter_discovery.ensure_no_symlink_in_path(target_p)
+                if target_p.parent.resolve() != resolved_out:
+                    raise ValueError(f"chapter_id 输出路径越界：{res['chapter_id']!r}")
+            chapter_discovery.write_safe_utf8(draft_path, res["final_draft"])
+            chapter_discovery.write_safe_utf8(ledger_path, json.dumps(res["updated_ledger"], ensure_ascii=False, indent=2) + "\n")
+            chapter_discovery.write_safe_utf8(
+                report_path,
                 json.dumps({k: v for k, v in res.items() if k != "final_draft"}, ensure_ascii=False, indent=2) + "\n",
-                encoding="utf-8",
             )
     except (FileNotFoundError, ValueError, RuntimeError, OSError, json.JSONDecodeError) as exc:
         print(f"闭环生成错误：{exc}", file=sys.stderr)

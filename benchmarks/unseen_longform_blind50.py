@@ -257,6 +257,66 @@ def _compute_canonical_seal(rows: Sequence[Dict[str, Any]]) -> str:
     return hashlib.sha256(json.dumps(canonical, separators=(",", ":")).encode("utf-8")).hexdigest()[:16]
 
 
+def _evaluate_longform_cases(
+    cases: List[Dict[str, Any]], median_ai_cjk: int, cfg: Dict[str, Any], mdl: Dict[str, Any]
+) -> Dict[str, Any]:
+    """Score full-chapter and length-matched slices across Layer 1, Layer 1.5, and unified detector."""
+    c_l1, c_l15, c_uni = collections.Counter(), collections.Counter(), collections.Counter()
+    c_l1_lm, c_l15_lm = collections.Counter(), collections.Counter()
+    hu_probs: List[float] = []
+    hu_probs_lm: List[float] = []
+    ai_probs: List[float] = []
+    by_model: Dict[str, List[int]] = collections.defaultdict(lambda: [0, 0, 0])
+    manifest_rows: List[Dict[str, Any]] = []
+
+    for item in cases:
+        txt = item["text"]
+        lbl = 1 if item["label"] == "ai" else 0
+        sc = sepia_lint.compute_score(txt, config=cfg)
+        l1_hit = (sc.get("meter") or {}).get("state") == "review_recommended"
+        l15_res = fsc.score_flat_sketch(txt, model=mdl)
+        l15_hit = bool(l15_res["triggered"])
+        det = ai_detector.detect_ai_prose(txt)
+        uni_hit = det["verdict"] == "high_ai_risk"
+        prob = float(l15_res["probability"] or 0.0)
+        (ai_probs if lbl == 1 else hu_probs).append(prob)
+
+        for ctr, hit in ((c_l1, l1_hit), (c_l15, l15_hit), (c_uni, uni_hit)):
+            k = "tp" if (lbl == 1 and hit) else "fp" if (lbl == 0 and hit) else "fn" if (lbl == 1 and not hit) else "tn"
+            ctr[k] += 1
+
+        if lbl == 0:
+            lm_txt = _truncate_to_cjk_budget(txt, median_ai_cjk)
+            sc_lm = sepia_lint.compute_score(lm_txt, config=cfg)
+            l1_lm_hit = (sc_lm.get("meter") or {}).get("state") == "review_recommended"
+            l15_lm_res = fsc.score_flat_sketch(lm_txt, model=mdl)
+            l15_lm_hit = bool(l15_lm_res["triggered"])
+            hu_probs_lm.append(float(l15_lm_res["probability"] or 0.0))
+        else:
+            l1_lm_hit, l15_lm_hit = l1_hit, l15_hit
+        for ctr, hit in ((c_l1_lm, l1_lm_hit), (c_l15_lm, l15_lm_hit)):
+            k = "tp" if (lbl == 1 and hit) else "fp" if (lbl == 0 and hit) else "fn" if (lbl == 1 and not hit) else "tn"
+            ctr[k] += 1
+
+        if lbl == 1:
+            by_model[item["model"]][0] += int(l15_hit)
+            by_model[item["model"]][1] += int(uni_hit)
+            by_model[item["model"]][2] += 1
+
+        manifest_rows.append({
+            "case_id": item["case_id"], "label": item["label"], "source": item["source"],
+            "model": item["model"], "cjk_chars": item["cjk_chars"], "text_sha256": item["text_sha256"],
+            "l1_review": l1_hit, "l15_prob": prob, "l15_triggered": l15_hit, "unified_verdict": det["verdict"],
+        })
+
+    return {
+        "c_l1": c_l1, "c_l15": c_l15, "c_uni": c_uni,
+        "c_l1_lm": c_l1_lm, "c_l15_lm": c_l15_lm,
+        "hu_probs": hu_probs, "hu_probs_lm": hu_probs_lm, "ai_probs": ai_probs,
+        "by_model": by_model, "manifest_rows": manifest_rows,
+    }
+
+
 def run_unseen_longform_benchmark(
     data_dir: Path,
     n_human: int = 60,
@@ -292,65 +352,11 @@ def run_unseen_longform_benchmark(
     bt_overlap_cnt = len(case_full_hashes & bt_hashes)
     median_ai_cjk = sorted(x["cjk_chars"] for x in ais)[len(ais) // 2]
 
-    c_l1 = collections.Counter()
-    c_l15 = collections.Counter()
-    c_uni = collections.Counter()
-    c_l1_lm = collections.Counter()
-    c_l15_lm = collections.Counter()
-    hu_probs: List[float] = []
-    hu_probs_lm: List[float] = []
-    ai_probs: List[float] = []
-    by_model: Dict[str, List[int]] = collections.defaultdict(lambda: [0, 0, 0])
-    manifest_rows: List[Dict[str, Any]] = []
-
-    for item in cases:
-        txt = item["text"]
-        lbl = 1 if item["label"] == "ai" else 0
-        sc = sepia_lint.compute_score(txt, config=cfg)
-        l1_hit = (sc.get("meter") or {}).get("state") == "review_recommended"
-        l15_res = fsc.score_flat_sketch(txt, model=mdl)
-        l15_hit = bool(l15_res["triggered"])
-        det = ai_detector.detect_ai_prose(txt)
-        uni_hit = det["verdict"] == "high_ai_risk"
-        prob = float(l15_res["probability"] or 0.0)
-        (ai_probs if lbl == 1 else hu_probs).append(prob)
-
-        for ctr, hit in ((c_l1, l1_hit), (c_l15, l15_hit), (c_uni, uni_hit)):
-            k = "tp" if (lbl == 1 and hit) else "fp" if (lbl == 0 and hit) else "fn" if (lbl == 1 and not hit) else "tn"
-            ctr[k] += 1
-
-        # Length-matched slice: truncate human chapters to median AI length (~988 CJK) to isolate length confound
-        if lbl == 0:
-            lm_txt = _truncate_to_cjk_budget(txt, median_ai_cjk)
-            sc_lm = sepia_lint.compute_score(lm_txt, config=cfg)
-            l1_lm_hit = (sc_lm.get("meter") or {}).get("state") == "review_recommended"
-            l15_lm_res = fsc.score_flat_sketch(lm_txt, model=mdl)
-            l15_lm_hit = bool(l15_lm_res["triggered"])
-            hu_probs_lm.append(float(l15_lm_res["probability"] or 0.0))
-        else:
-            l1_lm_hit = l1_hit
-            l15_lm_hit = l15_hit
-        for ctr, hit in ((c_l1_lm, l1_lm_hit), (c_l15_lm, l15_lm_hit)):
-            k = "tp" if (lbl == 1 and hit) else "fp" if (lbl == 0 and hit) else "fn" if (lbl == 1 and not hit) else "tn"
-            ctr[k] += 1
-
-        if lbl == 1:
-            by_model[item["model"]][0] += int(l15_hit)
-            by_model[item["model"]][1] += int(uni_hit)
-            by_model[item["model"]][2] += 1
-
-        manifest_rows.append({
-            "case_id": item["case_id"],
-            "label": item["label"],
-            "source": item["source"],
-            "model": item["model"],
-            "cjk_chars": item["cjk_chars"],
-            "text_sha256": item["text_sha256"],
-            "l1_review": l1_hit,
-            "l15_prob": prob,
-            "l15_triggered": l15_hit,
-            "unified_verdict": det["verdict"],
-        })
+    ev = _evaluate_longform_cases(cases, median_ai_cjk, cfg, mdl)
+    c_l1, c_l15, c_uni = ev["c_l1"], ev["c_l15"], ev["c_uni"]
+    c_l1_lm, c_l15_lm = ev["c_l1_lm"], ev["c_l15_lm"]
+    hu_probs, hu_probs_lm, ai_probs = ev["hu_probs"], ev["hu_probs_lm"], ev["ai_probs"]
+    by_model, manifest_rows = ev["by_model"], ev["manifest_rows"]
 
     return {
         "schema_version": "1.1",

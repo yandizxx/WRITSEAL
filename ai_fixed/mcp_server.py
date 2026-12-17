@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WRITSEAL Local MCP (Model Context Protocol) JSON-RPC 2.0 Stdio Server (v3.2.7).
+"""WRITSEAL Local MCP (Model Context Protocol) JSON-RPC 2.0 Stdio Server (v3.3.0).
 
 Pure Python >= 3.10 standard library, zero external dependencies, 100% local & offline.
 Exposes 7 deterministic manuscript QA & continuity tools over standard MCP stdio transport:
@@ -146,7 +146,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "writseal_detect",
-        "description": "Unified multi-layer AI prose detector fusing Layer 1 Core 22 rules, Layer 1.5 v2.0 19-feature stylometric+zlib classifier, optional loopback local-ml perplexity, and paragraph-level hotspot localization.",
+        "description": "Unified multi-layer AI prose detector fusing Layer 1 Core 22 rules, Layer 1.5 v3.4 sparse char 2/3-gram logistic regression, optional loopback local-ml perplexity, and paragraph-level hotspot localization.",
         "inputSchema": {
             "type": "object",
             "properties": {

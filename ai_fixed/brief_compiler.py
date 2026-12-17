@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WRITSEAL Pre-Write Context Compiler (`writseal brief`, v3.2.7).
+"""WRITSEAL Pre-Write Context Compiler (`writseal brief`, v3.3.0).
 
 Pure Python >= 3.10 standard library, zero external dependencies, 100% local & offline.
 Compiles a deterministic, zero-future-leakage pre-write context brief for Chapter N
@@ -14,7 +14,7 @@ import json
 import os
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 if __package__:
     from . import (
@@ -108,6 +108,8 @@ def _build_style_lock(
     style: Optional[str],
     scene_mode: Optional[str] = None,
     blend_spec: Optional[Tuple[str, str, str]] = None,
+    custom_contracts: Optional[Sequence[str]] = None,
+    allow_override: bool = False,
 ) -> Dict[str, Any]:
     cfg = sepia_lint.load_runtime_config(None)
     core_rules = getattr(cfg, "rule_patterns", None) or getattr(cfg, "core_rules", None) or getattr(cfg, "rules", None) or []
@@ -122,14 +124,36 @@ def _build_style_lock(
     if style and blend_spec is not None:
         raise ValueError("不能同时指定 --style 与骨肉味融合参数（--blend-preset / --bone --flesh --flavor）。")
     if style:
-        lock["style_guidance"] = sepia_lint.resolve_style_guidance(style, config=cfg)
+        if custom_contracts:
+            if __package__:
+                from . import style_contract as _sc
+            else:
+                import style_contract as _sc  # type: ignore[no-redef]
+            merged_c = _sc.load_style_contracts(custom_contracts=custom_contracts, allow_override=allow_override)
+            c_entry = merged_c.get(style)
+            if isinstance(c_entry, dict) and c_entry.get("evidence_subtier") == "A_user_calibrated":
+                pr = c_entry.get("prompt_rules") or {}
+                lock["style_guidance"] = {
+                    "requested": style,
+                    "track": style,
+                    "label": "自定义 16D 文风合约",
+                    "focus": str(c_entry.get("tag") or ""),
+                    "checklist": list(pr.get("must_do") or [])[:4],
+                }
+            else:
+                lock["style_guidance"] = sepia_lint.resolve_style_guidance(style, config=cfg)
+        else:
+            lock["style_guidance"] = sepia_lint.resolve_style_guidance(style, config=cfg)
     if blend_spec is not None:
         if __package__:
             from . import style_blend as _sb
         else:
             import style_blend as _sb  # type: ignore[no-redef]
         b_auth, f_auth, v_auth = blend_spec
-        compiled = _sb.compile_blend_contract(b_auth, f_auth, v_auth, scene_mode=scene_profile["mode"])
+        compiled = _sb.compile_blend_contract(
+            b_auth, f_auth, v_auth, scene_mode=scene_profile["mode"],
+            custom_contracts=custom_contracts, allow_override=allow_override,
+        )
         lock["style_blend"] = {
             "blend_name": compiled["blend_name"],
             "bone": b_auth,
@@ -140,7 +164,10 @@ def _build_style_lock(
             "conflicts_resolved": compiled["conflicts_resolved"],
             "near_kin_warnings": compiled["near_kin_warnings"],
             "role_coverage_warnings": compiled["role_coverage_warnings"],
-            "prompt": _sb.render_blend_prompt(b_auth, f_auth, v_auth, pressure="high", scene_mode=scene_profile["mode"], compiled_blend=compiled),
+            "prompt": _sb.render_blend_prompt(
+                b_auth, f_auth, v_auth, pressure="high", scene_mode=scene_profile["mode"],
+                compiled_blend=compiled, custom_contracts=custom_contracts, allow_override=allow_override,
+            ),
         }
     if author_profile_path:
         prof = style_profile.load_style_profile(author_profile_path)
@@ -221,7 +248,7 @@ def _render_style_section(style_lock: Dict[str, Any]) -> List[str]:
     pinned_tail = [ln for ln in lines if "三家联合假仿写黑名单" in ln]
     body_lines = [ln for ln in lines if "三家联合假仿写黑名单" not in ln]
     reserve = sum(len(ln) + 1 for ln in pinned_tail)
-    body_limit = max(200, limit - reserve)
+    body_limit = max(0, limit - reserve)
     out: List[str] = []
     used = 0
     for ln in body_lines:
@@ -380,6 +407,8 @@ def compile_prewrite_brief(
     bone: Optional[str] = None,
     flesh: Optional[str] = None,
     flavor: Optional[str] = None,
+    custom_contracts: Optional[Sequence[str]] = None,
+    allow_override: bool = False,
 ) -> Dict[str, Any]:
     """Compile a zero-future-leakage pre-write context brief for `next_chapter`."""
     if focus is not None and not isinstance(focus, str):
@@ -409,7 +438,10 @@ def compile_prewrite_brief(
         else:
             import style_blend as _sb  # type: ignore[no-redef]
         blend_spec = _sb.resolve_blend_spec(blend_preset=blend_preset, bone=bone, flesh=flesh, flavor=flavor)
-    style_lock = _build_style_lock(author_profile, style, scene_mode=scene_mode, blend_spec=blend_spec)
+    style_lock = _build_style_lock(
+        author_profile, style, scene_mode=scene_mode, blend_spec=blend_spec,
+        custom_contracts=custom_contracts, allow_override=allow_override,
+    )
     version_tag = f"v{get_package_version()}"
     if prior_count == 0:
         return _build_empty_brief_payload(
@@ -463,6 +495,8 @@ def run_brief_cli(
     bone: Optional[str] = None,
     flesh: Optional[str] = None,
     flavor: Optional[str] = None,
+    custom_contracts: Optional[Sequence[str]] = None,
+    allow_override: bool = False,
     out_path: Optional[str] = None,
     as_json: bool = False,
 ) -> int:
@@ -483,6 +517,8 @@ def run_brief_cli(
             bone=bone,
             flesh=flesh,
             flavor=flavor,
+            custom_contracts=custom_contracts,
+            allow_override=allow_override,
         )
     except (FileNotFoundError, ValueError, ConfigValidationError, OSError, UnicodeDecodeError) as exc:
         print(f"写前上下文编译错误：{exc}", file=sys.stderr)
@@ -527,6 +563,8 @@ def cmd_brief(args: argparse.Namespace) -> int:
         bone=getattr(args, "bone", None),
         flesh=getattr(args, "flesh", None),
         flavor=getattr(args, "flavor", None),
+        custom_contracts=getattr(args, "custom_contract", None),
+        allow_override=bool(getattr(args, "allow_override_builtin", False)),
         out_path=getattr(args, "out", None),
         as_json=bool(getattr(args, "json", False)),
     )
@@ -548,6 +586,8 @@ def add_brief_subparser(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--bone", default=None, help="Optional Bone author for 3-author blend (requires --flesh and --flavor).")
     p.add_argument("--flesh", default=None, help="Optional Flesh author for 3-author blend (requires --bone and --flavor).")
     p.add_argument("--flavor", default=None, help="Optional Flavor author for 3-author blend (requires --bone and --flesh).")
+    p.add_argument("--custom-contract", action="append", default=None, help="Optional path to custom 16D style contract JSON (repeatable).")
+    p.add_argument("--allow-override-builtin", action="store_true", help="Allow custom contract to override a built-in author name.")
     p.add_argument(
         "--scene-mode",
         default=DEFAULT_SCENE_MODE,

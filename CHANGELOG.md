@@ -2,6 +2,45 @@
 
 仅记录已实装并交付的真实变更，不包含未落地的规划项。
 
+## [v3.3.2] - 2026-12-17
+
+### 品牌与仓库资产
+- 替换 `assets/logo.png` 为正式版 WRITSEAL 抽象丝带钢笔尖 Logo（`512×512` RGB PNG，已清除选稿编号与副标题）。
+
+### 金鱼盲审 6 项 Blocker 全量修复
+1. **MIT 全球版权合规清理**：清退 `corpus/08_kafka/`（PG #5200 David Wyllie ©2002 属授权展示非公版）与 `corpus/26_osamu_dazai/`（1948《人间失格》按美国 `17 U.S.C. § 104A` URAA 保护至 2043-12-31），两位作家统一重归 `B2_copyright_technique_only`（最新分布：`A=5`（`A1=3` + `A2=2`），`B=31`（`B1=12` + `B2=19`），`C=0`）。
+2. **`benchmarks/calibrate_b_tier_contracts.py` 重跑防护**：解析外文语料时排除 `zh_pd_*.txt`，`TARGET_REFINEMENTS` 自动跳过 `evidence_tier == "A"`，确保重跑不再污染外文基线或覆盖 A2 实测靶子。
+3. **符号链接越界写修复**：新增 `chapter_discovery.write_safe_utf8()`（无条件拦截悬空/父目录符号链接并以 `O_NOFOLLOW` 写入），覆盖 `style_compiler.py` 与 `draft_loop.py` 全部输出文件（`{cid}.txt`、`{cid}.ledger.json`、`{cid}.loop_report.json`）。
+4. **`README.md` CLI 纠错**：修正 `ledger-sync` 示例参数（`--chapter` / `--out-ledger`），移除会破坏 Bash 语法的未加引号 `<占位符>`，补充 `fingerprint-build` 示例与中文作家名格式说明。
+5. **`SELECTION.md` 全量同步**：补齐全部 **14 套**骨肉味黄金配方（含 `preset_09_guyan_court` 至 `preset_14_urban_satire`）与全部 **36 位**经典作家风格豁免表，修复路径重复笔误。
+6. **模块/函数复杂度护栏**：将 `benchmarks/train_public_l15.py` 拆分精简至 `820` 行（`< 850`），`benchmarks/unseen_longform_blind50.py` 的 `run_unseen_longform_benchmark` 降至 `94` 行（`<= 120`）。
+
+### 高优 Major 修复
+- **`style_compiler.py` ↔ `style_contract.py` 三处 Schema 对齐**：`prompt_rules` 统一输出 `must_avoid`（并向后兼容 `must_not`）；补齐 `evidence_tier: "A"`；修正 `sensory_density` 渲染单位为 `/百字` 并收紧 `min_floor_margin` 至 `0.5`。
+- **A2 语料与陷阱清理**：移除 `芥川龙之介` `anti_style_traps` 中会自踩正文的 `罗生门`；清理 `corpus/27_ryunosuke_akutagawa/zh_pd_03.txt` 行内译者注与 OCR 错字；公开标注 A2 单篇/译者声线局限；删除 `corpus/20_chekhov/ex01.txt` 纯 MediaWiki CSS 垃圾文件。
+- **`style-route --custom-contract` 接线**：支持将编译后的自定义 16D 契约纳入 16D 路由候选池。
+- **`draft_loop.py` 严格校验**：`enforce_style=True` 时未知 `--author` 明确报 `UNKNOWN_AUTHOR_CONTRACT` 阻断；`ledger=None` 时第 2 轮起修订提示词仍保留 `canonical_facts` 与文风红线。
+- **核心文件安全读取**：`chapter_discovery.read_chapter_text()` 统一加固为 `O_NOFOLLOW | O_NONBLOCK` + `S_ISREG` + 10MB 上限，并复用于 `draft_loop.py` 与 `brief_compiler.py`。
+- **器物锚点分域隔离**：`style_contract.py` 对非科幻作家自动剔除 `scifi_cyber` 器物词，防止科幻词混过古典/民国器物检查。
+- **SSOT 与校验同步**：对齐 `flat_sketch_model.json` SHA-256（`f86f09852a82b35a`），在 `ssot_sync.py` 新增 `style_contracts.json` A/B 分布一致校验，澄清 `0/95` vs `0/115` 人类守卫与 `27` 单人卡 vs `36` 作家口径。
+
+## [v3.3.1] - 2026-12-17
+
+### Added — A2-Tier Foreign Public-Domain Translation Promotion (`A=3 -> A=5`)
+- **Zero-Author-Addition A-Tier Expansion (`A_cn_pd_calibrated=3` + `A2_pd_translation=2` = `5` A-tier; `B1=14`, `B2=17`, `C=0`)**: Kept the exact 36-author roster and promoted 2 eligible `B1_foreign_pd_structural` authors to `evidence_tier: "A"` / `evidence_subtier: "A2_pd_translation"` under strict MIT global 70-year public-domain rules (both foreign author AND Chinese translator died `<= 1955`, sourced strictly from `zh.wikisource.org` main namespace, excluding CC-BY-SA `Translation:` pages and unknown-death-year translators):
+  - **芥川龙之介** (d.1927): empirically calibrated on 11,933 CJK chars of verified PD Chinese translations (`corpus/27_ryunosuke_akutagawa/zh_pd_01..03.txt`: Lu Xun d.1936 *Rashomon* & *The Nose*, Xie Liuyi d.1945 *O-Tomi's Chastity*).
+  - **王尔德** (d.1900): empirically calibrated on 2,868 CJK chars of verified PD Chinese translation (`corpus/15_oscar_wilde/zh_pd_01.txt`: Lin Huiyin 1904–1955-04-01 *The Nightingale and the Rose*, global 70-year PD since 2026-01-01; rejected Xue Qiying's *An Ideal Husband* due to unknown translator death year).
+- **Provenance & Regression Tests**: Added `pd_translation_calibration` metadata with Republic-era translation voice caveats in `style_contracts.json`, updated `corpus/manifest.json` & `corpus/COPYRIGHT_AUDIT.md`, updated `benchmarks/calibrate_b_tier_contracts.py` to preserve `A2_pd_translation`, and added `test_12_a2_pd_translation_calibration_integrity` (`324/324` unit tests passing).
+
+## [v3.3.0] - 2026-12-16
+
+### Added — Style Coverage & Custom 16D Contract Compiler
+- **Custom 16D Style Contract Compiler (`writseal style-compile`)**: Compile 2+ local UTF-8 sample chapters (`>= 600` CJK chars) into an executable `A_user_calibrated` 16D contract JSON (`writseal.custom_style_contract.v1`) with 11 mechanism targets spanning Bone/Flesh/Flavor, symlink/FIFO/10MB safety guards, and built-in name collision protection (`--allow-override-builtin` for explicit override).
+- **End-to-End `--custom-contract` Wiring**: Plug custom compiled contracts directly into `style-contract`, `style-blend`, `brief`, `draft-diff`, and `draft-loop` (including mixing your own voice as Bone, Flesh, or Flavor with any built-in author).
+- **4-Domain Concrete Material Anchor Lexicon (`ai_fixed/data/material_anchors.json`)**: Expanded concrete material/sensory anchor detection from Republican-era literary nouns (`republic_classic`) to 4 cross-era domains (`republic_classic`, `modern_urban`, `ancient_wuxia`, `scifi_cyber` — 158 total anchors) with zero regression on OOD 55 dev guard (`0/55`) and zero-touch business holdout (`0/15` FPR, `15/15` AI recall).
+- **14 Bone-Flesh-Flavor Blend Presets (`ai_fixed/data/blend_presets.json`)**: Externalized presets from `outline_recommender.py` and added 6 commercial genre presets (`preset_09_guyan_court` through `preset_14_urban_satire`) alongside the original 8 literary presets.
+- **36-Author 16D Contract Uplift**: Upgraded all low-target authors so every one of the 36 built-in authors now carries `>= 6` quantitative mechanism targets (`6–8` per author).
+
 ## [v3.2.7] - 2026-12-15
 
 ### Added

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for WRITSEAL v3.2.7 roadmap deliverables."""
+"""Tests for WRITSEAL v3.3.0 roadmap deliverables."""
 
 from __future__ import annotations
 
@@ -364,7 +364,7 @@ class TestV322Roadmap(unittest.TestCase):
 
         # Brief markdown: inc=0 header + v1 detail fallback + aligned tail_chars default
         md_ch1 = brief_compiler.render_brief_markdown({
-            "version": "3.2.7",
+            "version": "3.3.0",
             "next_chapter": 1,
             "included_chapters": 0,
             "excluded_future_chapters": 2,
@@ -374,7 +374,7 @@ class TestV322Roadmap(unittest.TestCase):
         self.assertIn("无（共 0 章", md_ch1)
 
         md_v1 = brief_compiler.render_brief_markdown({
-            "version": "3.2.7",
+            "version": "3.3.0",
             "next_chapter": 2,
             "included_chapters": 1,
             "excluded_future_chapters": 0,

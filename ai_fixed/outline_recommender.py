@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """v5.9.0 Outline Analysis -> Complementary Style Combo Recommendation System (zero-dependency stdlib)."""
 
+import json
+from pathlib import Path
 import re
 from typing import Dict, List, Optional, Tuple
 
@@ -127,76 +129,13 @@ NEAR_KIN_RULES: Dict[Tuple[str, str], str] = {
     ("艾米莉·勃朗特", "夏洛蒂·勃朗特"): "近亲分工提醒（艾米莉 + 夏洛蒂）：艾米莉负责野性荒原意象与外化执念，夏洛蒂负责清醒理智的自我尊严与内心节制，形成狂烈与自守的对冲。",
 }
 
-# 8 existing preset recipes (reusing v5.4.0 golden recipes, now with explicit bone/flesh/flavor roles)
+def _load_preset_combos() -> List[Dict[str, object]]:
+    p = Path(__file__).resolve().parent / "data" / "blend_presets.json"
+    data = json.loads(p.read_text(encoding="utf-8"))
+    return list(data.get("presets") or [])
 
-PRESET_COMBOS: List[Dict[str, object]] = [
-    {
-        "id": "preset_01_lu_xun_x_wang_zengqi",
-        "name": "冷烟火（鲁迅骨 + 汪曾祺肉 + 契诃夫味）",
-        "source": "预设配方 #1",
-        "bone": "鲁迅", "flesh": "汪曾祺", "flavor": "契诃夫",
-        "genres": ["家庭", "都市", "乡土"], "moods": ["冷峻", "温润", "温情"],
-        "structures": ["留白", "线性"], "rels": ["家庭", "权力"], "pacings": ["短篇", "慢热"],
-    },
-    {
-        "id": "preset_02_jin_yong_x_hemingway",
-        "name": "硬派江湖（金庸骨 + 海明威肉 + 鲁迅味）",
-        "source": "预设配方 #2",
-        "bone": "金庸", "flesh": "海明威", "flavor": "鲁迅",
-        "genres": ["武侠", "历史"], "moods": ["浓烈", "冷峻"],
-        "structures": ["多线", "线性"], "rels": ["江湖", "师徒", "权力"], "pacings": ["长篇章节", "快节奏"],
-    },
-    {
-        "id": "preset_03_borges_x_dickens",
-        "name": "雾考迷宫（博尔赫斯骨 + 狄更斯肉 + 契诃夫味）",
-        "source": "预设配方 #3（互补升级）",
-        "bone": "博尔赫斯", "flesh": "狄更斯", "flavor": "契诃夫",
-        "genres": ["悬疑", "历史"], "moods": ["哲思", "冷峻", "温情"],
-        "structures": ["伪考证", "留白"], "rels": ["权力", "命运"], "pacings": ["中篇", "慢热"],
-    },
-    {
-        "id": "preset_04_dostoevsky_x_camus",
-        "name": "静默绞杀（陀氏骨 + 汪曾祺/卡夫卡→陀氏骨 + 加缪肉 + 卡夫卡味）",
-        "source": "预设配方 #4",
-        "bone": "陀思妥耶夫斯基", "flesh": "加缪", "flavor": "卡夫卡",
-        "genres": ["心理", "悬疑"], "moods": ["浓烈", "冷峻", "颓废"],
-        "structures": ["对话驱动", "倒叙"], "rels": ["情感", "权力"], "pacings": ["中篇", "快节奏"],
-    },
-    {
-        "id": "preset_05_marquez_x_shen_congwen",
-        "name": "山水宿命（马尔克斯骨 + 沈从文肉 + 海明威味）",
-        "source": "预设配方 #5（互补升级）",
-        "bone": "马尔克斯", "flesh": "沈从文", "flavor": "海明威",
-        "genres": ["乡土", "魔幻", "历史"], "moods": ["哲思", "温润", "温情"],
-        "structures": ["时间循环", "倒叙", "留白"], "rels": ["命运", "家庭"], "pacings": ["长篇章节", "慢热"],
-    },
-    {
-        "id": "preset_06_austen_x_oscar_wilde",
-        "name": "毒舌客厅（奥斯汀骨 + 王尔德肉 + 欧·亨利味）",
-        "source": "预设配方 #6",
-        "bone": "简·奥斯汀", "flesh": "王尔德", "flavor": "欧·亨利",
-        "genres": ["都市", "家庭"], "moods": ["幽默", "颓废"],
-        "structures": ["对话驱动", "线性"], "rels": ["情感", "权力", "家庭"], "pacings": ["短篇", "中篇", "快节奏"],
-    },
-    {
-        "id": "preset_07_kafka_x_asimov",
-        "name": "程序迷宫（卡夫卡骨 + 阿西莫夫肉 + 马克·吐温味）",
-        "source": "预设配方 #7（互补升级）",
-        "bone": "卡夫卡", "flesh": "阿西莫夫", "flavor": "马克·吐温",
-        "genres": ["科幻", "荒诞", "都市"], "moods": ["冷峻", "幽默", "哲思"],
-        "structures": ["伪考证", "对话驱动", "线性"], "rels": ["权力", "命运"], "pacings": ["中篇", "短篇", "快节奏"],
-    },
-    {
-        "id": "preset_08_o_henry_x_dickens",
-        "name": "雾都翻盘（欧·亨利骨 + 狄更斯肉 + 鲁迅味）",
-        "source": "预设配方 #8（互补升级）",
-        "bone": "欧·亨利", "flesh": "狄更斯", "flavor": "鲁迅",
-        "genres": ["都市", "家庭", "历史"], "moods": ["幽默", "温情", "冷峻"],
-        "structures": ["线性", "多线"], "rels": ["家庭", "命运", "权力"], "pacings": ["短篇", "中篇", "快节奏"],
-    },
-]
-# Fix display name for preset #4 cleanly
-PRESET_COMBOS[3]["name"] = "静默绞杀（陀思妥耶夫斯基骨 + 加缪肉 + 卡夫卡味）"
+
+PRESET_COMBOS: List[Dict[str, object]] = _load_preset_combos()
 
 
 

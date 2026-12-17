@@ -139,7 +139,7 @@ class TestRealVenvInstallationAndWorkOrder(unittest.TestCase):
         self.assertEqual(len(json.loads(r_sr.stdout)["top_matches"]), 2)
         r_sb_list = subprocess.run([str(self.writseal_bin), "style-blend", "--list-presets"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False, timeout=30)
         self.assertEqual(r_sb_list.returncode, 0, f"Installed writseal style-blend --list-presets failed: {r_sb_list.stderr}")
-        self.assertEqual(json.loads(r_sb_list.stdout)["count"], 8)
+        self.assertEqual(json.loads(r_sb_list.stdout)["count"], 14)
         r_sb_prompt = subprocess.run([str(self.writseal_bin), "style-blend", "--preset", "preset_01_lu_xun_x_wang_zengqi", "--pressure", "high", "--print-prompt"], cwd=self.tmp_cwd, capture_output=True, text=True, check=False, timeout=30)
         self.assertEqual(r_sb_prompt.returncode, 0, f"Installed writseal style-blend --print-prompt failed: {r_sb_prompt.stderr}")
         self.assertIn("强压骨肉味融合契约", r_sb_prompt.stdout)

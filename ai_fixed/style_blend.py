@@ -94,7 +94,7 @@ SCENE_MODE_TARGET_RULES: Dict[str, List[Tuple[str, str, float, str]]] = {
 }
 
 
-def _validate_pressure(pressure: str) -> str:
+def validate_pressure(pressure: str) -> str:
     val = str(pressure).lower().strip()
     if val not in VALID_PRESSURES:
         raise ValueError(f"非法 pressure：{pressure!r}（仅支持 normal / high）")
@@ -199,14 +199,14 @@ def _apply_scene_mode_adjustments(
     return applied
 
 
-def _pairwise_defined_distance(a: str, b: str, contracts: Dict[str, Dict[str, Any]]) -> float:
+def _pairwise_defined_distance(a: str, b: str, contracts: Dict[str, Dict[str, Any]], custom_contracts: Optional[Sequence[str]] = None, allow_override: bool = False) -> float:
     keys = sorted(
         set((contracts[a].get("mechanism_targets") or {}).keys())
         | set((contracts[b].get("mechanism_targets") or {}).keys())
     )
     return style_contract.compute_12d_distance(
-        style_contract.contract_target_centroid(a),
-        style_contract.contract_target_centroid(b),
+        style_contract.contract_target_centroid(a, custom_contracts=custom_contracts, allow_override=allow_override),
+        style_contract.contract_target_centroid(b, custom_contracts=custom_contracts, allow_override=allow_override),
         keys=keys or list(style_contract.MECHANISM_16D_KEYS),
         cap=3.0,
     )
@@ -218,9 +218,11 @@ def compile_blend_contract(
     flavor: str,
     *,
     scene_mode: str = "balanced",
+    custom_contracts: Optional[Sequence[str]] = None,
+    allow_override: bool = False,
 ) -> Dict[str, Any]:
     """Compile a conflict-arbitrated 16D Bone-Flesh-Flavor contract for 3 distinct authors."""
-    contracts = style_contract.load_style_contracts()
+    contracts = style_contract.load_style_contracts(custom_contracts, allow_override=allow_override)
     role_authors = {"bone": str(bone).strip(), "flesh": str(flesh).strip(), "flavor": str(flavor).strip()}
     for role, author in role_authors.items():
         if author not in contracts:
@@ -269,9 +271,9 @@ def compile_blend_contract(
             "fallback_metrics": fallback,
         }
 
-    d_bf = _pairwise_defined_distance(role_authors["bone"], role_authors["flesh"], contracts)
-    d_bv = _pairwise_defined_distance(role_authors["bone"], role_authors["flavor"], contracts)
-    d_fv = _pairwise_defined_distance(role_authors["flesh"], role_authors["flavor"], contracts)
+    d_bf = _pairwise_defined_distance(role_authors["bone"], role_authors["flesh"], contracts, custom_contracts, allow_override)
+    d_bv = _pairwise_defined_distance(role_authors["bone"], role_authors["flavor"], contracts, custom_contracts, allow_override)
+    d_fv = _pairwise_defined_distance(role_authors["flesh"], role_authors["flavor"], contracts, custom_contracts, allow_override)
     mean_sep = round((d_bf + d_bv + d_fv) / 3.0, 4)
     harmony = round(
         max(0.0, min(100.0, 78.0 + min(22.0, mean_sep * 16.0) - len(conflicts) * 4.0 - len(near_kin) * 5.0 - len(role_coverage_warnings) * 6.0)),
@@ -305,11 +307,13 @@ def render_blend_prompt(
     pressure: str = "high",
     scene_mode: str = "balanced",
     compiled_blend: Optional[Dict[str, Any]] = None,
+    custom_contracts: Optional[Sequence[str]] = None,
+    allow_override: bool = False,
 ) -> str:
     """Render an executable Bone-Flesh-Flavor prompt with conflict arbitration & scene valve."""
-    norm_pressure = _validate_pressure(pressure)
-    blend = compiled_blend if compiled_blend is not None else compile_blend_contract(bone, flesh, flavor, scene_mode=scene_mode)
-    contracts = style_contract.load_style_contracts()
+    norm_pressure = validate_pressure(pressure)
+    blend = compiled_blend if compiled_blend is not None else compile_blend_contract(bone, flesh, flavor, scene_mode=scene_mode, custom_contracts=custom_contracts, allow_override=allow_override)
+    contracts = style_contract.load_style_contracts(custom_contracts, allow_override=allow_override)
     is_high = norm_pressure == "high"
     header = (
         f"【强压骨肉味融合契约：{blend['blend_name']}（{blend['scene_profile']['label']}）】"
@@ -332,7 +336,8 @@ def render_blend_prompt(
         must_do = (contracts[a].get("prompt_rules") or {}).get("must_do") or []
         if overridden_by_role[r]:
             yielded = "、".join(dict.fromkeys(overridden_by_role[r]))
-            core = f"{contracts[a].get('tag', a)}（仅保留本角色主控技法；{yielded}已让位于下方融合硬红线）"
+            target_ref = "下方融合硬红线" if is_high else "主控角色裁决区间"
+            core = f"{contracts[a].get('tag', a)}（仅保留本角色主控技法；{yielded}已让位于{target_ref}）"
         else:
             core = must_do[0] if must_do else contracts[a].get("tag", "")
         lines.append(f"  - {ROLE_LABELS_CN[r]} = {a}：{core}")
@@ -403,16 +408,18 @@ def audit_blend_contract(
     *,
     pressure: str = "normal",
     scene_mode: str = "balanced",
+    custom_contracts: Optional[Sequence[str]] = None,
+    allow_override: bool = False,
 ) -> Dict[str, Any]:
     """Audit a draft against the compiled 16D Bone-Flesh-Flavor contract with per-role compliance."""
-    norm_pressure = _validate_pressure(pressure)
-    blend = compile_blend_contract(bone, flesh, flavor, scene_mode=scene_mode)
+    norm_pressure = validate_pressure(pressure)
+    blend = compile_blend_contract(bone, flesh, flavor, scene_mode=scene_mode, custom_contracts=custom_contracts, allow_override=allow_override)
     extracted = style_contract.extract_mechanism_12d(text)
     if extracted["cjk_chars"] <= 0:
         raise ValueError("待审计正文为空或不含有效中文字符，无法执行骨肉味契约审计。")
 
     bundle = style_contract.load_contracts_bundle()
-    contracts = bundle.get("authors") or {}
+    contracts = style_contract.load_style_contracts(custom_contracts, allow_override=allow_override)
     vec = extracted["vector_16d"]
     violations, passed_checks, total_checks, per_role_counts = _check_per_owner_targets(
         blend, vec, extracted["paragraph_diagnostics"], contracts, bundle.get("default_directive_templates") or {}
@@ -459,10 +466,17 @@ def audit_blend_contract(
 
     is_high = norm_pressure == "high"
     base_rate = (passed_checks / total_checks) if total_checks else 1.0
-    collapsed = (dist_target >= dist_generic) or (base_rate < 0.50)
-    if is_high and collapsed:
+    dist_collapsed = dist_target >= dist_generic
+    rate_collapsed = base_rate < 0.50
+    if is_high and (dist_collapsed or rate_collapsed):
         total_checks += 1
         final_rate = (passed_checks / total_checks) if total_checks else 1.0
+        if dist_collapsed and rate_collapsed:
+            reason_txt = f"综合达标率仅 {final_rate:.0%} 且未脱离通用 AI 基线（距通用AI={dist_generic}，距融合契约={dist_target}）"
+        elif dist_collapsed:
+            reason_txt = f"当前正文综合达标率 {final_rate:.0%}，但未脱离通用 AI 基线（距通用AI={dist_generic}，距融合契约={dist_target}）"
+        else:
+            reason_txt = f"当前正文综合达标率仅 {final_rate:.0%}（低于 50% 强压门槛；距通用AI={dist_generic}，距融合契约={dist_target}）"
         violations.append({
             "code": "STYLE_GENERIC_COLLAPSE",
             "metric": "generic_ai_separation",
@@ -471,10 +485,7 @@ def audit_blend_contract(
             "distance_to_target": dist_target,
             "distance_to_generic_ai": dist_generic,
             "offending_paragraphs": [],
-            "rewrite_directive": (
-                f"强压融合失败：当前正文综合达标率 {final_rate:.0%}，"
-                f"且未脱离通用 AI 基线（距通用AI={dist_generic}，距融合契约={dist_target}），请按骨肉味主控红线重铸。"
-            ),
+            "rewrite_directive": f"强压融合失败：{reason_txt}，请按骨肉味主控红线重铸。",
         })
 
     cal_model = style_contract.load_calibrator_model()
@@ -551,7 +562,7 @@ def resolve_blend_spec(
 
 def _read_safe_regular_text(path: str, max_bytes: int = MAX_BLEND_FILE_BYTES) -> str:
     chapter_discovery.ensure_no_symlink_in_path(path)
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     fd = os.open(path, flags)
     try:
         st = os.fstat(fd)
@@ -575,15 +586,16 @@ def _read_safe_regular_text(path: str, max_bytes: int = MAX_BLEND_FILE_BYTES) ->
 def _validate_cli_flags(args: argparse.Namespace) -> Optional[str]:
     has_preset = getattr(args, "preset", None) is not None
     has_manual = any(getattr(args, k, None) is not None for k in ("bone", "flesh", "flavor"))
+    has_file = getattr(args, "file", None) is not None
     if getattr(args, "list_presets", False):
-        if has_preset or has_manual or args.file or getattr(args, "print_prompt", False) or getattr(args, "strict", False):
+        if has_preset or has_manual or has_file or getattr(args, "print_prompt", False) or getattr(args, "strict", False):
             return "--list-presets 不能与 --preset/--bone/--flesh/--flavor/--file/--print-prompt/--strict 同时使用。"
         return None
     if has_preset and has_manual:
         return "不能同时指定 --preset 与 --bone/--flesh/--flavor，请二选一。"
-    if getattr(args, "print_prompt", False) and (args.file or getattr(args, "strict", False)):
+    if getattr(args, "print_prompt", False) and (has_file or getattr(args, "strict", False)):
         return "--print-prompt 不能与 --file 或 --strict 同时使用。"
-    if getattr(args, "strict", False) and not args.file:
+    if getattr(args, "strict", False) and not (has_file and str(args.file).strip()):
         return "--strict 仅在提供 --file 审计正文时生效。"
     return None
 
@@ -602,26 +614,31 @@ def cmd_style_blend(args: argparse.Namespace) -> int:
         print(json.dumps({"count": len(presets), "presets": presets}, ensure_ascii=False, indent=2))
         return 0
     try:
-        if getattr(args, "preset", None):
-            bone, flesh, flavor = _resolve_preset(args.preset)
-        else:
-            bone, flesh, flavor = args.bone, args.flesh, args.flavor
-            if not (bone and flesh and flavor):
-                raise ValueError("请提供 --bone --flesh --flavor 或 --preset（或使用 --list-presets 查看预设）。")
+        resolved = resolve_blend_spec(
+            blend_preset=getattr(args, "preset", None),
+            bone=getattr(args, "bone", None),
+            flesh=getattr(args, "flesh", None),
+            flavor=getattr(args, "flavor", None),
+        )
+        if resolved is None:
+            raise ValueError("请提供 --bone --flesh --flavor 或 --preset（或使用 --list-presets 查看预设）。")
+        bone, flesh, flavor = resolved
         pressure = getattr(args, "pressure", "normal")
         scene_mode = getattr(args, "scene_mode", "balanced")
+        cc = getattr(args, "custom_contract", None) or []
+        ao = bool(getattr(args, "allow_override_builtin", False))
         if getattr(args, "print_prompt", False):
-            prompt = render_blend_prompt(bone, flesh, flavor, pressure=pressure, scene_mode=scene_mode)
+            prompt = render_blend_prompt(bone, flesh, flavor, pressure=pressure, scene_mode=scene_mode, custom_contracts=cc, allow_override=ao)
             if args.json:
                 print(json.dumps({"blend_name": f"{bone.strip()}骨 + {flesh.strip()}肉 + {flavor.strip()}味", "pressure": pressure, "scene_mode": scene_mode, "prompt": prompt}, ensure_ascii=False, indent=2))
             else:
                 print(prompt)
             return 0
         if not args.file:
-            print(json.dumps(compile_blend_contract(bone, flesh, flavor, scene_mode=scene_mode), ensure_ascii=False, indent=2))
+            print(json.dumps(compile_blend_contract(bone, flesh, flavor, scene_mode=scene_mode, custom_contracts=cc, allow_override=ao), ensure_ascii=False, indent=2))
             return 0
         text = _read_safe_regular_text(str(args.file))
-        report = audit_blend_contract(text, bone, flesh, flavor, pressure=pressure, scene_mode=scene_mode)
+        report = audit_blend_contract(text, bone, flesh, flavor, pressure=pressure, scene_mode=scene_mode, custom_contracts=cc, allow_override=ao)
     except (ValueError, FileNotFoundError, UnicodeDecodeError, OSError) as exc:
         print(f"骨肉味融合执行失败：{exc}", file=sys.stderr)
         return 2
@@ -657,6 +674,10 @@ def add_blend_subparsers(sub: Any) -> None:
     p.add_argument("--scene-mode", choices=list(brief_compiler.SCENE_MODE_PROFILES.keys()), default="balanced", help="Scene intensity valve (adjusts 16D targets deterministically).")
     p.add_argument("--file", default=None, help="Path to a UTF-8 regular .txt/.md draft file to audit (<=10MB, no symlinks).")
     p.add_argument("--print-prompt", action="store_true", help="Print the compiled Bone-Flesh-Flavor prompt (mutually exclusive with --file/--strict).")
+    p.add_argument("--custom-contract", action="append", default=[], help="Optional custom 16D contract JSON from `writseal style-compile` (repeatable).")
+    p.add_argument("--allow-override-builtin", action="store_true", help="Allow a custom contract to override a built-in author name.")
     p.add_argument("--strict", action="store_true", help="Exit 1 if blend contract violations are found (requires --file).")
     p.add_argument("--json", action="store_true", help="Emit JSON output (applies to --file audit and --print-prompt; --list-presets and contract compile always emit JSON).")
     p.set_defaults(func=cmd_style_blend)
+
+_validate_pressure = validate_pressure

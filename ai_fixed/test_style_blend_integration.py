@@ -175,7 +175,7 @@ class TestStyleBlendPipelineIntegration(unittest.TestCase):
         self.assertNotIn("14 字以内短句簇", prompt)
 
         # 4) audit_blend_contract compliance_rate must match STYLE_GENERIC_COLLAPSE directive verbatim
-        raw_ai = Path("examples/ab_eval/00_raw_ai.txt").read_text(encoding="utf-8")
+        raw_ai = (Path(__file__).resolve().parent.parent / "examples/ab_eval/00_raw_ai.txt").read_text(encoding="utf-8")
         rep = style_blend.audit_blend_contract(raw_ai, "鲁迅", "汪曾祺", "契诃夫", pressure="high")
         collapse = [v for v in rep["violations"] if v["code"] == "STYLE_GENERIC_COLLAPSE"]
         self.assertTrue(collapse)
@@ -213,6 +213,34 @@ class TestStyleBlendPipelineIntegration(unittest.TestCase):
                 scene_mode="transition",
             )
             self.assertIn("三家联合假仿写黑名单", brief["prompt_markdown"])
+        # 9) Single-author contract header leakage detected by _SYSTEM_LEAKAGE_RE
+        leaks_single = draft_loop.detect_system_leakage("【强压文风硬契约：鲁迅】正文【目标文风契约：老舍】")
+        self.assertTrue(any("强压文风硬契约" in m for m in leaks_single))
+        self.assertTrue(any("目标文风契约" in m for m in leaks_single))
+
+        # 10) Empty draft validates style_pressure & emits STYLE_BLEND_EMPTY_DRAFT when enforced
+        with self.assertRaises(ValueError):
+            draft_loop.audit_draft_against_spec("", spec, blend=("鲁迅", "汪曾祺", "契诃夫"), style_pressure="INVALID")
+        empty_enforced = draft_loop.audit_draft_against_spec("", spec, blend=("鲁迅", "汪曾祺", "契诃夫"), style_pressure="high")
+        self.assertTrue(any(g["code"] == "STYLE_BLEND_EMPTY_DRAFT" for g in empty_enforced["blocking_gaps"]))
+
+        # 11) normal-mode render_blend_prompt has no dangling "下方融合硬红线" reference
+        p_norm = style_blend.render_blend_prompt("马尔克斯", "沈从文", "海明威", pressure="normal", scene_mode="transition")
+        self.assertNotIn("下方融合硬红线", p_norm)
+        self.assertIn("主控角色裁决区间", p_norm)
+
+        # 12) --list-presets --file "" returns exit 2
+        err_ef = io.StringIO()
+        with redirect_stderr(err_ef):
+            rc_ef = pipeline.main(["style-blend", "--list-presets", "--file", ""])
+        self.assertEqual(rc_ef, 2)
+
+        # 13) history_nonfiction threshold resolution via select_calibrator_threshold
+        sel_hist = style_contract.select_calibrator_threshold(hist_strong_biz_weak)
+        self.assertEqual(sel_hist["domain"], "history_nonfiction")
+        self.assertEqual(sel_hist["threshold_source"], "domain_history_nonfiction")
+        self.assertAlmostEqual(sel_hist["threshold"], 0.57, places=4)
+
 
 if __name__ == "__main__":
     unittest.main()

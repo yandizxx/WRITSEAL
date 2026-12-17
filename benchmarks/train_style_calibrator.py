@@ -4,8 +4,9 @@
 Pure Python >= 3.10 standard library, zero external dependencies.
 Uses length-invariant mechanism features plus 3 lexicon-backed business features,
 stratified 5-fold CV, training-OOF domain-conditioned threshold derivation, and
-zero-touch evaluation on both the original 55 OOD guard samples and the disjoint
-business holdout (15 real CC BY 2.5 human articles + 15 disjoint AI business samples).
+evaluation on the 55 OOD dev-guard samples (downgraded to touched_dev_guard after L2
+selection) and zero-touch validation on the disjoint business holdout (15 real CC BY 2.5
+human articles + 15 disjoint AI business samples).
 """
 from __future__ import annotations
 
@@ -291,6 +292,7 @@ def _eval_ood_domains(
     w: Sequence[float],
     b: float,
     temp_model: Dict[str, Any],
+    l2: float = 1.0,
 ) -> Dict[str, Any]:
     by_domain: Dict[str, Dict[str, Any]] = {}
     total_n = total_fp = 0
@@ -321,7 +323,7 @@ def _eval_ood_domains(
     return {
         "zero_touch_test": False,
         "split_role": "touched_dev_guard",
-        "touched_reason": "Used for L2 hyperparameter selection (rejected l2=0.10 at 6/55 FPR, retained l2=0.60 at 0/55); downgraded from zero_touch to touched dev guard.",
+        "touched_reason": f"Used for L2 hyperparameter selection (rejected l2=0.10 at 6/55 FPR, retained l2={l2:.2f} at 0/55); downgraded from zero_touch to touched dev guard.",
         "total_human_samples": total_n, "total_fp": total_fp,
         "overall_accuracy": round((total_n - total_fp) / total_n, 4) if total_n else 0.0,
         "overall_accuracy_ci95": _wilson_ci(total_n - total_fp, total_n),
@@ -431,7 +433,7 @@ def train_and_save(out_path: Path, *, l2: float = 0.6) -> Dict[str, Any]:
         "threshold": global_th, "domain_thresholds": domain_thresholds,
         "feature_means": means, "feature_stds": stds, "weights": weights_map, "bias": b,
     }
-    ood_eval = _eval_ood_domains(data["ood_domains"], means, stds, w, b, temp_model)
+    ood_eval = _eval_ood_domains(data["ood_domains"], means, stds, w, b, temp_model, l2=l2)
     new_biz_eval = _eval_new_business_holdout(
         data["biz_hu_holdout"], data["biz_ai_holdout"], means, stds, w, b, domain_thresholds, global_th
     )

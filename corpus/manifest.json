@@ -1,5 +1,5 @@
 {
-  "version": "v5.1.0",
+  "version": "3.3.2",
   "authors": [
     {
       "slug": "01_camus",
@@ -167,32 +167,11 @@
       "skill": "sepia-kafka",
       "author": "卡夫卡",
       "work": "《变形记》(Metamorphosis)",
-      "status": "verified_pd",
+      "status": "unimplemented_non_pd",
       "language": "en",
       "translator": "英译本：David Wyllie",
-      "excerpts": [
-        {
-          "file": "corpus/08_kafka/ex01.txt",
-          "chapter": "第一部分（约12%处）",
-          "source_url": "https://www.gutenberg.org/cache/epub/5200/pg5200.txt",
-          "chars": 780,
-          "words": 154
-        },
-        {
-          "file": "corpus/08_kafka/ex02.txt",
-          "chapter": "第二部分（约48%处）",
-          "source_url": "https://www.gutenberg.org/cache/epub/5200/pg5200.txt",
-          "chars": 1129,
-          "words": 217
-        },
-        {
-          "file": "corpus/08_kafka/ex03.txt",
-          "chapter": "第三部分（约82%处）",
-          "source_url": "https://www.gutenberg.org/cache/epub/5200/pg5200.txt",
-          "chars": 789,
-          "words": 150
-        }
-      ]
+      "excerpts": [],
+      "note": "Removed PG #5200 David Wyllie ©2002 English translation under strict MIT policy; B2_copyright_technique_only."
     },
     {
       "slug": "09_wang_zengqi",
@@ -451,13 +430,6 @@
       "translator": "英译本：Constance Garnett (1922)",
       "excerpts": [
         {
-          "file": "corpus/20_chekhov/ex01.txt",
-          "chapter": "《变色龙》开篇（市场广场）",
-          "source_url": "https://en.wikisource.org/wiki/The_Tales_of_Chekhov/Volume_12/A_Chameleon",
-          "chars": 491,
-          "words": 6
-        },
-        {
           "file": "corpus/20_chekhov/ex02.txt",
           "chapter": "《变色龙》中段（询问狗主人）",
           "source_url": "https://en.wikisource.org/wiki/The_Tales_of_Chekhov/Volume_12/A_Chameleon",
@@ -572,32 +544,11 @@
       "skill": "sepia-osamu-dazai",
       "author": "太宰治",
       "work": "《人间失格》《斜阳》",
-      "status": "verified_pd",
+      "status": "unimplemented_non_pd",
       "language": "ja",
       "translator": "日文原著（太宰治，1948，青空文库）",
-      "excerpts": [
-        {
-          "file": "corpus/26_osamu_dazai/ex01.txt",
-          "chapter": "《人間失格·第一の手記》",
-          "source_url": "https://www.aozora.gr.jp/cards/000035/files/301_14912.html",
-          "chars": 370,
-          "words": 370
-        },
-        {
-          "file": "corpus/26_osamu_dazai/ex02.txt",
-          "chapter": "《人間失格·第一の手記（道化）》",
-          "source_url": "https://www.aozora.gr.jp/cards/000035/files/301_14912.html",
-          "chars": 345,
-          "words": 345
-        },
-        {
-          "file": "corpus/26_osamu_dazai/ex03.txt",
-          "chapter": "《人間失格·第三の手記》",
-          "source_url": "https://www.aozora.gr.jp/cards/000035/files/301_14912.html",
-          "chars": 331,
-          "words": 331
-        }
-      ]
+      "excerpts": [],
+      "note": "Removed under US 17 U.S.C. § 104A URAA (2043-12-31) strict MIT policy; B2_copyright_technique_only."
     },
     {
       "slug": "27_ryunosuke_akutagawa",
@@ -786,6 +737,60 @@
       "language": "zh",
       "translator": "版权期内，仅技法指纹（无原著节选）",
       "excerpts": []
+    }
+  ],
+  "a2_pd_translations": {
+    "芥川龙之介": [
+      {
+        "file": "corpus/27_ryunosuke_akutagawa/zh_pd_01.txt",
+        "work": "罗生门",
+        "author_death_year": 1927,
+        "translator": "鲁迅",
+        "translator_death_year": 1936,
+        "source_url": "https://zh.wikisource.org/wiki/羅生門",
+        "license": "Public Domain (global 70-yr PD)"
+      },
+      {
+        "file": "corpus/27_ryunosuke_akutagawa/zh_pd_02.txt",
+        "work": "鼻子",
+        "author_death_year": 1927,
+        "translator": "鲁迅",
+        "translator_death_year": 1936,
+        "source_url": "https://zh.wikisource.org/wiki/鼻子",
+        "license": "Public Domain (global 70-yr PD)"
+      },
+      {
+        "file": "corpus/27_ryunosuke_akutagawa/zh_pd_03.txt",
+        "work": "阿富的贞操",
+        "author_death_year": 1927,
+        "translator": "谢六逸",
+        "translator_death_year": 1945,
+        "source_url": "https://zh.wikisource.org/wiki/阿富的貞操",
+        "license": "Public Domain (global 70-yr PD)"
+      }
+    ],
+    "王尔德": [
+      {
+        "file": "corpus/15_oscar_wilde/zh_pd_01.txt",
+        "work": "夜莺与玫瑰",
+        "author_death_year": 1900,
+        "translator": "林徽因",
+        "translator_death_year": 1955,
+        "source_url": "https://zh.wikisource.org/wiki/夜鶯與玫瑰",
+        "license": "Public Domain (global 70-yr PD since 2026-01-01)"
+      }
+    ]
+  },
+  "removed_for_strict_mit_compliance": [
+    {
+      "dir": "08_kafka",
+      "author": "卡夫卡",
+      "reason": "PG #5200 David Wyllie (© 2002) English translation is copyrighted with permission, not global public domain; reclassified to B2_copyright_technique_only."
+    },
+    {
+      "dir": "26_osamu_dazai",
+      "author": "太宰治",
+      "reason": "1948 No Longer Human is restored under US 17 U.S.C. § 104A (URAA) through 2043-12-31; reclassified to B2_copyright_technique_only."
     }
   ]
 }

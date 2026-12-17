@@ -28,7 +28,7 @@ PASSING_BLEND_SAMPLE = (
 
 class TestStyleBlendEngine(unittest.TestCase):
     def test_01_all_8_presets_compile_cleanly_with_16d_ownership(self):
-        self.assertEqual(len(outline_recommender.PRESET_COMBOS), 8)
+        self.assertEqual(len(outline_recommender.PRESET_COMBOS), 14)
         for p in outline_recommender.PRESET_COMBOS:
             blend = style_blend.compile_blend_contract(p["bone"], p["flesh"], p["flavor"])
             self.assertEqual(blend["schema_version"], "writseal.style_blend_contract.v1")

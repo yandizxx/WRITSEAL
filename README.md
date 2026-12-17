@@ -1,10 +1,14 @@
-# WRITSEAL (`v3.2.7`) — 让弱模型长篇不崩的确定性闭环与中文去 AI 味门禁
+<p align="center">
+  <img src="assets/logo.png" alt="WRITSEAL" width="180" />
+</p>
 
-> **让弱模型写长篇不缩水、不吃书、不崩盘——把「事后体检」变成「生成-质检-定点修补闭环」。**
+# WRITSEAL (`v3.3.2`) — 中文长篇叙事的确定性审校与风格契约引擎
+
+> **面向 AI 辅助中文长篇叙事的本地审校与风格控制引擎——将长篇质量管理从事后人工排查前移为「写前简报—写后核验—定点修订」的确定性闭环。**
 >
-> **WRITSEAL（墨契）** 集成了**本地零依赖确定性闭环引擎（`draft-diff` / `draft-loop` / `ledger-sync` / `style-route` / `style-blend`）**与 **46 套 `SKILL.md` 作家技法包 + 45 张即用指令卡**：自动卡死字数区间（`4,500–5,500`）、中阿数字账本一致（`301`/`三〇一`）、拦截提示词泄漏，并逐章抽取账本自动注入下一章（纯 Python `>= 3.10` 标准库、本地零上传、默认只提醒不拦截（退出码 `0`）、`--strict` 显式开启门禁阻断；`--style-pressure high`（`style-blend`/`style-contract` 中为 `--pressure high`）开启强压文风红线与防坍缩核对、MIT License）。
+> **WRITSEAL（墨契）** 集成了 **本地零依赖确定性闭环引擎（`draft-diff` / `draft-loop` / `ledger-sync` / `style-route` / `style-blend` / `style-compile`）** 与 **46 套 `SKILL.md` 作家技法包 + 45 张即用指令卡**：自动卡死字数区间（`4,500–5,500`）、中阿数字账本一致（`301`/`三〇一`）、拦截提示词泄漏，并逐章抽取账本自动注入下一章（纯 Python `>= 3.10` 标准库、本地零上传、默认只提醒不拦截（退出码 `0`）、`--strict` 显式开启门禁阻断；`--style-pressure high`（`style-blend`/`style-contract` 中为 `--pressure high`）开启强压文风红线与防坍缩核对、MIT License）。
 >
-> **36 位大师覆盖证据等级（如实分级，不混称）**：**A 级（公版中文语料实测指纹校准 + 16 维靶子）3 位**（鲁迅、曹雪芹、萧红）；**B 级 33 位**（`B1` 外国公版源语结构参考 **16 位** + `B2` 版权期纯技法契约 **17 位**，均配 16 维可执行数值靶子，尚无中文实测指纹；版权作者可用本地自有语料跑 `writseal fingerprint-build` 构建 6D 个人文风基线辅助漂移校准）；**C 级（仅说明书无数值靶子）0 位**。
+> **36 位大师覆盖证据等级（如实分级，不混称）**：**A 级（公版中文语料实测指纹校准 + 16 维靶子）5 位**（`A1` 母语中文公版 **3 位** + `A2` 外文公版×全球70年公版中译本实测 **2 位**，附透明样本局限：芥川 57.9% 为鲁迅译文受译者声线影响，王尔德为单篇童话 `N=1`）；**B 级 31 位**（`B1` 外国公版源语结构参考 **12 位** + `B2` 版权期及最严 MIT 清退纯技法契约 **19 位**（卡夫卡 PG #5200 属 ©2002 授权英译、太宰治受美区 URAA 保护至 2043，均按最严口径清退原文），均配 16 维可执行数值靶子，尚无中文实测指纹；版权作者可用本地自有语料跑 `writseal style-compile` 编译专属 16D 契约或跑 `writseal fingerprint-build` 构建 6D 个人文风基线）；**C 级（仅说明书无数值靶子）0 位**。
 
 ### 改前 vs 改后（10 秒看懂效果）
 
@@ -46,22 +50,22 @@ pip install -e .
 ### 2. 真实小说 3 步最短上手路径（新手先看这里）
 
 1. **单章去 AI 味扫描**：`sepia-lint scan --file your_ch01.txt`（零配置，立即标出套话行号）。
-2. **写前注入防吃书简报与骨肉味契约**：`writseal brief --dir your_chapters/ --blend-preset preset_01_lu_xun_x_wang_zengqi`（自动读取已写章节并锁定死人/损毁道具禁区）。
-3. **多章防吃书闭环**：整本检查跑 `writseal check --dir your_chapters/`；若需字数区间（`target_cjk_min/max` 在 `--spec` JSON 中配置，默认 `4,500–5,500`）与逐章账本闭环，先用 `writseal ledger-sync --file ch01.txt --chapter-label ch01 --out ch01.ledger.json` 抽取本章账本，再把 `--ledger ch01.ledger.json` 传入下一章的 `writseal draft-diff` / `writseal draft-loop`。
+2. **写前注入防吃书简报与骨肉味契约**：`writseal brief --dir your_chapters/ --blend-preset preset_09_guyan_court`（自动读取已写章节并锁定死人/损毁道具禁区）。
+3. **多章防吃书闭环**：整本检查跑 `writseal check --dir your_chapters/`；若需字数区间（`target_cjk_min/max` 在 `--spec` JSON 中配置，默认 `4,500–5,500`）与逐章账本闭环，先用 `writseal ledger-sync --chapter ch01.txt --chapter-label ch01 --out-ledger ch01.ledger.json` 抽取本章账本，再把 `--ledger ch01.ledger.json` 传入下一章的 `writseal draft-diff` / `writseal draft-loop`。
 
 ### 3. 开箱即跑示例（直接复用仓库自带样稿）
 
 ```bash
 # 1. Layer 3 统一质量报告与多章综合体检（默认只提醒退出码 0；加 --strict 才在未通过门禁时返回 1）
-writseal quality-report --input examples/ab_eval/00_raw_ai.txt --style 鲁迅
+writseal quality-report --input examples/ab_eval/00_raw_ai.txt --style "鲁迅"
 writseal check --dir examples/novel_chapters --json
 writseal check --dir examples/novel_chapters --strict
 
 # 2. Layer 1 单文件扫描 / 评分 / 改前后对比 / 润色工单 / 离线审校包
 sepia-lint scan --file examples/ab_eval/00_raw_ai.txt
 sepia-lint score --file examples/ab_eval/00_raw_ai.txt --json
-sepia-lint compare --before examples/ab_eval/00_raw_ai.txt --after examples/ab_eval/02_with_skills_camus.txt
-sepia-lint polish --file examples/ab_eval/00_raw_ai.txt --style 鲁迅
+sepia-lint compare --before examples/ab_eval/00_raw_ai.txt --after examples/ab_eval/01_no_skills_rewrite.txt
+sepia-lint polish --file examples/ab_eval/00_raw_ai.txt --style "鲁迅"
 sepia-lint evaluate --file examples/ab_eval/00_raw_ai.txt --dry-run --json
 
 # 3. Layer 2 跨章连贯性账本（examples/novel_chapters 为按顺序编号的多章示例目录，可替换为你的章节目录）
@@ -70,14 +74,15 @@ novel-memory check --memory /tmp/writseal_memory.json
 
 # 4. Layer 4 弱模型生成闭环、账本抽取与 16 维文风契约/路由（--spec 样板见 benchmarks/fixtures/weak_model_ab_outline.json）
 writseal style-contract --list-authors
-writseal style-contract --author 鲁迅 --file examples/ab_eval/00_raw_ai.txt --pressure high --strict
-writseal style-route --file examples/ab_eval/00_raw_ai.txt --top-n 3
+writseal style-contract --author "鲁迅" --file examples/ab_eval/00_raw_ai.txt --pressure high --strict
+writseal style-route --file examples/ab_eval/00_raw_ai.txt --top-n 3  # 合法作家名用中文全称，见 style-contract --list-authors
+writseal fingerprint-build --author "自定义作者" --dir examples/novel_chapters --out /tmp/my_fp6d.json
 writseal style-blend --list-presets
-writseal style-blend --preset preset_05_marquez_x_shen_congwen --scene-mode transition --pressure high --print-prompt
-writseal style-blend --bone 鲁迅 --flesh 汪曾祺 --flavor 契诃夫 --file examples/ab_eval/00_raw_ai.txt --pressure high --strict
-writseal draft-diff --draft examples/ab_eval/00_raw_ai.txt --spec benchmarks/fixtures/weak_model_ab_outline.json --chapter-id ch01 --author 老舍
-writseal draft-loop --spec benchmarks/fixtures/weak_model_ab_outline.json --chapter-id ch01 --author 老舍 --style-pressure high --dry-run
-writseal ledger-sync --file examples/ab_eval/00_raw_ai.txt --chapter-label ch01 --out /tmp/ch01.ledger.json
+writseal style-blend --preset preset_09_guyan_court --scene-mode transition --pressure high --print-prompt
+writseal style-blend --bone "金庸" --flesh "海明威" --flavor "鲁迅" --file examples/ab_eval/00_raw_ai.txt --pressure high --strict
+writseal draft-diff --draft examples/ab_eval/00_raw_ai.txt --spec benchmarks/fixtures/weak_model_ab_outline.json --chapter-id ch01 --author "鲁迅"
+writseal draft-loop --spec benchmarks/fixtures/weak_model_ab_outline.json --chapter-id ch01 --author "鲁迅" --style-pressure high --dry-run
+writseal ledger-sync --chapter examples/ab_eval/00_raw_ai.txt --chapter-label ch01 --out-ledger /tmp/ch01.ledger.json
 ```
 
 ### 4. Pre-commit 集成（`.pre-commit-config.yaml`）
@@ -85,7 +90,7 @@ writseal ledger-sync --file examples/ab_eval/00_raw_ai.txt --chapter-label ch01 
 ```yaml
 repos:
   - repo: https://github.com/yandizxx/WRITSEAL
-    rev: v3.2.7
+    rev: v3.3.2
     hooks:
       - id: sepia-lint
 ```
@@ -119,34 +124,34 @@ repos:
    - `writseal blind-pack` / `blind-score`：零品牌泄露匿名双盲卷生成、防表格公式注入、6 维加权计分与多评委一致性统计（Light's Kappa）。
 5. **Layer 4 · 结构代理与弱模型闭环（`structure_probe` / `draft-diff` / `draft-loop` / `ledger-sync` / `style-contract` / `style-route` / `style-blend`）**
    - `draft-diff` / `draft-loop`：依据 `--spec` JSON（含 `chapter_id`、`target_cjk_min/max`、`required_beats`、`canonical_facts`、`decision_characters`，样板见 `benchmarks/fixtures/weak_model_ab_outline.json`）做确定性字数/泄漏/账本/节拍/尾钩/决策核对并生成定向补丁指令；`draft-loop` 支持 `--dry-run` 或 BYOK `--provider` 闭环，默认退出码 `0`，加 `--strict` 在未通过时返回 `1`，未通过草稿仅写 `*.failed_ledger.json` 不污染下章账本。
-   - `style-contract` / `style-route`：36 位大师 16 维可执行机制契约（`A=3` 中文公版实测 / `B1=16` 外国公版源语结构参考 / `B2=17` 版权期纯技法契约，全 36 位配备近亲防串味红线与专属改写模板；目标距离与通用 AI 基线距离均在各作者已定义契约维度上按统一 `[0, 3.0]` 截断欧氏口径计算），`--pressure high`（`draft-diff`/`draft-loop` 中为 `--style-pressure high`）下仅按确定性契约红线生成返工项，配合 `--strict` 返回非零退出码；附带的 16 维域条件校准器（`n=124`，含 3 维外部词表商战特征与训练集分层 OOF 推导的商战独立阈值 `0.58`/其他域 `0.57`，训练特征集存放于 `benchmarks/data/` 不打入 MIT Wheel）分层 5 折交叉验证（5-fold CV）总准确率 `86.3%` / 精确率 `100%` / 总召回 `66.0%`（分拆披露：原 `blindtest/ai` OOF 召回 `40.0%` `10/25`，合成多样商战 AI OOF 召回 `92.0%` `23/25`）；全新商战未触碰验证集（`zero_touch` holdout，真人样本来自维基新闻而非商战小说，样本量较小）真人误报 `0.0%`（`0/15`，95% CI `0.0%–20.4%`）、合成商战 AI 召回 `100.0%`（`15/15`，95% CI `79.6%–100.0%`）；原 55 篇 OOD 守卫集（因用于 `l2` 超参挑选，已降级为已触碰开发守卫集 `touched_dev_guard`）总误报 `0.0%`（`0/55`，商战 `0/10`、网文 `0/10`、文学四域 `0/35`）；仍坚持 `calibrator_advisory_only=True` 永不阻断。
-   - `style-blend`：可执行「骨·肉·味」三家融合契约编译器与分角色质检器（`bone` 主控句法骨架 5 维、`flesh` 主控场景质感 4 维、`flavor` 主控腔调修辞 7 维；自动裁决区间冲突并记录让位日志、联合全 36 位作家近亲防串味红线与场景浓度阀、输出 `role_compliance` 分角色达标率与和谐度评分，支持 8 组内置黄金配方与任意三家自由组合，并已打通 `writseal brief` / `writseal draft-diff` / `writseal draft-loop`（`--blend-preset` 或 `--bone/--flesh/--flavor`）实现写前注入与分角色定向修补闭环）。
+   - `style-contract` / `style-route`：36 位大师 16 维可执行机制契约（`A=5`［`A1=3` 母语中文公版 + `A2=2` 外文公版中译实测］/ `B1=14` 外国公版源语结构参考 / `B2=17` 版权期纯技法契约，全 36 位配备近亲防串味红线与专属改写模板；目标距离与通用 AI 基线距离均在各作者已定义契约维度上按统一 `[0, 3.0]` 截断欧氏口径计算），`--pressure high`（`draft-diff`/`draft-loop` 中为 `--style-pressure high`）下仅按确定性契约红线生成返工项，配合 `--strict` 返回非零退出码；附带的 16 维域条件校准器（`n=124`，含 3 维外部词表商战特征与训练集分层 OOF 推导的商战独立阈值 `0.58`/其他域 `0.57`，训练特征集存放于 `benchmarks/data/` 不打入 MIT Wheel）分层 5 折交叉验证（5-fold CV）总准确率 `86.3%` / 精确率 `100%` / 总召回 `66.0%`（分拆披露：原 `blindtest/ai` OOF 召回 `40.0%` `10/25`，合成多样商战 AI OOF 召回 `92.0%` `23/25`）；全新商战未触碰验证集（`zero_touch` holdout，真人样本来自维基新闻而非商战小说，样本量较小）真人误报 `0.0%`（`0/15`，95% CI `0.0%–20.4%`）、合成商战 AI 召回 `100.0%`（`15/15`，95% CI `79.6%–100.0%`）；原 55 篇 OOD 守卫集（因用于 `l2` 超参挑选，已降级为已触碰开发守卫集 `touched_dev_guard`）总误报 `0.0%`（`0/55`，商战 `0/10`、网文 `0/10`、文学四域 `0/35`）；仍坚持 `calibrator_advisory_only=True` 永不阻断。
+   - `style-blend`：可执行「骨·肉·味」三家融合契约编译器与分角色质检器（`bone` 主控句法骨架 5 维、`flesh` 主控场景质感 4 维、`flavor` 主控腔调修辞 7 维；自动裁决区间冲突并记录让位日志、联合全 36 位作家近亲防串味红线与场景浓度阀、输出 `role_compliance` 分角色达标率与和谐度评分，支持 14 组内置黄金配方与任意三家自由组合，并已打通 `writseal brief` / `writseal draft-diff` / `writseal draft-loop`（`--blend-preset` 或 `--bone/--flesh/--flavor`）实现写前注入与分角色定向修补闭环）。
 
 ## 三、核心创作资产
 
 - **46 套 `SKILL.md` 进阶技法包**（[`03-进阶Skills完整版/`](03-进阶Skills完整版/)）：
   - **36 位经典作家技法包（19 位公版 + 17 位版权保护 `technique_only`，零在世）**：
-    - **19 位公版作家**：鲁迅、曹雪芹、萧红、简·奥斯汀、艾米莉·勃朗特、夏洛蒂·勃朗特、欧·亨利、王尔德、狄更斯、卡夫卡、托尔斯泰、陀思妥耶夫斯基、马克·吐温、契诃夫、爱伦·坡、太宰治、芥川龙之介、菲茨杰拉德、弗吉尼亚·伍尔夫。
-    - **17 位版权保护作家（仅保留技法约束，0 原文抓取）**：张爱玲、老舍、王小波、钱钟书、古龙、汪曾祺、沈从文、金庸、加缪、马尔克斯、海明威、阿西莫夫、博尔赫斯、阿加莎·克里斯蒂、雷蒙德·钱德勒、雷·布拉德伯里、伊塔洛·卡尔维诺（依据见 [`corpus/COPYRIGHT_AUDIT.md`](corpus/COPYRIGHT_AUDIT.md)）。
+    - **19 位公版作家**：含 `A1` 母语中文公版 3 位、`A2` 外文公版×全球 70 年公版中译本实测 2 位、`B1` 外文公版源语结构参考 14 位（完整名录见 [`SELECTION.md`](SELECTION.md) 与 [`corpus/COPYRIGHT_AUDIT.md`](corpus/COPYRIGHT_AUDIT.md)）。
+    - **17 位版权保护作家（`B2` 级，仅保留 16 维技法约束，0 原文抓取）**：版权判定依据见 [`corpus/COPYRIGHT_AUDIT.md`](corpus/COPYRIGHT_AUDIT.md)。
   - **10 套故事与语言底层工具**：总纲 [`story-chinese-ai-logic`](03-进阶Skills完整版/story-chinese-ai-logic/SKILL.md) + `story-blueprint`、`story-continuity`、`story-dialogue-voice`、`story-fresh-editor`、`story-narrative-subtext`、`story-opening-hook`、`story-review`、`story-scene-polish`、`story-short-write`。
-- **45 张小白复制即用指令卡**（[`01-小白复制即用指令卡/`](01-小白复制即用指令卡/)）：通用与审校卡（`01`–`10`）＋ [`8大黄金混合配方卡/`](01-小白复制即用指令卡/8大黄金混合配方卡/) ＋ [`27 张单人大师指令卡`](01-小白复制即用指令卡/新增11位大师单人指令卡/)（目录保留历史命名 `新增11位大师单人指令卡/`，内含全部 27 位单人大师卡）。
+- **45 张小白复制即用指令卡**（[`01-小白复制即用指令卡/`](01-小白复制即用指令卡/)）：通用与审校卡（`01`–`10`）＋ [`8大黄金混合配方卡/`](01-小白复制即用指令卡/8大黄金混合配方卡/) ＋ [`27 张单人大师指令卡`](01-小白复制即用指令卡/新增11位大师单人指令卡/)（目录保留历史命名 `新增11位大师单人指令卡/`，含 27 位单人大师卡；其余 9 位核心作家已覆盖于通用卡、8 大混合配方卡与 `03-进阶Skills完整版/` 全 36 位 SKILL.md）。
 - **快速导览**：[新手 30 秒上手](00-必看使用说明（新手30秒上手）.md) · [选型指南](SELECTION.md) · [润色闭环](docs/polish-workflow.md) · [兼容性说明](COMPATIBILITY.md)
 
 ## 四、诚实能力边界
 
 - **分数 `< 30` 只说明没踩词表，不代表读起来不像 AI**，最终必须由真人通读；不建议追 `< 10` 刷分（Goodhart 风险）。
 - 静态词表与结构规则**抓不住「零套话、无结构套路、仅语义平淡流水账」的白描 AI**（仓内 `blindtest/ai` 实测召回 **`60.0%`，`15/25`，95% Wilson CI `40.7%–76.6%`**；漏报 **`40.0%`，`10/25`，95% CI `23.4%–59.3%`**）。
-- 仓内 95 篇真人守卫实测 **`0/95` 误报**（95% Wilson CI `0.0%–3.9%`；海明威极简 10 篇全部 `flat_sketch_ai = 0.0`），但属于**仓内防回归守卫**，不承诺全域无误报，建议用你自己的真实手稿做小规模盲测。
+- 仓内 95 篇真人守卫实测 **`0/95` 误报**（95% Wilson CI `0.0%–3.9%`；极简白描 10 篇全部 `flat_sketch_ai = 0.0`），但属于**仓内防回归守卫**，不承诺全域无误报，建议用你自己的真实手稿做小规模盲测。
 - **语言与字形边界**：内置词表与感官库目前仅覆盖**简体中文（`zh-Hans`）**，繁体中文（`zh-Hant`）与英文文本不保证规则覆盖率（0 命中不会触发误报）。
 - **数据集边界**：**严禁将公开数据集表现包装为中文小说检测准确率**；检测输出内置四条硬护栏（风险分数≠AI生成概率、统计特征≠文学质量、高风险≠作者使用AI证据、低风险≠人工创作证明）。
 
 <details>
-<summary><b>展开查看：Layer 1.5 统计探针、外部数据集消融与 19 位公版定量基线详情</b></summary>
+<summary><b>展开查看：Layer 1.5 统计探针、外部数据集消融与 17 位全球公版定量基线详情</b></summary>
 
-- **定位与特征隔离**：Layer 1.5（`ai_fixed/data/flat_sketch_model.json`，`159.7 KB`，SHA-256 前 16 位 `f7463bd764ca3686`）仅作为**可选、永不阻断的统计辅助探针**（`advisory_only=True`），采用「5,796 词去元话术稀疏字符 2/3-gram L2 逻辑回归」。模型关闭了文风混入权重（`stylo_blend=0.0`）与心理模板加权（`psych_wrap_boost=0.0`），剔除了单标签混淆语料 `AnxForever`，并剪除 `306` 个元话术/元数据 n-gram。
+- **定位与特征隔离**：Layer 1.5（`ai_fixed/data/flat_sketch_model.json`，`159.7 KB`，SHA-256 前 16 位 `f86f09852a82b35a`）仅作为**可选、永不阻断的统计辅助探针**（`advisory_only=True`），采用「5,796 词去元话术稀疏字符 2/3-gram L2 逻辑回归」。模型关闭了文风混入权重（`stylo_blend=0.0`）与心理模板加权（`psych_wrap_boost=0.0`），剔除了单标签混淆语料 `AnxForever`，并剪除 `306` 个元话术/元数据 n-gram。
 - **未见现代网文长章实测（五套基准中的 Suite 5）**：在 60 篇未见现代网文长章（`wdndev/webnovel-chinese`）+ 60 篇 `DetectRL-X Novel` 测试样本上，Layer 1 完整章人类触发率为 `15.0%`（`9/60`、`F1=0.1842`；988 字等长切片下为 `28.33%`，`17/60`）；Layer 1.5 完整章人类误报保持 **`0/60`（`0.00%`）**、AI 召回 **`78.33%`（`47/60`，`F1=0.8785`）**；988 字等长切片保持 **`0/60`（`0.00%` FPR）**。人工分级双盲协议见 `benchmarks/graded_blind_review.py`（当前 `human_reviewers_submitted=0`、`human_blind_review_completed=false`）。
 - **多源同域训练与零重叠校验（`benchmarks/source_bias_audit_v222.json`）**：融合 `DetectRL-X` + `johnson/AI-writing-detector-dataset` + `HC3-Chinese`，共 `27,700` 条训练行，来源与标签相关性 `Cramér's V == 0.0000`（无来源偏差）、与盲测集重叠 `0` 行；在 `12,514` 篇配对测试集上总体 **P=99.75% / R=62.76% / F1=0.7704 / FPR=0.16%**（中文小说 `Novel` 子集 **P=100.0% / R=76.80% / FPR=0.00%**）；在去重后的外部 `AnxForever` 测试集（`5,772` 篇）上召回 **`36.00%`（FPR `0.22%`）**，外部 `webnovel-chinese` 保持 **`0/150`（`0.00%`）**。
-- **公版作家定量基线与零误报守卫**：基于 `zh.wikisource.org` 与 Project Gutenberg 官方公版源构建 6 维定量文风基线（含鲁迅、曹雪芹、萧红等中文公版支柱及外国公版名著），17 位版权保护作家严格执行 `technique_only`（0 抓取）。
+- **公版作家定量基线与零误报守卫**：基于 `zh.wikisource.org` 与 Project Gutenberg 官方公版源构建 6 维定量文风基线（覆盖母语中文公版原著、全球 70 年公版中译本及外国公版原著），19 位版权期及最严 MIT 清退作家严格执行 `technique_only`（0 抓取）。
 
 </details>
 
@@ -158,7 +163,7 @@ repos:
 python3 -B ab_eval.py \
   --raw examples/ab_eval/00_raw_ai.txt \
   --no-skills examples/ab_eval/01_no_skills_rewrite.txt \
-  --with-skills examples/ab_eval/02_with_skills_camus.txt
+  --with-skills "your_with_skills.txt"
 ```
 
 ## 六、测试与自检

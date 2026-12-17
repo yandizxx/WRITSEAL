@@ -34,7 +34,6 @@ FOREIGN_PD_CORPUS: Dict[str, Tuple[str, str]] = {
     "艾米莉·勃朗特": ("corpus/04_emily_bronte", "en"),
     "夏洛蒂·勃朗特": ("corpus/05_charlotte_bronte", "en"),
     "托尔斯泰": ("corpus/07_tolstoy", "en"),
-    "卡夫卡": ("corpus/08_kafka", "en"),
     "欧·亨利": ("corpus/14_o_henry", "en"),
     "王尔德": ("corpus/15_oscar_wilde", "en"),
     "狄更斯": ("corpus/16_dickens", "en"),
@@ -42,7 +41,6 @@ FOREIGN_PD_CORPUS: Dict[str, Tuple[str, str]] = {
     "马克·吐温": ("corpus/19_mark_twain", "en"),
     "契诃夫": ("corpus/20_chekhov", "en"),
     "爱伦·坡": ("corpus/24_edgar_allan_poe", "en"),
-    "太宰治": ("corpus/26_osamu_dazai", "ja"),
     "芥川龙之介": ("corpus/27_ryunosuke_akutagawa", "ja"),
     "菲茨杰拉德": ("corpus/33_f_scott_fitzgerald", "en"),
     "弗吉尼亚·伍尔夫": ("corpus/34_virginia_woolf", "en"),
@@ -436,7 +434,7 @@ TARGET_REFINEMENTS: Dict[str, Dict[str, Dict[str, Any]]] = {
 
 
 def _extract_foreign_structural_baseline(corpus_dir: Path, lang: str) -> Dict[str, Any]:
-    files = sorted(corpus_dir.glob("*.txt"))
+    files = sorted(f for f in corpus_dir.glob("*.txt") if not f.name.startswith("zh_pd_"))
     raw = "\n\n".join(f.read_text(encoding="utf-8", errors="ignore") for f in files)
     if lang == "ja":
         sents = [s.strip() for s in re.split(r"[。！？\n]+", raw) if len(re.sub(r"\s+", "", s)) >= 3]
@@ -479,8 +477,12 @@ def calibrate_and_save(contracts_path: Path) -> Dict[str, Any]:
     for name, spec in authors.items():
         tier = spec.get("evidence_tier", "B")
         if tier == "A":
-            spec["evidence_subtier"] = "A_cn_pd_calibrated"
-            spec.pop("source_pd_structural_baseline", None)
+            if spec.get("evidence_subtier") == "A2_pd_translation" and name in FOREIGN_PD_CORPUS:
+                rel_dir, lang = FOREIGN_PD_CORPUS[name]
+                spec["source_pd_structural_baseline"] = _extract_foreign_structural_baseline(ROOT / rel_dir, lang)
+            else:
+                spec["evidence_subtier"] = "A_cn_pd_calibrated"
+                spec.pop("source_pd_structural_baseline", None)
         elif name in FOREIGN_PD_CORPUS:
             rel_dir, lang = FOREIGN_PD_CORPUS[name]
             spec["evidence_subtier"] = "B1_foreign_pd_structural"
@@ -497,7 +499,7 @@ def calibrate_and_save(contracts_path: Path) -> Dict[str, Any]:
             spec["differentiation_rule"] = diff_rule
             spec["directive_templates"] = dtpl
 
-        if name in TARGET_REFINEMENTS:
+        if name in TARGET_REFINEMENTS and spec.get("evidence_tier") != "A":
             targets = dict(spec.get("mechanism_targets") or {})
             for k, v in TARGET_REFINEMENTS[name].items():
                 targets[k] = v

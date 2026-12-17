@@ -41,9 +41,20 @@ _EMOTION_LABEL_RE = re.compile(
 _COLLOQUIAL_RE = re.compile(
     r"(?:咱|甭|得嘞|敢情|哪儿|这儿|那儿|啥|咋|嘛|呗|咧|哼|嘿|啧|胡同|伙计|掌柜|讲究|体面|糊弄|折腾|犯不着|没辙|横竖|敢是|爷们|大爷|大妈)"
 )
-_MATERIAL_ANCHOR_RE = re.compile(
-    r"(?:旗袍|绸|缎|蓝布|灰布|呢子|绒|绣花|珐琅|瓷|铜|铁皮|玻璃|镜子|月光|霓虹|昏黄|惨白|靛蓝|暗红|墨绿|泛黄|铁锈|油漆|樟木|藤椅|茶碗|煤油灯|搪瓷|窗帘|发卡|袖口|领口|扣子|红砖|灰尘|灯光|影子)"
-)
+def _load_material_anchor_res() -> Tuple[re.Pattern[str], Dict[str, re.Pattern[str]]]:
+    p = Path(__file__).resolve().parent / "data" / "material_anchors.json"
+    if p.exists():
+        raw_doms = json.loads(p.read_text(encoding="utf-8")).get("domains") or {}
+        dom_res = {k: re.compile("(?:" + "|".join(re.escape(t) for t in sorted({str(x).strip() for x in lst if str(x).strip()}, key=len, reverse=True)) + ")") for k, lst in raw_doms.items() if lst}
+        terms = sorted({str(t).strip() for lst in raw_doms.values() for t in lst if str(t).strip()}, key=len, reverse=True)
+        if terms:
+            return re.compile("(?:" + "|".join(re.escape(t) for t in terms) + ")"), dom_res
+    fb = re.compile(r"(?:旗袍|绸|缎|蓝布|灰布|呢子|绒|绣花|珐琅|瓷|铜|铁皮|玻璃|镜子|月光|霓虹|樟木|藤椅|茶碗|煤油灯|搪瓷)")
+    return fb, {}
+
+
+_MATERIAL_ANCHOR_RE, _MATERIAL_DOMAIN_RES = _load_material_anchor_res()
+_SCIFI_AUTHORS = {"阿西莫夫", "雷·布拉德伯里"}
 _CLASSICAL_ARCHAIC_RE = re.compile(
     r"(?:未尝|何尝|倒也|罢了|却说|只见|但见|浑然|冷笑|拱手|岂非|岂料|颇有|甚是|遂即|竟自|然则|亦复|之辈|之徒|何必|莫非|料想|方才)"
 )
@@ -305,7 +316,7 @@ def classify_text_domain(text: str) -> Dict[str, Any]:
             return {"domain": "other", "confident": False, "domain_fallback": True, **base, "reason": "ambiguous_domain_tie_fallback_to_global"}
         _, win_dom, win_reason = qualified[0]
         return {"domain": win_dom, "confident": True, "domain_fallback": False, **base, "reason": win_reason}
-    if biz_hits == 1 or wn_hits == 1 or hist_hits == 1:
+    if biz_hits > 0 or wn_hits > 0 or hist_hits > 0:
         return {"domain": "other", "confident": False, "domain_fallback": True, **base, "reason": "ambiguous_borderline_fallback_to_global"}
     return {"domain": "other", "confident": True, "domain_fallback": False, **base, "reason": "general_domain"}
 
@@ -329,7 +340,7 @@ def select_calibrator_threshold(text: str, model: Optional[Dict[str, Any]] = Non
     return {**cls, "threshold": th, "global_threshold": global_th, "threshold_source": src}
 
 
-def extract_mechanism_12d(text: str) -> Dict[str, Any]:
+def extract_mechanism_12d(text: str, author: Optional[str] = None) -> Dict[str, Any]:
     """Extract 16D stylistic mechanism vector + paragraph diagnostics (backward-compatible name)."""
     raw = text or ""
     cjk = max(_cjk_len(raw), 1)
@@ -345,7 +356,10 @@ def extract_mechanism_12d(text: str) -> Dict[str, Any]:
     vec["causal_connector_per_1k"] = round(len(_CAUSAL_RE.findall(raw)) * scale, 2)
     vec["emotion_label_per_1k"] = round(len(_EMOTION_LABEL_RE.findall(raw)) * scale, 2)
     vec["colloquial_marker_per_1k"] = round(len(_COLLOQUIAL_RE.findall(raw)) * scale, 2)
-    vec["material_color_anchor_per_1k"] = round(len(_MATERIAL_ANCHOR_RE.findall(raw)) * scale, 2)
+    mat_hits = len(_MATERIAL_ANCHOR_RE.findall(raw))
+    if author and author not in _SCIFI_AUTHORS and "scifi_cyber" in _MATERIAL_DOMAIN_RES:
+        mat_hits = max(0, mat_hits - len(_MATERIAL_DOMAIN_RES["scifi_cyber"].findall(raw)))
+    vec["material_color_anchor_per_1k"] = round(mat_hits * scale, 2)
     vec["classical_archaic_per_1k"] = round(len(_CLASSICAL_ARCHAIC_RE.findall(raw)) * scale, 2)
     vec["exclam_question_per_1k"] = round(len(_EXCLAM_Q_RE.findall(raw)) * scale, 2)
     vec["metaphor_simile_per_1k"] = round(len(_METAPHOR_RE.findall(raw)) * scale, 2)
@@ -399,8 +413,20 @@ def _load_contracts_bundle() -> Dict[str, Any]:
     return json.loads(data_path.read_text(encoding="utf-8"))
 
 
-def load_style_contracts() -> Dict[str, Dict[str, Any]]:
-    return dict(_load_contracts_bundle().get("authors") or {})
+def load_style_contracts(
+    custom_contracts: Optional[Sequence[str]] = None,
+    *,
+    allow_override: bool = False,
+) -> Dict[str, Dict[str, Any]]:
+    base = dict(_load_contracts_bundle().get("authors") or {})
+    if not custom_contracts:
+        return base
+    if __package__:
+        from . import style_compiler as _scmp
+    else:
+        import style_compiler as _scmp  # type: ignore[no-redef]
+    base.update(_scmp.load_custom_contracts(custom_contracts, builtin_names=set(base.keys()), allow_override=allow_override))
+    return base
 
 
 def _format_target_summary(targets: Dict[str, Dict[str, Any]]) -> str:
@@ -416,9 +442,9 @@ def _format_target_summary(targets: Dict[str, Dict[str, Any]]) -> str:
     return "；".join(parts)
 
 
-def compile_author_contract_prompt(author: str, *, pressure: str = "normal") -> str:
+def compile_author_contract_prompt(author: str, *, pressure: str = "normal", custom_contracts: Optional[Sequence[str]] = None, allow_override: bool = False) -> str:
     """Compile executable style contract prompt (`normal` compact or `high` quantitative pressure)."""
-    contracts = load_style_contracts()
+    contracts = load_style_contracts(custom_contracts, allow_override=allow_override)
     spec = contracts.get(str(author).strip())
     if not spec:
         return ""
@@ -436,7 +462,7 @@ def compile_author_contract_prompt(author: str, *, pressure: str = "normal") -> 
         lines.append("必做：")
         for idx, item in enumerate(must_do, 1):
             lines.append(f"  {idx}. {item}")
-    must_avoid = rules.get("must_avoid") or []
+    must_avoid = rules.get("must_avoid") or rules.get("must_not") or []
     if must_avoid:
         lines.append("禁踩：")
         for idx, item in enumerate(must_avoid, 1):
@@ -505,10 +531,10 @@ def _check_mechanism_targets(
     return violations, passed_checks, total_checks
 
 
-def audit_style_contract(text: str, author: str, *, pressure: str = "normal", _extracted: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def audit_style_contract(text: str, author: str, *, pressure: str = "normal", _extracted: Optional[Dict[str, Any]] = None, custom_contracts: Optional[Sequence[str]] = None, allow_override: bool = False) -> Dict[str, Any]:
     """Audit text against an author's 16D mechanism contract and return paragraph-anchored directives."""
     bundle = _load_contracts_bundle()
-    spec = (bundle.get("authors") or {}).get(str(author).strip())
+    spec = load_style_contracts(custom_contracts, allow_override=allow_override).get(str(author).strip())
     if not spec:
         return {
             "author": author,
@@ -519,7 +545,7 @@ def audit_style_contract(text: str, author: str, *, pressure: str = "normal", _e
             "violations": [],
             "note": f"未配置 {author} 的可执行机制契约",
         }
-    extracted = _extracted if _extracted is not None else extract_mechanism_12d(text)
+    extracted = _extracted if _extracted is not None else extract_mechanism_12d(text, author=spec['author'])
     vec = extracted["vector_16d"]
     templates = dict(bundle.get("default_directive_templates") or {})
     templates.update(spec.get("directive_templates") or {})
@@ -546,7 +572,7 @@ def audit_style_contract(text: str, author: str, *, pressure: str = "normal", _e
     ai_prob = predict_generic_ai_prob(vec, cal_model)
     dom_sel = select_calibrator_threshold(text, cal_model)
     defined_keys = list((spec.get("mechanism_targets") or {}).keys()) or list(MECHANISM_16D_KEYS)
-    dist_target = _compute_contract_hinge_distance(vec, spec["author"], keys=defined_keys)
+    dist_target = _compute_contract_hinge_distance(vec, spec["author"], keys=defined_keys, custom_contracts=custom_contracts, allow_override=allow_override)
     dist_generic = compute_12d_distance(vec, ai_centroid, keys=defined_keys, cap=3.0)
     is_high = str(pressure).lower().strip() == "high"
     base_rate = (passed_checks / total_checks) if total_checks else 1.0
@@ -613,14 +639,13 @@ def compute_12d_distance(
 
 
 def _compute_contract_hinge_distance(
-    vec: Dict[str, float],
-    author: str,
-    keys: Optional[Sequence[str]] = None,
+    vec: Dict[str, float], author: str, keys: Optional[Sequence[str]] = None,
+    custom_contracts: Optional[Sequence[str]] = None, allow_override: bool = False,
 ) -> float:
     """Bounded hinge distance over defined contract dimensions (or weighted 16D when keys is None)."""
-    spec = load_style_contracts().get(str(author).strip()) or {}
+    spec = load_style_contracts(custom_contracts, allow_override=allow_override).get(str(author).strip()) or {}
     targets = spec.get("mechanism_targets") or {}
-    centroid = contract_target_centroid(author)
+    centroid = contract_target_centroid(author, custom_contracts=custom_contracts, allow_override=allow_override)
     active_keys = [k for k in (keys or MECHANISM_16D_KEYS) if k in _NORM_SCALES] or list(MECHANISM_16D_KEYS)
     uniform = keys is not None
     sq = 0.0
@@ -647,9 +672,9 @@ def _compute_contract_hinge_distance(
     return round(math.sqrt(sq / w_sum), 4) if w_sum > 0 else 0.0
 
 
-def contract_target_centroid(author: str) -> Dict[str, float]:
+def contract_target_centroid(author: str, *, custom_contracts: Optional[Sequence[str]] = None, allow_override: bool = False) -> Dict[str, float]:
     """Derive a deterministic 16D reference centroid from an author's mechanism contract bounds."""
-    spec = load_style_contracts().get(str(author).strip()) or {}
+    spec = load_style_contracts(custom_contracts, allow_override=allow_override).get(str(author).strip()) or {}
     targets = spec.get("mechanism_targets") or {}
     centroid: Dict[str, float] = {
         "avg_sentence_len": 22.0,
@@ -679,15 +704,15 @@ def contract_target_centroid(author: str) -> Dict[str, float]:
     return centroid
 
 
-def attribute_author_blind(text: str, candidate_authors: Optional[Sequence[str]] = None) -> Dict[str, Any]:
+def attribute_author_blind(text: str, candidate_authors: Optional[Sequence[str]] = None, *, custom_contracts: Optional[Sequence[str]] = None, allow_override: bool = False) -> Dict[str, Any]:
     """Blindly rank candidate authors by 16D contract compliance + standardized distance."""
-    contracts = load_style_contracts()
+    contracts = load_style_contracts(custom_contracts, allow_override=allow_override)
     authors = [a for a in (candidate_authors or list(contracts.keys())) if a in contracts]
     extracted = extract_mechanism_12d(text)
     vec = extracted["vector_16d"]
     scored: List[Dict[str, Any]] = []
     for author in authors:
-        audit = audit_style_contract(text, author, pressure="normal", _extracted=extracted)
+        audit = audit_style_contract(text, author, pressure="normal", _extracted=extracted, custom_contracts=custom_contracts, allow_override=allow_override)
         dist = float(audit["distance_to_target_16d"])
         score = round(audit["compliance_rate"] * 100.0 - dist * 25.0, 2)
         scored.append({
@@ -708,8 +733,10 @@ def attribute_author_blind(text: str, candidate_authors: Optional[Sequence[str]]
 
 def cmd_style_contract(args: argparse.Namespace) -> int:
     chapter_discovery.configure_utf8_stdio()
+    cc = getattr(args, "custom_contract", None) or None
+    ao = bool(getattr(args, "allow_override_builtin", False))
     if getattr(args, "list_authors", False):
-        contracts = load_style_contracts()
+        contracts = load_style_contracts(cc, allow_override=ao)
         tier_map = {a: spec.get("evidence_tier", "B") for a, spec in contracts.items()}
         counts = {t: sum(1 for v in tier_map.values() if v == t) for t in ("A", "B", "C")}
         subtier_counts: Dict[str, int] = {}
@@ -723,7 +750,7 @@ def cmd_style_contract(args: argparse.Namespace) -> int:
         return 2
     pressure = getattr(args, "pressure", "normal")
     if args.print_prompt:
-        prompt = compile_author_contract_prompt(args.author, pressure=pressure)
+        prompt = compile_author_contract_prompt(args.author, pressure=pressure, custom_contracts=cc, allow_override=ao)
         if not prompt:
             print(f"未找到作者 {args.author} 的可执行机制契约。", file=sys.stderr)
             return 2
@@ -738,7 +765,7 @@ def cmd_style_contract(args: argparse.Namespace) -> int:
     except (FileNotFoundError, ValueError, UnicodeDecodeError, OSError) as exc:
         print(f"读取文稿失败：{exc}", file=sys.stderr)
         return 2
-    report = audit_style_contract(text, args.author, pressure=pressure)
+    report = audit_style_contract(text, args.author, pressure=pressure, custom_contracts=cc, allow_override=ao)
     if not report.get("contract_found", False):
         print(f"未找到作者 {args.author} 的可执行机制契约。", file=sys.stderr)
         return 2
@@ -805,6 +832,8 @@ def add_contract_subparsers(sub: Any) -> None:
     p.add_argument("--pressure", choices=["normal", "high"], default="normal", help="Contract enforcement pressure.")
     p.add_argument("--file", default=None, help="Path to draft .txt/.md file to audit.")
     p.add_argument("--print-prompt", action="store_true", help="Print the compiled style contract prompt.")
+    p.add_argument("--custom-contract", action="append", default=[], help="Optional custom 16D contract JSON from `writseal style-compile` (repeatable).")
+    p.add_argument("--allow-override-builtin", action="store_true", help="Allow a custom contract to override a built-in author name.")
     p.add_argument("--strict", action="store_true", help="Exit 1 if contract violations are found.")
     p.add_argument("--json", action="store_true", help="Emit JSON report.")
     p.set_defaults(func=cmd_style_contract)
